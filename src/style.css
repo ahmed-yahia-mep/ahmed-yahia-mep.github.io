@@ -753,23 +753,6 @@ button.hero-cta {
     filter: saturate(0.82) contrast(1.06) brightness(0.96);
 }
 
-/* The studio shot is on black. In light mode a second copy cut out of its
-   background sits on white instead, so the portrait belongs to the page in
-   both themes. The face itself is the same pixels. */
-.portrait img.portrait-img--light {
-    display: none;
-}
-
-html[data-theme='light'] .portrait img.portrait-img--dark {
-    display: none;
-}
-
-html[data-theme='light'] .portrait img.portrait-img--light {
-    display: block;
-    background: #fff;
-    filter: saturate(0.86) contrast(1.02);
-}
-
 .portrait::after {
     content: '';
     position: absolute;
@@ -3639,16 +3622,6 @@ html[data-theme='light'] .kicker {
 html[data-theme='light'] .portrait {
     border-color: rgba(16, 38, 84, 0.18);
     box-shadow: 0 44px 80px -46px rgba(16, 38, 84, 0.5), 0 0 60px -34px rgba(30, 88, 214, 0.35);
-}
-
-html[data-theme='light'] .portrait::after {
-    background:
-        linear-gradient(180deg, rgba(255, 255, 255, 0) 62%, rgba(255, 255, 255, 0.66) 100%),
-        radial-gradient(120% 70% at 85% 0%, rgba(30, 88, 214, 0.12), transparent 58%);
-}
-
-html[data-theme='light'] .portrait figcaption {
-    color: #4a5f85;
 }
 
 html[data-theme='light'] .portrait-halo {
