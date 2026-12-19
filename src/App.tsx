@@ -9,8 +9,6 @@ import chillerPlant from './photos/post5-1.jpg';
 import pumpRoom from './photos/post5-0.jpg';
 import domesticWater from './photos/post5-2.jpg';
 import grain from './textures/grain.png';
-import cvPage1 from './photos/cv-1.jpg';
-import cvPage2 from './photos/cv-2.jpg';
 
 type SystemName = 'HVAC' | 'Firefighting' | 'Plumbing';
 
@@ -55,8 +53,6 @@ const images: Record<string, string> = {
     'post5-1.jpg': chillerPlant,
     'post5-0.jpg': pumpRoom,
     'post5-2.jpg': domesticWater,
-    'cv-1.jpg': cvPage1,
-    'cv-2.jpg': cvPage2,
 };
 
 const roles = practiceData.roles as unknown as Role[];
@@ -1509,28 +1505,6 @@ export function App() {
                                         </li>
                                     ))}
                                 </ul>
-                            </div>
-                        </div>
-                        <div className="cv-doc rv" id="cv-doc">
-                            <div className="cv-doc-bar">
-                                <span className="sheet-file">Ahmed Yahia — CV</span>
-                                <span className="sheet-no">The document · 2 pages</span>
-                            </div>
-                            <div className="cv-doc-body">
-                                <a href={cvHref} target="_blank" rel="noopener noreferrer">
-                                    <img
-                                        src={cvPage1}
-                                        alt="Page one of Ahmed Yahia's CV: profile, education and experience"
-                                        loading="lazy"
-                                    />
-                                </a>
-                                <a href={cvHref} target="_blank" rel="noopener noreferrer">
-                                    <img
-                                        src={cvPage2}
-                                        alt="Page two of Ahmed Yahia's CV: skills, courses, projects and languages"
-                                        loading="lazy"
-                                    />
-                                </a>
                             </div>
                         </div>
                     </section>
