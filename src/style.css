@@ -4399,8 +4399,23 @@ html[data-theme='light'] .plot-head i {
     min-height: 62px;
 }
 
-/* One fixed slot for every program. The marks are a single ink (white on dark), so the row
-   reads as one set; the light theme flips them to near-black. */
+/* One fixed slot for every program. Each mark is painted through its own silhouette as a
+   mask, so the fill is a single white-to-grey-to-blue gradient with a soft glow behind it:
+   one set, lit from the same angle, instead of thirteen borrowed brand colours. */
+.toolbox-grid {
+    --tb-slot: 116px;
+}
+
+.toolbox-grid li {
+    display: grid;
+    grid-template-columns: var(--tb-slot) minmax(0, 1fr);
+    align-items: center;
+    column-gap: 13px;
+    border-left: 1px solid var(--line-2);
+    padding: 13px 0 13px 12px;
+    min-height: 62px;
+}
+
 .tb-logo {
     width: var(--tb-slot);
     height: 34px;
@@ -4411,25 +4426,35 @@ html[data-theme='light'] .plot-head i {
     box-sizing: border-box;
 }
 
-.tb-img {
+.tb-mark {
     display: block;
-    max-height: 100%;
-    max-width: 100%;
-    width: auto;
-    height: auto;
-    object-fit: contain;
+    width: 100%;
+    background-image: linear-gradient(150deg, #ffffff 0%, #dbe4f4 24%, #93a8c8 48%, #4f74ab 70%, #2f6bff 100%);
+    background-repeat: no-repeat;
+    background-position: left center;
+    background-size: contain;
+    -webkit-mask-image: var(--logo);
+    mask-image: var(--logo);
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: left center;
+    mask-position: left center;
+    -webkit-mask-size: contain;
+    mask-size: contain;
+    filter: drop-shadow(0 0 2px rgba(180, 210, 255, 0.85)) drop-shadow(0 0 8px rgba(70, 130, 255, 0.6)) drop-shadow(0 0 18px rgba(47, 107, 255, 0.4));
 }
 
-.tb-img--mark {
-    max-height: 30px;
+.tb-mark--mark {
+    height: 30px;
 }
 
-.tb-img--word {
-    max-height: 23px;
+.tb-mark--word {
+    height: 23px;
 }
 
-html[data-theme='light'] .tb-img {
-    filter: invert(1) brightness(0.25);
+html[data-theme='light'] .tb-mark {
+    background-image: linear-gradient(145deg, #0d1729 0%, #22314c 30%, #34507d 58%, #1f5be0 100%);
+    filter: drop-shadow(0 0 2px rgba(47, 107, 255, 0.45)) drop-shadow(0 0 8px rgba(47, 107, 255, 0.28));
 }
 
 .tb-text {
@@ -4446,12 +4471,12 @@ html[data-theme='light'] .tb-img {
         padding: 0 2px;
     }
 
-    .tb-img--mark {
-        max-height: 26px;
+    .tb-mark--mark {
+        height: 26px;
     }
 
-    .tb-img--word {
-        max-height: 20px;
+    .tb-mark--word {
+        height: 20px;
     }
 
     .tb-img--mark {

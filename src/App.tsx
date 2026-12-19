@@ -1374,11 +1374,9 @@ export function App() {
                                         <li key={tool.name}>
                                             {logo && (
                                                 <span className="tb-logo" aria-hidden="true">
-                                                    <img
-                                                        className={`tb-img tb-img--${logo.kind}`}
-                                                        src={logo.src}
-                                                        alt=""
-                                                        loading="lazy"
+                                                    <span
+                                                        className={`tb-mark tb-mark--${logo.kind}`}
+                                                        style={{ ['--logo' as string]: `url(${logo.src})` }}
                                                     />
                                                 </span>
                                             )}
