@@ -4481,29 +4481,57 @@ html[data-theme='light'] .cta-bar {
         background: linear-gradient(180deg, rgba(248, 251, 255, 0.97), rgba(250, 252, 255, 1));
     }
 
-    /* Each chapter's light is three stacked translucent layers on desktop: the wash
-       itself plus two pseudo-element layers, one of them drifting on a 20-second loop.
-       At this width they are the single most expensive thing on the page, and on a
-       390px screen the extra two read as nothing. The wash itself stays. */
-    .sec-glow::before,
-    .sec-glow::after {
+    /* The chapter wash is gone on phones. One page-level gradient does the same job for
+       a fraction of the paint: it is drawn with the page itself, not as a separate
+       translucent layer per chapter. The chapters keep their own separation from the
+       framed header panels and a hairline rule between them. */
+    .sec-glow {
         display: none;
     }
 
-    /* The washes are already gradients; the blur on top of them only cost paint. */
+    main {
+        background:
+            radial-gradient(120% 46% at 50% 0%, rgba(61, 123, 255, 0.11), transparent 62%),
+            radial-gradient(100% 38% at 50% 100%, rgba(61, 123, 255, 0.07), transparent 66%);
+    }
+
+    html[data-theme='light'] main {
+        background:
+            radial-gradient(120% 46% at 50% 0%, rgba(30, 88, 214, 0.07), transparent 62%),
+            radial-gradient(100% 38% at 50% 100%, rgba(30, 88, 214, 0.05), transparent 66%);
+    }
+
+    .sec + .sec {
+        border-top: 1px solid var(--line);
+    }
+
+    /* Everything below is depth, not structure: the glow behind the hero, the grain
+       over the page, the outlined chapter numerals, the drop shadows under the cards.
+       Each of them is a large translucent layer that has to be recomposited while the
+       page moves. The cards and chapter headers keep their own hairline borders, so
+       removing the shadows costs no separation. */
     .hero-beam,
     .glow,
-    .sec-glow {
-        filter: none;
+    .portrait-halo,
+    .bg-grain,
+    .sec > .sec-ghost {
+        display: none;
     }
 
-    .hero-beam {
-        opacity: 0.85;
-        animation: none;
+    *,
+    *::before,
+    *::after {
+        box-shadow: none !important;
+        text-shadow: none !important;
     }
 
-    .portrait-halo {
-        filter: blur(12px);
-        animation: none;
+    /* A pinned chapter header used to frost the page behind it. Without the blur it
+       has to be solid instead, or the section underneath shows through the panel. */
+    .sec > .sec-head[data-stuck] {
+        background: linear-gradient(140deg, #16233f, #0a1222 52%, #070d1b);
+    }
+
+    html[data-theme='light'] .sec > .sec-head[data-stuck] {
+        background: linear-gradient(140deg, #eef4ff, #ffffff 46%, #f4f8ff);
     }
 }
