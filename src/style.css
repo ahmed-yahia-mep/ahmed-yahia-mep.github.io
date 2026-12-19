@@ -4475,14 +4475,13 @@ html[data-theme='light'] .cta-bar {
         background: linear-gradient(180deg, rgba(248, 251, 255, 0.97), rgba(250, 252, 255, 1));
     }
 
-    /* The section wash used to slide by animating background-position, which repaints
-       the whole layer on every frame. Same movement, done with a transform, which the
-       compositor handles without touching the pixels. */
+    /* Each chapter's light is three stacked translucent layers on desktop: the wash
+       itself plus two pseudo-element layers, one of them drifting on a 20-second loop.
+       At this width they are the single most expensive thing on the page, and on a
+       390px screen the extra two read as nothing. The wash itself stays. */
+    .sec-glow::before,
     .sec-glow::after {
-        background-size: 100% 160%;
-        background-position: 50% 0;
-        transform: translate3d(0, calc((0.5 - var(--sp, 0)) * 120%), 0);
-        will-change: transform, opacity;
+        display: none;
     }
 
     /* The washes are already gradients; the blur on top of them only cost paint. */

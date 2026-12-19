@@ -277,12 +277,14 @@ function useScrollStage() {
 
             // --sp is written on the glow layer itself, not on the section: a custom
             // property inherits, so setting it on the section would re-style every node
-            // in that chapter on every frame. The glow is its only consumer.
+            // in that chapter on every frame. The glow is its only consumer, and on phones
+            // that layer is static, so nothing needs the value there at all.
             sections.forEach((section, index) => {
                 const box = secBoxes[index];
                 const travel = (vh - box.top) / (vh + box.height);
                 const value = Math.max(0, Math.min(1, travel)).toFixed(3);
                 const glow = glows[index];
+                if (depth === false && window.innerWidth <= 760) return;
                 if (glow && spState.get(glow) !== value) {
                     spState.set(glow, value);
                     glow.style.setProperty('--sp', value);
