@@ -4384,20 +4384,60 @@ html[data-theme='light'] .plot-head i {
     padding-left: 12px;
 }
 
-.tb-icon {
-    flex: 0 0 auto;
-    margin-top: 1px;
-    color: var(--tx);
-    opacity: 0.92;
+.tb-logo {
+    flex: 0 0 94px;
+    width: 94px;
+    height: 27px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
 }
 
-.tb-icon svg {
+.tb-img {
     display: block;
-    fill: currentColor;
+    max-height: 27px;
+    max-width: 94px;
+    width: auto;
+    object-fit: contain;
+}
+
+.tb-img--dark {
+    display: none;
+}
+
+html[data-theme='dark'] .tb-img--dark,
+html:not([data-theme='light']) .tb-img--dark {
+    display: block;
+}
+
+html[data-theme='dark'] .tb-img:not(.tb-img--dark),
+html:not([data-theme='light']) .tb-img:not(.tb-img--dark) {
+    display: none;
+}
+
+html[data-theme='light'] .tb-img--flip {
+    filter: invert(1);
+}
+
+html[data-theme='dark'] .tb-img--boost,
+html:not([data-theme='light']) .tb-img--boost {
+    filter: brightness(1.9) saturate(1.05);
 }
 
 .tb-text {
     min-width: 0;
+}
+
+@media (max-width: 760px) {
+    .tb-logo {
+        flex-basis: 74px;
+        width: 74px;
+    }
+
+    .tb-img {
+        max-width: 74px;
+        max-height: 24px;
+    }
 }
 
 .toolbox-grid b {

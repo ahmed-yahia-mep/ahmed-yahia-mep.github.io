@@ -43,7 +43,7 @@ import cvData from './content/cv.json';
 import educationData from './content/education.json';
 import servicesData from './content/services.json';
 import toolsData from './content/tools.json';
-import { toolIcons } from './toolIcons';
+import { toolLogos } from './logos';
 
 // Photo files live in src/photos. The content files store the filename; the map below turns it
 // into the bundled asset, so a new project photo only needs the file plus its name in the JSON.
@@ -1361,19 +1361,28 @@ export function App() {
                                 <span className="toolbox-note">{toolbox.intro}</span>
                             </div>
                             <ul className="toolbox-grid">
-                                {toolbox.items.map((tool) => (
-                                    <li key={tool.name}>
-                                        <span className="tb-icon" aria-hidden="true">
-                                            <svg viewBox="0 -960 960 960" width="21" height="21" focusable="false">
-                                                <path d={toolIcons[tool.name]} />
-                                            </svg>
-                                        </span>
-                                        <span className="tb-text">
-                                            <b>{tool.name}</b>
-                                            <span>{tool.use}</span>
-                                        </span>
-                                    </li>
-                                ))}
+                                {toolbox.items.map((tool) => {
+                                    const logo = toolLogos[tool.name];
+                                    return (
+                                        <li key={tool.name}>
+                                            {logo && (
+                                                <span className="tb-logo" aria-hidden="true">
+                                                    <img
+                                                        className={`tb-img${logo.flipInLight ? ' tb-img--flip' : ''}${logo.boostInDark ? ' tb-img--boost' : ''}`}
+                                                        src={logo.light}
+                                                        alt=""
+                                                        loading="lazy"
+                                                    />
+                                                    <img className="tb-img tb-img--dark" src={logo.dark} alt="" loading="lazy" />
+                                                </span>
+                                            )}
+                                            <span className="tb-text">
+                                                <b>{tool.name}</b>
+                                                <span>{tool.use}</span>
+                                            </span>
+                                        </li>
+                                    );
+                                })}
                             </ul>
                         </div>
                     </section>
