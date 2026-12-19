@@ -43,6 +43,7 @@ import cvData from './content/cv.json';
 import educationData from './content/education.json';
 import servicesData from './content/services.json';
 import howData from './content/how.json';
+import toolsData from './content/tools.json';
 
 // Photo files live in src/photos. The content files store the filename; the map below turns it
 // into the bundled asset, so a new project photo only needs the file plus its name in the JSON.
@@ -70,6 +71,8 @@ const projects: Project[] = (projectsData.projects as unknown as Project[]).map(
 }));
 const services = servicesData as { intro: string; items: { title: string; text: string; tools: string[] }[] };
 const how = howData as { intro: string; steps: { title: string; text: string }[] };
+const toolbox = toolsData as { intro: string; items: { name: string; use: string }[] };
+const pdfHref = `${import.meta.env.BASE_URL}ahmed-yahia-portfolio.pdf`;
 const stats = site.stats as { value: string; label: string }[];
 const marquee = site.marquee as string[];
 
@@ -945,6 +948,58 @@ function ContactPanel({ open, onClose }: { open: boolean; onClose: () => void })
     );
 }
 
+// A bar that carries the call to action once the hero is behind you, and steps aside again
+// where the footer already says the same thing. It shows at every width.
+function StickyCta({ open, onOpen }: { open: boolean; onOpen: () => void }) {
+    const [live, setLive] = React.useState(false);
+
+    React.useEffect(() => {
+        const hero = document.getElementById('top');
+        const foot = document.querySelector('.ft');
+        let frame = 0;
+        const measure = () => {
+            frame = 0;
+            const y = window.scrollY || document.documentElement.scrollTop || 0;
+            const pastHero = hero ? y > hero.offsetHeight * 0.8 : y > 360;
+            const footTop = foot ? foot.getBoundingClientRect().top : Number.POSITIVE_INFINITY;
+            setLive(pastHero && footTop > window.innerHeight * 0.9);
+        };
+        const onScroll = () => {
+            if (!frame) frame = window.requestAnimationFrame(measure);
+        };
+        measure();
+        window.addEventListener('scroll', onScroll, { passive: true });
+        window.addEventListener('resize', onScroll);
+        return () => {
+            window.removeEventListener('scroll', onScroll);
+            window.removeEventListener('resize', onScroll);
+            if (frame) window.cancelAnimationFrame(frame);
+        };
+    }, []);
+
+    const shown = live && !open;
+
+    return (
+        <div className={`cta-bar${shown ? ' is-in' : ''}`} aria-hidden={!shown} {...(shown ? {} : { inert: '' })}>
+            <div className="cta-bar-in">
+                <span className="cta-bar-status">
+                    <i className="pulse" aria-hidden="true" />
+                    {site.status}
+                </span>
+                <span className="cta-bar-role">MEP design &amp; BIM coordination</span>
+                <div className="cta-bar-actions">
+                    <a className="btn btn-sm btn-ghost" href={`mailto:${site.contact.email}`}>
+                        Email
+                    </a>
+                    <button type="button" className="btn btn-sm" aria-haspopup="dialog" onClick={onOpen}>
+                        Get in touch
+                    </button>
+                </div>
+            </div>
+        </div>
+    );
+}
+
 export function App() {
     useReveal();
     useScrollGlow();
@@ -1052,6 +1107,9 @@ export function App() {
                                 {site.status}
                             </span>
                             <ThemeToggle theme={theme} onToggle={() => setTheme(theme === 'dark' ? 'light' : 'dark')} />
+                            <a className="btn btn-sm btn-ghost hd-pdf" href={pdfHref} download>
+                                PDF <span aria-hidden="true">↓</span>
+                            </a>
                             <button
                                 type="button"
                                 className="btn btn-sm hd-cta"
@@ -1120,12 +1178,16 @@ export function App() {
                                 >
                                     Get in touch
                                 </button>
+                                <a className="btn btn-ghost" href={pdfHref} download onClick={() => setMenu(false)}>
+                                    Portfolio PDF <span aria-hidden="true">↓</span>
+                                </a>
                             </div>
                         </div>
                     )}
                 </header>
 
                 <ContactPanel open={contact} onClose={closeContact} />
+                <StickyCta open={contact} onOpen={() => setContact(true)} />
 
                 <main>
                     <section className="hero" id="top">
@@ -1165,6 +1227,9 @@ export function App() {
                                     </a>
                                     <a className="btn btn-ghost" href="#cv">
                                         CV <span aria-hidden="true">↓</span>
+                                    </a>
+                                    <a className="btn btn-ghost" href={pdfHref} download>
+                                        Portfolio PDF <span aria-hidden="true">↓</span>
                                     </a>
                                     <a
                                         className="btn btn-ghost"
@@ -1295,6 +1360,20 @@ export function App() {
                                     </ul>
                                 </article>
                             ))}
+                        </div>
+                        <div className="toolbox rv" id="toolbox">
+                            <div className="toolbox-head">
+                                <span className="toolbox-title">Toolbox</span>
+                                <span className="toolbox-note">{toolbox.intro}</span>
+                            </div>
+                            <ul className="toolbox-grid">
+                                {toolbox.items.map((tool) => (
+                                    <li key={tool.name}>
+                                        <b>{tool.name}</b>
+                                        <span>{tool.use}</span>
+                                    </li>
+                                ))}
+                            </ul>
                         </div>
                     </section>
 

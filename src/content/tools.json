@@ -1,0 +1,18 @@
+{
+  "intro": "The thirteen I work in, and what each one is actually for.",
+  "items": [
+    { "name": "Revit", "use": "MEP models, layouts and sheeted drawings" },
+    { "name": "AutoCAD", "use": "General arrangement and detail drawings" },
+    { "name": "Navisworks", "use": "Model review and clash detection" },
+    { "name": "HAP", "use": "Cooling and heating loads, room by room" },
+    { "name": "Duct Sizer", "use": "Duct sizing with velocity and pressure checks" },
+    { "name": "Pipe Sizer", "use": "Pipe sizing for water and drainage networks" },
+    { "name": "Elite", "use": "Hydraulic calculations for fire and plumbing" },
+    { "name": "Enscape", "use": "Walkthroughs and visuals for review" },
+    { "name": "SolidWorks", "use": "Component modelling" },
+    { "name": "ANSYS Fluent", "use": "Airflow simulation" },
+    { "name": "MATLAB", "use": "Calculation scripts" },
+    { "name": "Photoshop", "use": "Drawings and visuals for presentation" },
+    { "name": "Excel", "use": "Schedules and load sheets" }
+  ]
+}
