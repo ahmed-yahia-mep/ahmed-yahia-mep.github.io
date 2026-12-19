@@ -4055,3 +4055,269 @@ html[data-theme='light'] .cv-doc-body img {
 }
 
 
+
+/* ---------- scroll stage ----------
+   The page is read as chapters: each section header pins under the site header while
+   its section is being read, the light behind a section travels with the scroll, and
+   the layers marked data-depth move at their own rate so the page has front and back.
+   Everything here is transform, opacity and background-position: no layout moves. */
+
+.sec > .sec-head {
+    position: sticky;
+    top: var(--pin, 78px);
+    z-index: 6;
+    transition:
+        background 0.5s var(--ease),
+        box-shadow 0.5s var(--ease),
+        border-color 0.5s var(--ease),
+        backdrop-filter 0.5s var(--ease);
+}
+
+/* Pinned: the panel goes frosted and the rule under it lights, so the chapter title
+   stays readable with the work sliding underneath. */
+.sec > .sec-head.is-stuck {
+    backdrop-filter: blur(18px) saturate(1.15);
+    background: linear-gradient(140deg, rgba(26, 48, 100, 0.9), rgba(9, 17, 38, 0.92) 52%, rgba(6, 12, 28, 0.94));
+    border-color: rgba(122, 158, 255, 0.42);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.1),
+        0 -2px 26px -10px rgba(61, 123, 255, 0.9),
+        0 26px 60px -34px rgba(0, 0, 0, 0.95);
+}
+
+html[data-theme='light'] .sec > .sec-head.is-stuck {
+    background: linear-gradient(140deg, rgba(233, 241, 255, 0.94), rgba(255, 255, 255, 0.95) 46%, rgba(243, 248, 255, 0.95));
+    border-color: rgba(30, 88, 214, 0.3);
+    box-shadow:
+        inset 0 1px 0 #fff,
+        0 0 26px -12px rgba(30, 88, 214, 0.5),
+        0 26px 60px -40px rgba(20, 50, 120, 0.55);
+}
+
+/* The chapter title unclips from the left once the rule has drawn. */
+.js-motion .sec-head h2 {
+    clip-path: inset(-18% 100% -18% 0);
+    transition: clip-path 0.95s var(--ease) 120ms;
+}
+
+.js-motion .sec-head.in h2 {
+    clip-path: inset(-18% 0 -18% 0);
+}
+
+/* Slightly longer travel, so an arrival reads as a movement rather than a fade. */
+.js-motion .rv {
+    transform: translateY(34px) scale(0.985);
+}
+
+/* The light behind a section is tied to the scroll: it moves down the section as the
+   section passes, instead of firing once and stopping. */
+.sec-glow::after {
+    background-position: 50% calc(-160% + var(--sp, 0) * 260%);
+    opacity: min(1, calc(var(--sp, 0) * 2.2));
+    -webkit-mask: linear-gradient(180deg, transparent, #000 18%, #000 82%, transparent);
+    mask: linear-gradient(180deg, transparent, #000 18%, #000 82%, transparent);
+}
+
+.js-motion .sec.lit .sec-glow::after {
+    animation: none;
+    background-position: 50% calc(-160% + var(--sp, 0) * 260%);
+    opacity: min(1, calc(var(--sp, 0) * 2.2));
+}
+
+/* Depth: these layers move against the page. */
+.hero-copy[data-depth] {
+    transform: translate3d(0, var(--py, 0px), 0);
+}
+
+.hero-side[data-depth] {
+    transform: translate3d(0, var(--py, 0px), 0);
+}
+
+.sec.lit > .sec-glow[data-depth] {
+    transform: translate3d(0, var(--py, 0px), 0);
+}
+
+/* A chapter numeral, drawn as an outline that stays with the section while it is read,
+   drifting at its own rate. It is a texture, not information: outline only, behind the
+   text, and it takes no space in the layout. */
+.sec > .sec-ghost {
+    position: sticky;
+    top: 17vh;
+    display: block;
+    height: 0;
+    margin-right: calc(var(--pad) * -1 - 14%);
+    z-index: 0;
+    text-align: right;
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: clamp(200px, 47vw, 460px);
+    line-height: 0.72;
+    letter-spacing: -0.06em;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(122, 158, 255, 0.14);
+    pointer-events: none;
+    user-select: none;
+    transform: translate3d(0, var(--py, 0px), 0);
+}
+
+html[data-theme='light'] .sec > .sec-ghost {
+    -webkit-text-stroke: 1px rgba(30, 88, 214, 0.13);
+}
+
+/* The plot rail: the page drawn as a single line down its edge, with a head that
+   travels as you read and names the chapter you are in. */
+.plot {
+    position: fixed;
+    left: 9px;
+    top: 14vh;
+    bottom: 14vh;
+    width: 1px;
+    z-index: 24;
+    opacity: 0;
+    transition: opacity 0.6s var(--ease);
+    pointer-events: none;
+}
+
+.plot.is-live {
+    opacity: 1;
+}
+
+.plot-line {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        180deg,
+        transparent,
+        rgba(122, 158, 255, 0.22) 10%,
+        rgba(122, 158, 255, 0.22) 90%,
+        transparent
+    );
+}
+
+.plot-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1px;
+    height: calc(var(--rp, 0) * 100%);
+    background: linear-gradient(180deg, rgba(122, 167, 255, 0.1), var(--blue-2));
+    box-shadow: 0 0 8px rgba(122, 167, 255, 0.7);
+}
+
+.plot-head {
+    position: absolute;
+    left: -3px;
+    top: calc(var(--rp, 0) * 100%);
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #eef4ff;
+    box-shadow: 0 0 12px 2px rgba(122, 167, 255, 0.9);
+    transform: translateY(-50%);
+}
+
+.plot-head i {
+    position: absolute;
+    left: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-family: var(--mono);
+    font-style: normal;
+    font-size: 9px;
+    letter-spacing: 0.14em;
+    color: var(--blue-2);
+    opacity: 0;
+}
+
+@media (min-width: 900px) {
+    .plot-head i {
+        opacity: 1;
+    }
+}
+
+html[data-theme='light'] .plot-line {
+    background: linear-gradient(
+        180deg,
+        transparent,
+        rgba(30, 88, 214, 0.18) 10%,
+        rgba(30, 88, 214, 0.18) 90%,
+        transparent
+    );
+}
+
+html[data-theme='light'] .plot-fill {
+    background: linear-gradient(180deg, rgba(30, 88, 214, 0.08), #2f6bf0);
+    box-shadow: 0 0 8px rgba(30, 88, 214, 0.45);
+}
+
+html[data-theme='light'] .plot-head {
+    background: #2f6bf0;
+    box-shadow: 0 0 12px 2px rgba(30, 88, 214, 0.5);
+}
+
+html[data-theme='light'] .plot-head i {
+    color: #2f6bf0;
+}
+
+/* The CV pages print down into place, the way a plotter lays a drawing. */
+.js-motion .cv-doc .cv-doc-body img {
+    clip-path: inset(0 0 100% 0);
+    transition: clip-path 1.1s var(--ease) 120ms;
+}
+
+.js-motion .cv-doc.in .cv-doc-body img {
+    clip-path: inset(0 0 0 0);
+}
+
+.js-motion .cv-doc.in .cv-doc-body img:nth-child(2) {
+    transition-delay: 380ms;
+}
+
+/* A drawing unrolls into its frame when a project is opened. */
+@keyframes sheetIn {
+    from {
+        opacity: 0;
+        transform: scale(1.14);
+        clip-path: inset(0 0 100% 0);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+        clip-path: inset(0 0 0 0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sec > .sec-head {
+        transition: none;
+    }
+
+    .js-motion .sec-head h2,
+    .js-motion .sec-head.in h2 {
+        clip-path: none !important;
+    }
+
+    .hero-copy[data-depth],
+    .hero-side[data-depth],
+    .sec.lit > .sec-glow[data-depth] {
+        transform: none !important;
+    }
+
+    .sec-glow::after,
+    .js-motion .sec.lit .sec-glow::after {
+        display: none;
+    }
+
+    .plot {
+        display: none;
+    }
+
+    .sheet-body img,
+    .cv-doc-body img {
+        clip-path: none !important;
+    }
+
+    .sec > .sec-ghost {
+        transform: none !important;
+    }
+}

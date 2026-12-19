@@ -182,6 +182,136 @@ function useScrollGlow() {
     }, []);
 }
 
+// The scroll stage. Three things happen off one scroll frame, all of them cheap: each
+// chapter header pins under the site header while its section is being read, the layers
+// marked data-depth move at their own rate so the page has front and back, and a thin
+// rail on the edge says which chapter you are in. Nothing here decides whether content
+// is visible: the reveals own that, so a scroll frame that never runs cannot hide a page.
+function useScrollStage() {
+    React.useEffect(() => {
+        const heads = Array.from(document.querySelectorAll<HTMLElement>('.sec > .sec-head'));
+        const sections = Array.from(document.querySelectorAll<HTMLElement>('.sec'));
+        const layers = Array.from(document.querySelectorAll<HTMLElement>('[data-depth]'));
+        const counters = Array.from(document.querySelectorAll<HTMLElement>('[data-count]'));
+        const plot = document.querySelector<HTMLElement>('.plot');
+        const plotNum = document.querySelector<HTMLElement>('.plot-head i');
+        const hero = document.querySelector<HTMLElement>('.hero');
+        const site = document.querySelector<HTMLElement>('.hd');
+        const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+        let frame = 0;
+        const measure = () => {
+            frame = 0;
+            const vh = window.innerHeight;
+            const pin = Math.round(site?.getBoundingClientRect().height ?? 68);
+            document.documentElement.style.setProperty('--pin', `${pin}px`);
+
+            let active = 0;
+            let pinned = -1;
+            heads.forEach((head, index) => {
+                const box = head.getBoundingClientRect();
+                // Pinned while the header sits at the pin line and the section still runs
+                // below it; released once the section's end pushes the header away.
+                const stuck = box.top <= pin + 1 && box.bottom > pin + 1;
+                head.classList.toggle('is-stuck', stuck);
+                if (stuck) pinned = index;
+                if (box.top <= vh * 0.42) active = index;
+            });
+            // The pinned chapter is the one the reader is in, so it wins over the last
+            // heading that merely passed the top of the screen.
+            if (pinned >= 0) active = pinned;
+
+            sections.forEach((section) => {
+                const box = section.getBoundingClientRect();
+                const travel = (vh - box.top) / (vh + box.height);
+                section.style.setProperty('--sp', Math.max(0, Math.min(1, travel)).toFixed(3));
+            });
+
+            if (!calm.matches) {
+                layers.forEach((layer) => {
+                    const box = layer.getBoundingClientRect();
+                    if (box.bottom < -320 || box.top > vh + 320) return;
+                    const rate = parseFloat(layer.dataset.depth || '0');
+                    const fromCentre = box.top + box.height / 2 - vh / 2;
+                    const shift = Math.max(-90, Math.min(90, -fromCentre * rate));
+                    layer.style.setProperty('--py', `${shift.toFixed(1)}px`);
+                });
+            }
+
+            if (plot) {
+                const doc = document.documentElement;
+                const span = doc.scrollHeight - doc.clientHeight;
+                const page = span > 0 ? Math.min(1, Math.max(0, doc.scrollTop / span)) : 0;
+                plot.style.setProperty('--rp', page.toFixed(4));
+                const live = (hero?.getBoundingClientRect().bottom ?? 0) < vh * 0.62;
+                plot.classList.toggle('is-live', live);
+                if (plotNum) plotNum.textContent = String(active + 1).padStart(2, '0');
+            }
+        };
+
+        const onScroll = () => {
+            if (!frame) frame = window.requestAnimationFrame(measure);
+        };
+        window.addEventListener('scroll', onScroll, { passive: true });
+        window.addEventListener('resize', onScroll);
+        measure();
+
+        // The numbers in the hero count up once, when they are actually on screen.
+        let counterObserver: IntersectionObserver | undefined;
+        const runCounter = (node: HTMLElement) => {
+            const final = node.dataset.count || '';
+            if (!/^\d+$/.test(final)) return;
+            if (calm.matches) return;
+            const target = parseInt(final, 10);
+            const width = final.length;
+            const started = performance.now();
+            const step = (now: number) => {
+                const t = Math.min(1, (now - started) / 900);
+                const eased = 1 - Math.pow(1 - t, 3);
+                node.textContent = String(Math.round(target * eased)).padStart(width, '0');
+                if (t < 1) window.requestAnimationFrame(step);
+                else node.textContent = final;
+            };
+            window.requestAnimationFrame(step);
+        };
+        if (counters.length && 'IntersectionObserver' in window) {
+            counterObserver = new IntersectionObserver(
+                (entries) => {
+                    entries.forEach((entry) => {
+                        if (!entry.isIntersecting) return;
+                        runCounter(entry.target as HTMLElement);
+                        counterObserver?.unobserve(entry.target);
+                    });
+                },
+                { threshold: 0.6 },
+            );
+            counters.forEach((node) => counterObserver?.observe(node));
+        }
+
+        return () => {
+            window.removeEventListener('scroll', onScroll);
+            window.removeEventListener('resize', onScroll);
+            if (frame) window.cancelAnimationFrame(frame);
+            counterObserver?.disconnect();
+        };
+    }, []);
+}
+
+// The plot rail: the page drawn as one line down its edge, with a head that travels
+// as you read and names the chapter you are in. Decorative, so it stays out of the
+// accessibility tree and out of the tab order.
+function PlotRail() {
+    return (
+        <div className="plot" aria-hidden="true">
+            <span className="plot-line" />
+            <span className="plot-fill" />
+            <span className="plot-head">
+                <i>01</i>
+            </span>
+        </div>
+    );
+}
+
 // A soft blue light that follows a fine pointer, so the page feels lit rather than flat.
 function Spotlight() {
     const ref = React.useRef<HTMLDivElement>(null);
@@ -809,6 +939,7 @@ function ContactPanel({ open, onClose }: { open: boolean; onClose: () => void })
 export function App() {
     useReveal();
     useScrollGlow();
+    useScrollStage();
     const [openProject, setOpenProject] = React.useState('01');
     const [menu, setMenu] = React.useState(false);
     const [contact, setContact] = React.useState(false);
@@ -880,6 +1011,7 @@ export function App() {
         <>
             <div className="site">
                 <ScrollProgress />
+                <PlotRail />
                 <div className="bg-grid" aria-hidden="true" />
                 <Spotlight />
                 <div
@@ -992,7 +1124,7 @@ export function App() {
                         <div className="glow g1" aria-hidden="true" />
                         <div className="glow g2" aria-hidden="true" />
                         <div className="hero-in">
-                            <div className="hero-copy">
+                            <div className="hero-copy" data-depth="0.07">
                                 <div className="kicker">
                                     <span className="kicker-line" aria-hidden="true" />
                                     {site.eyebrow}
@@ -1033,7 +1165,7 @@ export function App() {
                                     </a>
                                 </div>
                             </div>
-                            <div className="hero-side">
+                            <div className="hero-side" data-depth="0.13">
                                 <figure className="portrait rv">
                                     <span className="portrait-halo" aria-hidden="true" />
                                     <img src={profile} alt="Ahmed Yahia" />
@@ -1049,7 +1181,9 @@ export function App() {
                         <div className="stats">
                             {stats.map((stat) => (
                                 <div className="stat" key={stat.label}>
-                                    <span className="stat-value">{stat.value}</span>
+                                    <span className="stat-value" data-count={stat.value}>
+                                        {stat.value}
+                                    </span>
                                     <span className="stat-label">{stat.label}</span>
                                 </div>
                             ))}
@@ -1072,7 +1206,8 @@ export function App() {
                     </div>
 
                     <section className="sec" id="practice">
-                        <div className="sec-glow sec-glow--a" aria-hidden="true" />
+                        <div className="sec-glow sec-glow--a" data-depth="0.03" aria-hidden="true" />
+                        <span className="sec-ghost" aria-hidden="true" data-depth="0.06">01</span>
                         <div className="sec-head rv">
                             <span className="sec-num"><b>01</b><i aria-hidden="true">/ 06</i></span>
                             <h2>Practice</h2>
@@ -1103,7 +1238,8 @@ export function App() {
                     </section>
 
                     <section className="sec" id="work">
-                        <div className="sec-glow sec-glow--b" aria-hidden="true" />
+                        <div className="sec-glow sec-glow--b" data-depth="0.03" aria-hidden="true" />
+                        <span className="sec-ghost" aria-hidden="true" data-depth="0.06">02</span>
                         <div className="sec-head rv">
                             <span className="sec-num"><b>02</b><i aria-hidden="true">/ 06</i></span>
                             <h2>Selected work</h2>
@@ -1129,7 +1265,8 @@ export function App() {
                     </section>
 
                     <section className="sec" id="services">
-                        <div className="sec-glow sec-glow--a" aria-hidden="true" />
+                        <div className="sec-glow sec-glow--a" data-depth="0.03" aria-hidden="true" />
+                        <span className="sec-ghost" aria-hidden="true" data-depth="0.06">03</span>
                         <div className="sec-head rv">
                             <span className="sec-num"><b>03</b><i aria-hidden="true">/ 06</i></span>
                             <h2>Services</h2>
@@ -1153,7 +1290,8 @@ export function App() {
                     </section>
 
                     <section className="sec" id="method">
-                        <div className="sec-glow sec-glow--b" aria-hidden="true" />
+                        <div className="sec-glow sec-glow--b" data-depth="0.03" aria-hidden="true" />
+                        <span className="sec-ghost" aria-hidden="true" data-depth="0.06">04</span>
                         <div className="sec-head rv">
                             <span className="sec-num"><b>04</b><i aria-hidden="true">/ 06</i></span>
                             <h2>How I work</h2>
@@ -1172,7 +1310,8 @@ export function App() {
                     </section>
 
                     <section className="sec" id="education">
-                        <div className="sec-glow sec-glow--a" aria-hidden="true" />
+                        <div className="sec-glow sec-glow--a" data-depth="0.03" aria-hidden="true" />
+                        <span className="sec-ghost" aria-hidden="true" data-depth="0.06">05</span>
                         <div className="sec-head rv">
                             <span className="sec-num"><b>05</b><i aria-hidden="true">/ 06</i></span>
                             <h2>Education</h2>
@@ -1197,7 +1336,8 @@ export function App() {
                     </section>
 
                     <section className="sec" id="cv">
-                        <div className="sec-glow sec-glow--b" aria-hidden="true" />
+                        <div className="sec-glow sec-glow--b" data-depth="0.03" aria-hidden="true" />
+                        <span className="sec-ghost" aria-hidden="true" data-depth="0.06">06</span>
                         <div className="sec-head rv">
                             <span className="sec-num"><b>06</b><i aria-hidden="true">/ 06</i></span>
                             <h2>CV</h2>
