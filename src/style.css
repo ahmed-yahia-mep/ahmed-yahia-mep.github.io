@@ -4075,7 +4075,7 @@ html[data-theme='light'] .cv-doc-body img {
 
 /* Pinned: the panel goes frosted and the rule under it lights, so the chapter title
    stays readable with the work sliding underneath. */
-.sec > .sec-head.is-stuck {
+.sec > .sec-head[data-stuck] {
     backdrop-filter: blur(18px) saturate(1.15);
     background: linear-gradient(140deg, rgba(26, 48, 100, 0.9), rgba(9, 17, 38, 0.92) 52%, rgba(6, 12, 28, 0.94));
     border-color: rgba(122, 158, 255, 0.42);
@@ -4085,7 +4085,7 @@ html[data-theme='light'] .cv-doc-body img {
         0 26px 60px -34px rgba(0, 0, 0, 0.95);
 }
 
-html[data-theme='light'] .sec > .sec-head.is-stuck {
+html[data-theme='light'] .sec > .sec-head[data-stuck] {
     background: linear-gradient(140deg, rgba(233, 241, 255, 0.94), rgba(255, 255, 255, 0.95) 46%, rgba(243, 248, 255, 0.95));
     border-color: rgba(30, 88, 214, 0.3);
     box-shadow:
@@ -4168,7 +4168,7 @@ html[data-theme='light'] .sec > .sec-ghost {
    travels as you read and names the chapter you are in. */
 .plot {
     position: fixed;
-    left: 9px;
+    left: max(9px, calc(50% - 648px));
     top: 14vh;
     bottom: 14vh;
     width: 1px;

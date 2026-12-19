@@ -213,7 +213,10 @@ function useScrollStage() {
                 // Pinned while the header sits at the pin line and the section still runs
                 // below it; released once the section's end pushes the header away.
                 const stuck = box.top <= pin + 1 && box.bottom > pin + 1;
-                head.classList.toggle('is-stuck', stuck);
+                // A data attribute rather than a class: React owns the class list on these
+                // nodes and a re-render would quietly drop a class set from here.
+                if (stuck) head.dataset.stuck = '1';
+                else delete head.dataset.stuck;
                 if (stuck) pinned = index;
                 if (box.top <= vh * 0.42) active = index;
             });
@@ -249,8 +252,13 @@ function useScrollStage() {
             }
         };
 
+        // One measure per frame while the page moves, plus one after it settles: the
+        // last scroll event can land before the sticky positions are recomputed.
+        let settle = 0;
         const onScroll = () => {
             if (!frame) frame = window.requestAnimationFrame(measure);
+            window.clearTimeout(settle);
+            settle = window.setTimeout(measure, 160);
         };
         window.addEventListener('scroll', onScroll, { passive: true });
         window.addEventListener('resize', onScroll);
@@ -292,6 +300,7 @@ function useScrollStage() {
             window.removeEventListener('scroll', onScroll);
             window.removeEventListener('resize', onScroll);
             if (frame) window.cancelAnimationFrame(frame);
+            window.clearTimeout(settle);
             counterObserver?.disconnect();
         };
     }, []);
