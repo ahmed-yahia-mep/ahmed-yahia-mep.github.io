@@ -1263,6 +1263,93 @@ button.hero-cta {
     min-width: 0;
 }
 
+
+/* system switcher above the sheet */
+
+.sys-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    border-bottom: 1px solid rgba(122, 158, 255, 0.12);
+    background: rgba(122, 158, 255, 0.04);
+    overflow-x: auto;
+    scrollbar-width: none;
+}
+
+.sys-row::-webkit-scrollbar {
+    display: none;
+}
+
+.sys-label {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    flex: 0 0 auto;
+}
+
+.sys-chip {
+    flex: 0 0 auto;
+    min-height: 36px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: rgba(122, 158, 255, 0.06);
+    color: var(--tx-2);
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.25s var(--ease), color 0.25s var(--ease), border-color 0.25s var(--ease);
+}
+
+.sys-chip:hover {
+    color: var(--tx);
+    border-color: var(--line-2);
+}
+
+.sys-chip.is-on {
+    color: #fff;
+    border-color: transparent;
+    background: linear-gradient(160deg, #3a74f5, #1c3c96);
+    box-shadow: 0 0 0 1px rgba(140, 175, 255, 0.3) inset;
+}
+
+.sys-chip:focus-visible {
+    outline: 2px solid var(--blue-2);
+    outline-offset: 2px;
+}
+
+html[data-theme='light'] .sys-row {
+    background: rgba(30, 88, 214, 0.035);
+    border-bottom-color: var(--line);
+}
+
+html[data-theme='light'] .sys-chip {
+    background: rgba(30, 88, 214, 0.05);
+}
+
+html[data-theme='light'] .sys-chip.is-on {
+    color: #fff;
+    background: linear-gradient(160deg, #2c63e4, #14357f);
+}
+
+@media (max-width: 620px) {
+    .sys-row {
+        padding: 10px 12px;
+        gap: 6px;
+    }
+
+    .sys-chip {
+        min-height: 40px;
+        padding: 8px 11px;
+        font-size: 10px;
+    }
+}
+
 .sheet {
     border: 1px solid var(--line-2);
     border-radius: 14px;
@@ -1299,6 +1386,7 @@ button.hero-cta {
 
 .sheet-body {
     position: relative;
+    touch-action: pan-y;
     padding: 12px;
     background:
         radial-gradient(120% 80% at 50% 0%, rgba(61, 123, 255, 0.12), transparent 60%),

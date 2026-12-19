@@ -12,7 +12,9 @@ import grain from './textures/grain.png';
 import cvPage1 from './photos/cv-1.jpg';
 import cvPage2 from './photos/cv-2.jpg';
 
-type Sheet = { src: string; alt: string; caption: string };
+type SystemName = 'HVAC' | 'Firefighting' | 'Plumbing';
+
+type Sheet = { src: string; alt: string; caption: string; system?: SystemName };
 
 type Role = {
     title: string;
@@ -496,8 +498,43 @@ function ProjectRow({
 }) {
     const [active, setActive] = React.useState(0);
     const [viewer, setViewer] = React.useState<number | null>(null);
-    const sheet = project.sheets[active];
+    // Only the systems this project actually has drawings for are offered, in a fixed order.
+    const systems = React.useMemo(() => {
+        const order: SystemName[] = ['HVAC', 'Firefighting', 'Plumbing'];
+        const present = new Set(project.sheets.map((item) => item.system).filter(Boolean) as SystemName[]);
+        return order.filter((name) => present.has(name));
+    }, [project]);
+    const [system, setSystem] = React.useState<SystemName | null>(systems[0] ?? null);
+    const sheets = React.useMemo(
+        () => (system ? project.sheets.filter((item) => item.system === system) : project.sheets),
+        [project, system],
+    );
+    const shown = sheets.length ? sheets : project.sheets;
+    const current = Math.min(active, shown.length - 1);
+    const sheet = shown[current];
     const panelId = `work-panel-${project.number}`;
+
+    const step = React.useCallback(
+        (delta: number) => setActive((i) => Math.min(shown.length - 1, Math.max(0, i + delta))),
+        [shown.length],
+    );
+
+    // Swiping across the drawing moves to the next or previous sheet, the same as the arrows.
+    const touchStart = React.useRef<{ x: number; y: number } | null>(null);
+    const onTouchStart = (event: React.TouchEvent) => {
+        const point = event.touches[0];
+        touchStart.current = point ? { x: point.clientX, y: point.clientY } : null;
+    };
+    const onTouchEnd = (event: React.TouchEvent) => {
+        const start = touchStart.current;
+        touchStart.current = null;
+        const point = event.changedTouches[0];
+        if (!start || !point) return;
+        const dx = point.clientX - start.x;
+        const dy = point.clientY - start.y;
+        if (Math.abs(dx) < 45 || Math.abs(dx) <= Math.abs(dy)) return;
+        step(dx < 0 ? 1 : -1);
+    };
 
     return (
         <article className={`job ${open ? 'is-open' : ''}`} style={{ ['--i' as string]: index }}>
@@ -523,18 +560,37 @@ function ProjectRow({
                 <div className="job-grid">
                     <div className="job-visual">
                         <div className="sheet">
+                            {systems.length > 1 && (
+                                <div className="sys-row" role="group" aria-label={`Systems shown in ${project.name}`}>
+                                    <span className="sys-label">System</span>
+                                    {systems.map((name) => (
+                                        <button
+                                            key={name}
+                                            type="button"
+                                            className={`sys-chip ${name === system ? 'is-on' : ''}`}
+                                            aria-pressed={name === system}
+                                            onClick={() => {
+                                                setSystem(name);
+                                                setActive(0);
+                                            }}
+                                        >
+                                            {name}
+                                        </button>
+                                    ))}
+                                </div>
+                            )}
                             <div className="sheet-bar">
-                                <span className="sheet-file">Sheet {project.number}.{active + 1}</span>
+                                <span className="sheet-file">Sheet {project.number}.{current + 1}</span>
                                 <span className="sheet-no">
-                                    {active + 1} / {project.sheets.length} sheets
+                                    {current + 1} / {shown.length} sheets
                                 </span>
                             </div>
-                            <div className="sheet-body">
+                            <div className="sheet-body" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
                                 <button
                                     type="button"
                                     className="sheet-open"
-                                    onClick={() => setViewer(active)}
-                                    aria-label={`Open sheet ${project.number}.${active + 1} full screen`}
+                                    onClick={() => setViewer(current)}
+                                    aria-label={`Open sheet ${project.number}.${current + 1} full screen`}
                                 >
                                     <img key={sheet.src} src={sheet.src} alt={sheet.alt} loading="lazy" />
                                     <span className="sheet-zoom" aria-hidden="true">
@@ -548,8 +604,8 @@ function ProjectRow({
                                             type="button"
                                             className="sheet-nav prev"
                                             aria-label={`Previous sheet in ${project.name}`}
-                                            onClick={() => setActive((i) => Math.max(0, i - 1))}
-                                            disabled={active === 0}
+                                            onClick={() => step(-1)}
+                                            disabled={current === 0}
                                         >
                                             <span aria-hidden="true">‹</span>
                                         </button>
@@ -557,10 +613,8 @@ function ProjectRow({
                                             type="button"
                                             className="sheet-nav next"
                                             aria-label={`Next sheet in ${project.name}`}
-                                            onClick={() =>
-                                                setActive((i) => Math.min(project.sheets.length - 1, i + 1))
-                                            }
-                                            disabled={active === project.sheets.length - 1}
+                                            onClick={() => step(1)}
+                                            disabled={current === shown.length - 1}
                                         >
                                             <span aria-hidden="true">›</span>
                                         </button>
@@ -572,14 +626,14 @@ function ProjectRow({
                                 <span>{project.place} · {project.year}</span>
                             </div>
                         </div>
-                        {project.sheets.length > 1 && (
+                        {shown.length > 1 && (
                             <div className="tabs" role="group" aria-label={`Sheets for ${project.name}`}>
-                                {project.sheets.map((item, itemIndex) => (
+                                {shown.map((item, itemIndex) => (
                                     <button
                                         key={item.caption}
                                         type="button"
-                                        className={`tab ${itemIndex === active ? 'is-on' : ''}`}
-                                        aria-pressed={itemIndex === active}
+                                        className={`tab ${itemIndex === current ? 'is-on' : ''}`}
+                                        aria-pressed={itemIndex === current}
                                         onClick={() => setActive(itemIndex)}
                                     >
                                         {project.number}.{itemIndex + 1}
@@ -616,7 +670,7 @@ function ProjectRow({
             </div>
             {viewer !== null && (
                 <SheetViewer
-                    project={project}
+                    project={{ ...project, sheets: shown }}
                     index={viewer}
                     onIndex={(next) => {
                         setViewer(next);

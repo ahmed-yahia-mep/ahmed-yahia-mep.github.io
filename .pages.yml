@@ -146,6 +146,11 @@ content:
               - name: caption
                 label: Caption
                 type: string
+              - name: system
+                label: System
+                type: select
+                options:
+                  values: [HVAC, Firefighting, Plumbing]
 
   - name: services
     label: Services

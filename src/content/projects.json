@@ -16,12 +16,14 @@
         {
           "src": "post3-0.jpg",
           "alt": "Revit coordination view of a hospital floor, with ductwork and chilled water pipes routed through the rooms",
-          "caption": "Coordination view / hospital floor"
+          "caption": "Coordination view / hospital floor",
+          "system": "HVAC"
         },
         {
           "src": "post3-1.jpg",
           "alt": "Ventilation plan of the hospital critical spaces, with a table of supply and extract airflow for each room",
-          "caption": "Ventilation plan / critical spaces"
+          "caption": "Ventilation plan / critical spaces",
+          "system": "HVAC"
         }
       ]
     },
@@ -41,12 +43,14 @@
         {
           "src": "post2-0.jpg",
           "alt": "Ground floor AC layout sheet with duct routes, equipment symbols and a colour legend",
-          "caption": "AC layout / ground floor"
+          "caption": "AC layout / ground floor",
+          "system": "HVAC"
         },
         {
           "src": "post2-1.jpg",
           "alt": "Ground floor AC drain layout sheet showing condensate pipe routes and sizes",
-          "caption": "AC condensate drains / ground floor"
+          "caption": "AC condensate drains / ground floor",
+          "system": "Plumbing"
         }
       ]
     },
@@ -66,17 +70,20 @@
         {
           "src": "post5-1.jpg",
           "alt": "Roof chiller plant sheet with layout and chiller, AHU and pump hookup sections",
-          "caption": "Roof chiller plant / layout and sections"
+          "caption": "Roof chiller plant / layout and sections",
+          "system": "HVAC"
         },
         {
           "src": "post5-0.jpg",
           "alt": "Firefighting pump room drawings: 3D view, tank piping and diesel pump hookup details",
-          "caption": "Firefighting pump room / details"
+          "caption": "Firefighting pump room / details",
+          "system": "Firefighting"
         },
         {
           "src": "post5-2.jpg",
           "alt": "Domestic water layout for a bathroom with a 3D view of the pipework",
-          "caption": "Domestic water / bathroom layout"
+          "caption": "Domestic water / bathroom layout",
+          "system": "Plumbing"
         }
       ]
     }
