@@ -39,9 +39,6 @@ content:
       - name: cvNote
         label: CV section intro
         type: text
-      - name: driveCvUrl
-        label: Google Drive CV link
-        type: string
       - name: status
         label: Availability line
         type: string

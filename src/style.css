@@ -2582,6 +2582,12 @@ section[id],
 .cv-open {
     margin: 22px 0 4px;
     display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.cv-doc-body a {
+    display: block;
 }
 
 .cv-doc-bar {

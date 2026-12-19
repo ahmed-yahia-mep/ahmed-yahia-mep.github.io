@@ -71,6 +71,7 @@ const projects: Project[] = (projectsData.projects as unknown as Project[]).map(
 const services = servicesData as { intro: string; items: { title: string; text: string; tools: string[] }[] };
 const toolbox = toolsData as { intro: string; items: { name: string; use: string }[] };
 const pdfHref = `${import.meta.env.BASE_URL}ahmed-yahia-portfolio.pdf`;
+const cvHref = `${import.meta.env.BASE_URL}ahmed-yahia-cv.pdf`;
 const stats = site.stats as { value: string; label: string }[];
 const marquee = site.marquee as string[];
 
@@ -1467,13 +1468,11 @@ export function App() {
                         </div>
                         <p className="sec-note rv">{site.cvNote}</p>
                         <div className="cv-open rv">
-                            <a
-                                className="btn"
-                                href={site.driveCvUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                            >
-                                Open CV on Google Drive <span aria-hidden="true">↗</span>
+                            <a className="btn" href={cvHref} target="_blank" rel="noopener noreferrer">
+                                Open the CV <span aria-hidden="true">↗</span>
+                            </a>
+                            <a className="btn btn-ghost" href={cvHref} download="Ahmed Yahia - CV.pdf">
+                                Download PDF <span aria-hidden="true">↓</span>
                             </a>
                         </div>
                         <div className="cv-grid">
@@ -1528,16 +1527,20 @@ export function App() {
                                 <span className="sheet-no">The document · 2 pages</span>
                             </div>
                             <div className="cv-doc-body">
-                                <img
-                                    src={cvPage1}
-                                    alt="Page one of Ahmed Yahia's CV: profile, education and experience"
-                                    loading="lazy"
-                                />
-                                <img
-                                    src={cvPage2}
-                                    alt="Page two of Ahmed Yahia's CV: skills, courses, projects and languages"
-                                    loading="lazy"
-                                />
+                                <a href={cvHref} target="_blank" rel="noopener noreferrer">
+                                    <img
+                                        src={cvPage1}
+                                        alt="Page one of Ahmed Yahia's CV: profile, education and experience"
+                                        loading="lazy"
+                                    />
+                                </a>
+                                <a href={cvHref} target="_blank" rel="noopener noreferrer">
+                                    <img
+                                        src={cvPage2}
+                                        alt="Page two of Ahmed Yahia's CV: skills, courses, projects and languages"
+                                        loading="lazy"
+                                    />
+                                </a>
                             </div>
                         </div>
                     </section>
