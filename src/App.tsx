@@ -1062,31 +1062,59 @@ function StickyCta({ open, onOpen }: { open: boolean; onOpen: () => void }) {
     );
 }
 
-export function App() {
-    useReveal();
-    useScrollGlow();
-    useScrollStage();
-    const [openProject, setOpenProject] = React.useState('01');
-    // The header's Get in touch is there once the page has moved: at the very top the hero
-    // already carries its own call to action, so a second one in the header is noise. The
-    // button keeps its place in the header either way, so nothing shifts when it appears.
-    const [moved, setMoved] = React.useState(false);
+// Desktop only: one floating pill in the bottom-right corner. It arrives once the reader
+// has left the hero and steps out of the way for the footer, so it never covers the last
+// thing on the page. Phones keep the full-width bar instead of this.
+function FloatingCta({ open, onOpen }: { open: boolean; onOpen: () => void }) {
+    const [live, setLive] = React.useState(false);
+
     React.useEffect(() => {
+        const foot = document.querySelector('.ft');
         let frame = 0;
         const measure = () => {
             frame = 0;
-            setMoved((window.scrollY || document.documentElement.scrollTop || 0) > 80);
+            const y = window.scrollY || document.documentElement.scrollTop || 0;
+            const footTop = foot ? foot.getBoundingClientRect().top : Number.POSITIVE_INFINITY;
+            setLive(y > 120 && footTop > window.innerHeight - 150);
         };
         const onScroll = () => {
             if (!frame) frame = window.requestAnimationFrame(measure);
         };
         measure();
         window.addEventListener('scroll', onScroll, { passive: true });
+        window.addEventListener('resize', onScroll);
         return () => {
             window.removeEventListener('scroll', onScroll);
+            window.removeEventListener('resize', onScroll);
             if (frame) window.cancelAnimationFrame(frame);
         };
     }, []);
+
+    const shown = live && !open;
+
+    return (
+        <button
+            type="button"
+            className={`float-cta${shown ? ' is-in' : ''}`}
+            aria-haspopup="dialog"
+            aria-hidden={!shown}
+            tabIndex={shown ? 0 : -1}
+            onClick={onOpen}
+        >
+            <span className="float-cta-dot" aria-hidden="true" />
+            Get in touch
+            <span className="float-cta-go" aria-hidden="true">
+                ↗
+            </span>
+        </button>
+    );
+}
+
+export function App() {
+    useReveal();
+    useScrollGlow();
+    useScrollStage();
+    const [openProject, setOpenProject] = React.useState('01');
     const [menu, setMenu] = React.useState(false);
     const [contact, setContact] = React.useState(false);
     const closeContact = React.useCallback(() => setContact(false), []);
@@ -1190,16 +1218,6 @@ export function App() {
                             <ThemeToggle theme={theme} onToggle={() => setTheme(theme === 'dark' ? 'light' : 'dark')} />
                             <button
                                 type="button"
-                                className={`btn btn-sm hd-cta${moved ? '' : ' is-away'}`}
-                                aria-haspopup="dialog"
-                                aria-hidden={!moved}
-                                tabIndex={moved ? 0 : -1}
-                                onClick={() => setContact(true)}
-                            >
-                                Get in touch
-                            </button>
-                            <button
-                                type="button"
                                 className="hd-menu"
                                 aria-expanded={menu}
                                 aria-controls="hd-menu"
@@ -1261,6 +1279,7 @@ export function App() {
 
                 <ContactPanel open={contact} onClose={closeContact} />
                 <StickyCta open={contact} onOpen={() => setContact(true)} />
+                <FloatingCta open={contact} onOpen={() => setContact(true)} />
 
                 <main>
                     <section className="hero" id="top">
