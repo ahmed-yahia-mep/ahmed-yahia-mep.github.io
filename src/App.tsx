@@ -629,11 +629,118 @@ function ProjectRow({
     );
 }
 
+function ContactPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
+    const panelRef = React.useRef<HTMLDivElement | null>(null);
+    const closeRef = React.useRef<HTMLButtonElement | null>(null);
+
+    // Focus moves into the panel, Tab stays inside it, Esc closes it, and closing hands focus
+    // back to whatever opened it.
+    React.useEffect(() => {
+        if (!open) return;
+        const previous = document.activeElement as HTMLElement | null;
+        const timer = window.setTimeout(() => closeRef.current?.focus(), 40);
+        const onKey = (event: KeyboardEvent) => {
+            if (event.key === 'Escape') {
+                event.preventDefault();
+                onClose();
+                return;
+            }
+            if (event.key !== 'Tab' || !panelRef.current) return;
+            const nodes = Array.from(
+                panelRef.current.querySelectorAll<HTMLElement>('a[href], button:not([disabled])'),
+            ).filter((node) => node.offsetParent !== null);
+            if (!nodes.length) return;
+            const first = nodes[0];
+            const last = nodes[nodes.length - 1];
+            if (event.shiftKey && document.activeElement === first) {
+                event.preventDefault();
+                last.focus();
+            } else if (!event.shiftKey && document.activeElement === last) {
+                event.preventDefault();
+                first.focus();
+            }
+        };
+        document.addEventListener('keydown', onKey);
+        return () => {
+            window.clearTimeout(timer);
+            document.removeEventListener('keydown', onKey);
+            previous?.focus?.();
+        };
+    }, [open, onClose]);
+
+    if (!open) return null;
+
+    const waNumber = site.contact.phone.replace(/[^0-9]/g, '');
+    const mailto = `mailto:${site.contact.email}?subject=${encodeURIComponent(
+        'Project enquiry from your website',
+    )}`;
+
+    return (
+        <div className="cp" role="dialog" aria-modal="true" aria-labelledby="cp-title">
+            <button type="button" className="cp-bg" aria-label="Close contact options" tabIndex={-1} onClick={onClose} />
+            <div className="cp-panel" ref={panelRef}>
+                <div className="cp-head">
+                    <span className="cp-kicker">Contact</span>
+                    <button type="button" className="cp-close" ref={closeRef} onClick={onClose} aria-label="Close contact options">
+                        <span aria-hidden="true">✕</span>
+                    </button>
+                </div>
+                <h2 className="cp-title" id="cp-title">
+                    Get in touch
+                </h2>
+                <p className="cp-sub">How would you like to reach me?</p>
+                <div className="cp-opts">
+                    <a className="cp-opt" href={mailto}>
+                        <span className="cp-ico" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+                                <rect x="3" y="5" width="18" height="14" rx="2.5" />
+                                <path d="m3.8 7.2 8.2 5.8 8.2-5.8" strokeLinecap="round" />
+                            </svg>
+                        </span>
+                        <span className="cp-txt">
+                            <span className="cp-label">Email</span>
+                            <span className="cp-value">{site.contact.email}</span>
+                        </span>
+                        <span className="cp-go" aria-hidden="true">
+                            ↗
+                        </span>
+                    </a>
+                    <a
+                        className="cp-opt"
+                        href={`https://wa.me/${waNumber}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        <span className="cp-ico" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+                                <path
+                                    d="M21 11.6a8.6 8.6 0 0 1-12.7 7.6L3 20.9l1.8-5.1A8.6 8.6 0 1 1 21 11.6Z"
+                                    strokeLinejoin="round"
+                                />
+                                <path d="M8.6 8.4c.3-.6.6-.6.9-.6h.5c.2 0 .4.1.5.4l.6 1.4c.1.2 0 .4-.1.5l-.5.5c-.1.1-.2.3-.1.5.4.8 1.1 1.5 2 1.9.2.1.4 0 .5-.1l.5-.5c.1-.2.3-.2.5-.1l1.4.6c.3.1.4.3.4.5v.5c0 .3 0 .6-.6.9-.6.3-1.4.4-2.2.1-1.9-.6-3.6-2.3-4.3-4.2-.3-.8-.2-1.6.1-2.2Z" />
+                            </svg>
+                        </span>
+                        <span className="cp-txt">
+                            <span className="cp-label">WhatsApp</span>
+                            <span className="cp-value">{site.contact.phoneLabel}</span>
+                        </span>
+                        <span className="cp-go" aria-hidden="true">
+                            ↗
+                        </span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    );
+}
+
 export function App() {
     useReveal();
     useScrollGlow();
     const [openProject, setOpenProject] = React.useState('01');
     const [menu, setMenu] = React.useState(false);
+    const [contact, setContact] = React.useState(false);
+    const closeContact = React.useCallback(() => setContact(false), []);
     // The inline script in index.html has already put the saved theme on <html> before paint,
     // so the first render matches what is on screen.
     const [theme, setTheme] = React.useState<Theme>(() =>
@@ -732,9 +839,14 @@ export function App() {
                                 {site.status}
                             </span>
                             <ThemeToggle theme={theme} onToggle={() => setTheme(theme === 'dark' ? 'light' : 'dark')} />
-                            <a className="btn btn-sm hd-cta" href={`mailto:${site.contact.email}`}>
+                            <button
+                                type="button"
+                                className="btn btn-sm hd-cta"
+                                aria-haspopup="dialog"
+                                onClick={() => setContact(true)}
+                            >
                                 Get in touch
-                            </a>
+                            </button>
                             <button
                                 type="button"
                                 className="hd-menu"
@@ -784,13 +896,23 @@ export function App() {
                                     <i className="pulse" aria-hidden="true" />
                                     {site.status}
                                 </span>
-                                <a className="btn" href={`mailto:${site.contact.email}`} onClick={() => setMenu(false)}>
+                                <button
+                                    type="button"
+                                    className="btn"
+                                    aria-haspopup="dialog"
+                                    onClick={() => {
+                                        setMenu(false);
+                                        setContact(true);
+                                    }}
+                                >
                                     Get in touch
-                                </a>
+                                </button>
                             </div>
                         </div>
                     )}
                 </header>
+
+                <ContactPanel open={contact} onClose={closeContact} />
 
                 <main>
                     <section className="hero" id="top">
@@ -812,6 +934,18 @@ export function App() {
                                     </span>
                                 </h1>
                                 <p className="lead">{site.lead}</p>
+                                <button
+                                    type="button"
+                                    className="hero-cta"
+                                    aria-haspopup="dialog"
+                                    onClick={() => setContact(true)}
+                                >
+                                    <span className="hero-cta-txt">
+                                        <span className="hero-cta-label">Get in touch</span>
+                                        <span className="hero-cta-mail">{site.contact.email}</span>
+                                    </span>
+                                    <span className="hero-cta-go" aria-hidden="true">↗</span>
+                                </button>
                                 <div className="hero-actions">
                                     <a className="btn" href="#work">
                                         See selected work <span aria-hidden="true">↓</span>
