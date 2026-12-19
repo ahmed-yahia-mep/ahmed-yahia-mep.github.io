@@ -218,6 +218,31 @@ function ScrollProgress() {
     );
 }
 
+type Theme = 'dark' | 'light';
+
+// Two-state switch: the icon that is lit is the theme in use. Role "switch" keeps the state
+// machine-readable, and the label names what it controls rather than the action.
+function ThemeToggle({ theme, onToggle }: { theme: Theme; onToggle: () => void }) {
+    return (
+        <button
+            type="button"
+            className="theme-toggle"
+            role="switch"
+            aria-checked={theme === 'light'}
+            aria-label="Light theme"
+            title={theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme'}
+            onClick={onToggle}
+        >
+            <span className={`theme-ico ${theme === 'light' ? 'is-on' : ''}`} aria-hidden="true">
+                ☀
+            </span>
+            <span className={`theme-ico ${theme === 'dark' ? 'is-on' : ''}`} aria-hidden="true">
+                ☾
+            </span>
+        </button>
+    );
+}
+
 const MAX_ZOOM = 3;
 
 // Full-screen drawing viewer: the sheet large enough to read, with zoom, pan and arrows between
@@ -609,6 +634,22 @@ export function App() {
     useScrollGlow();
     const [openProject, setOpenProject] = React.useState('01');
     const [menu, setMenu] = React.useState(false);
+    // The inline script in index.html has already put the saved theme on <html> before paint,
+    // so the first render matches what is on screen.
+    const [theme, setTheme] = React.useState<Theme>(() =>
+        typeof document !== 'undefined' && document.documentElement.getAttribute('data-theme') === 'light'
+            ? 'light'
+            : 'dark',
+    );
+
+    React.useEffect(() => {
+        document.documentElement.setAttribute('data-theme', theme);
+        try {
+            window.localStorage.setItem('theme', theme);
+        } catch (error) {
+            /* storage blocked: the choice lasts for this visit */
+        }
+    }, [theme]);
 
     // The compact header keeps its sections behind one button on small screens. Esc closes it,
     // and it folds away by itself if the window grows back to the full navigation.
@@ -690,6 +731,7 @@ export function App() {
                                 <i className="pulse" aria-hidden="true" />
                                 {site.status}
                             </span>
+                            <ThemeToggle theme={theme} onToggle={() => setTheme(theme === 'dark' ? 'light' : 'dark')} />
                             <a className="btn btn-sm hd-cta" href={`mailto:${site.contact.email}`}>
                                 Get in touch
                             </a>
@@ -737,6 +779,13 @@ export function App() {
                                     <span className="hd-panel-num" aria-hidden="true">06</span>
                                 </a>
                             </nav>
+                            <div className="hd-panel-theme">
+                                <span>Theme</span>
+                                <ThemeToggle
+                                    theme={theme}
+                                    onToggle={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+                                />
+                            </div>
                             <div className="hd-panel-foot">
                                 <span className="hd-status">
                                     <i className="pulse" aria-hidden="true" />
