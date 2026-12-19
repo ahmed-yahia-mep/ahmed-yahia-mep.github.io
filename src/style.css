@@ -1738,7 +1738,8 @@ html[data-theme='light'] .sys-chip.is-on {
     transition-delay: var(--rv-delay, 0ms);
 }
 
-.js-motion .rv.in {
+.js-motion .rv.in,
+.js-motion .rv[data-in] {
     opacity: 1;
     transform: none;
 }
@@ -1750,7 +1751,8 @@ html[data-theme='light'] .sys-chip.is-on {
     transition: transform 1s var(--ease) 40ms;
 }
 
-.js-motion .sec-head.in::before {
+.js-motion .sec-head.in::before,
+.js-motion .sec-head[data-in]::before {
     transform: scaleX(1);
 }
 
@@ -1762,7 +1764,8 @@ html[data-theme='light'] .sys-chip.is-on {
         transform 0.7s var(--ease) 180ms;
 }
 
-.js-motion .sec-head.in .sec-num {
+.js-motion .sec-head.in .sec-num,
+.js-motion .sec-head[data-in] .sec-num {
     opacity: 1;
     transform: none;
 }
@@ -2153,12 +2156,14 @@ html[data-theme='light'] .sys-chip.is-on {
     }
 
     .js-motion .sec-head::before,
-    .js-motion .sec-head.in::before {
+    .js-motion .sec-head.in::before,
+.js-motion .sec-head[data-in]::before {
         transform: none !important;
     }
 
     .js-motion .sec-num,
-    .js-motion .sec-head.in .sec-num {
+    .js-motion .sec-head.in .sec-num,
+.js-motion .sec-head[data-in] .sec-num {
         opacity: 1 !important;
         transform: none !important;
     }
@@ -4100,7 +4105,8 @@ html[data-theme='light'] .sec > .sec-head[data-stuck] {
     transition: clip-path 0.95s var(--ease) 120ms;
 }
 
-.js-motion .sec-head.in h2 {
+.js-motion .sec-head.in h2,
+.js-motion .sec-head[data-in] h2 {
     clip-path: inset(-18% 0 -18% 0);
 }
 
@@ -4265,11 +4271,13 @@ html[data-theme='light'] .plot-head i {
     transition: clip-path 1.1s var(--ease) 120ms;
 }
 
-.js-motion .cv-doc.in .cv-doc-body img {
+.js-motion .cv-doc.in .cv-doc-body img,
+.js-motion .cv-doc[data-in] .cv-doc-body img {
     clip-path: inset(0 0 0 0);
 }
 
-.js-motion .cv-doc.in .cv-doc-body img:nth-child(2) {
+.js-motion .cv-doc.in .cv-doc-body img:nth-child(2),
+.js-motion .cv-doc[data-in] .cv-doc-body img:nth-child(2) {
     transition-delay: 380ms;
 }
 
@@ -4293,7 +4301,8 @@ html[data-theme='light'] .plot-head i {
     }
 
     .js-motion .sec-head h2,
-    .js-motion .sec-head.in h2 {
+    .js-motion .sec-head.in h2,
+.js-motion .sec-head[data-in] h2 {
         clip-path: none !important;
     }
 

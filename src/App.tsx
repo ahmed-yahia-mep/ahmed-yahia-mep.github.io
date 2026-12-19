@@ -95,6 +95,10 @@ function useReveal() {
         };
         const show = (item: HTMLElement) => {
             item.style.transitionDelay = `${stagger(item)}ms`;
+            // React rewrites className wholesale whenever a class it renders changes (a project
+            // row opening or closing, for one), which would wipe a class added here. The
+            // attribute is never rendered by React, so a revealed block stays revealed.
+            item.dataset.in = '1';
             item.classList.add('in');
         };
         const revealAll = () => {
@@ -130,7 +134,10 @@ function useReveal() {
         // Belt and braces: whatever has not revealed by now reveals itself, so a missed
         // observer callback can never leave a block of the page invisible.
         const safety = window.setTimeout(() => {
-            items.forEach((item) => item.classList.add('in'));
+            items.forEach((item) => {
+                item.dataset.in = '1';
+                item.classList.add('in');
+            });
         }, 4000);
 
         return () => {
