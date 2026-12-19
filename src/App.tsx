@@ -942,7 +942,7 @@ export function App() {
                                 >
                                     <span className="hero-cta-txt">
                                         <span className="hero-cta-label">Get in touch</span>
-                                        <span className="hero-cta-mail">{site.contact.email}</span>
+                                        <span className="hero-cta-mail">WhatsApp or email</span>
                                     </span>
                                     <span className="hero-cta-go" aria-hidden="true">↗</span>
                                 </button>
