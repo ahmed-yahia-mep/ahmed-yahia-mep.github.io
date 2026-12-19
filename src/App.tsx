@@ -42,8 +42,8 @@ import projectsData from './content/projects.json';
 import cvData from './content/cv.json';
 import educationData from './content/education.json';
 import servicesData from './content/services.json';
-import howData from './content/how.json';
 import toolsData from './content/tools.json';
+import { toolIcons } from './toolIcons';
 
 // Photo files live in src/photos. The content files store the filename; the map below turns it
 // into the bundled asset, so a new project photo only needs the file plus its name in the JSON.
@@ -70,7 +70,6 @@ const projects: Project[] = (projectsData.projects as unknown as Project[]).map(
     sheets: project.sheets.map((sheet) => ({ ...sheet, src: images[sheet.src] ?? sheet.src })),
 }));
 const services = servicesData as { intro: string; items: { title: string; text: string; tools: string[] }[] };
-const how = howData as { intro: string; steps: { title: string; text: string }[] };
 const toolbox = toolsData as { intro: string; items: { name: string; use: string }[] };
 const pdfHref = `${import.meta.env.BASE_URL}ahmed-yahia-portfolio.pdf`;
 const stats = site.stats as { value: string; label: string }[];
@@ -1097,7 +1096,6 @@ export function App() {
                             <a href="#practice">Practice</a>
                             <a href="#work">Work</a>
                             <a href="#services">Services</a>
-                            <a href="#method">How I work</a>
                             <a href="#education">Education</a>
                             <a href="#cv">CV</a>
                         </nav>
@@ -1149,17 +1147,13 @@ export function App() {
                                     <span>Services</span>
                                     <span className="hd-panel-num" aria-hidden="true">03</span>
                                 </a>
-                                <a href="#method" onClick={() => setMenu(false)}>
-                                    <span>How I work</span>
-                                    <span className="hd-panel-num" aria-hidden="true">04</span>
-                                </a>
                                 <a href="#education" onClick={() => setMenu(false)}>
                                     <span>Education</span>
-                                    <span className="hd-panel-num" aria-hidden="true">05</span>
+                                    <span className="hd-panel-num" aria-hidden="true">04</span>
                                 </a>
                                 <a href="#cv" onClick={() => setMenu(false)}>
                                     <span>CV</span>
-                                    <span className="hd-panel-num" aria-hidden="true">06</span>
+                                    <span className="hd-panel-num" aria-hidden="true">05</span>
                                 </a>
                             </nav>
                             <div className="hd-panel-foot">
@@ -1283,7 +1277,7 @@ export function App() {
                         <div className="sec-glow sec-glow--a" data-depth="0.03" aria-hidden="true" />
                         <span className="sec-ghost" aria-hidden="true" data-depth="0.06">01</span>
                         <div className="sec-head rv">
-                            <span className="sec-num"><b>01</b><i aria-hidden="true">/ 06</i></span>
+                            <span className="sec-num"><b>01</b><i aria-hidden="true">/ 05</i></span>
                             <h2>Practice</h2>
                             <span className="sec-meta">Six entries</span>
                         </div>
@@ -1315,7 +1309,7 @@ export function App() {
                         <div className="sec-glow sec-glow--b" data-depth="0.03" aria-hidden="true" />
                         <span className="sec-ghost" aria-hidden="true" data-depth="0.06">02</span>
                         <div className="sec-head rv">
-                            <span className="sec-num"><b>02</b><i aria-hidden="true">/ 06</i></span>
+                            <span className="sec-num"><b>02</b><i aria-hidden="true">/ 05</i></span>
                             <h2>Selected work</h2>
                             <span className="sec-meta">Three projects</span>
                         </div>
@@ -1342,7 +1336,7 @@ export function App() {
                         <div className="sec-glow sec-glow--a" data-depth="0.03" aria-hidden="true" />
                         <span className="sec-ghost" aria-hidden="true" data-depth="0.06">03</span>
                         <div className="sec-head rv">
-                            <span className="sec-num"><b>03</b><i aria-hidden="true">/ 06</i></span>
+                            <span className="sec-num"><b>03</b><i aria-hidden="true">/ 05</i></span>
                             <h2>Services</h2>
                             <span className="sec-meta">What I do</span>
                         </div>
@@ -1369,39 +1363,26 @@ export function App() {
                             <ul className="toolbox-grid">
                                 {toolbox.items.map((tool) => (
                                     <li key={tool.name}>
-                                        <b>{tool.name}</b>
-                                        <span>{tool.use}</span>
+                                        <span className="tb-icon" aria-hidden="true">
+                                            <svg viewBox="0 -960 960 960" width="21" height="21" focusable="false">
+                                                <path d={toolIcons[tool.name]} />
+                                            </svg>
+                                        </span>
+                                        <span className="tb-text">
+                                            <b>{tool.name}</b>
+                                            <span>{tool.use}</span>
+                                        </span>
                                     </li>
                                 ))}
                             </ul>
                         </div>
                     </section>
 
-                    <section className="sec" id="method">
-                        <div className="sec-glow sec-glow--b" data-depth="0.03" aria-hidden="true" />
-                        <span className="sec-ghost" aria-hidden="true" data-depth="0.06">04</span>
-                        <div className="sec-head rv">
-                            <span className="sec-num"><b>04</b><i aria-hidden="true">/ 06</i></span>
-                            <h2>How I work</h2>
-                            <span className="sec-meta">Four steps</span>
-                        </div>
-                        <p className="sec-note rv">{how.intro}</p>
-                        <ol className="steps">
-                            {how.steps.map((step, stepIndex) => (
-                                <li className="step rv" key={step.title}>
-                                    <span className="step-num">{String(stepIndex + 1).padStart(2, '0')}</span>
-                                    <h3>{step.title}</h3>
-                                    <p>{step.text}</p>
-                                </li>
-                            ))}
-                        </ol>
-                    </section>
-
                     <section className="sec" id="education">
                         <div className="sec-glow sec-glow--a" data-depth="0.03" aria-hidden="true" />
-                        <span className="sec-ghost" aria-hidden="true" data-depth="0.06">05</span>
+                        <span className="sec-ghost" aria-hidden="true" data-depth="0.06">04</span>
                         <div className="sec-head rv">
-                            <span className="sec-num"><b>05</b><i aria-hidden="true">/ 06</i></span>
+                            <span className="sec-num"><b>04</b><i aria-hidden="true">/ 05</i></span>
                             <h2>Education</h2>
                             <span className="sec-meta">In progress</span>
                         </div>
@@ -1425,9 +1406,9 @@ export function App() {
 
                     <section className="sec" id="cv">
                         <div className="sec-glow sec-glow--b" data-depth="0.03" aria-hidden="true" />
-                        <span className="sec-ghost" aria-hidden="true" data-depth="0.06">06</span>
+                        <span className="sec-ghost" aria-hidden="true" data-depth="0.06">05</span>
                         <div className="sec-head rv">
-                            <span className="sec-num"><b>06</b><i aria-hidden="true">/ 06</i></span>
+                            <span className="sec-num"><b>05</b><i aria-hidden="true">/ 05</i></span>
                             <h2>CV</h2>
                             <span className="sec-meta">Full record</span>
                         </div>

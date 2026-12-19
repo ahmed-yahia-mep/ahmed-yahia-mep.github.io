@@ -176,26 +176,6 @@ content:
             type: string
             list: true
 
-  - name: how
-    label: How I work
-    type: file
-    path: src/content/how.json
-    fields:
-      - name: intro
-        label: Intro line under the heading
-        type: text
-      - name: steps
-        label: Steps (four)
-        type: object
-        list: true
-        fields:
-          - name: title
-            label: Step name
-            type: string
-          - name: text
-            label: What happens in the step
-            type: text
-
   - name: tools
     label: Toolbox
     type: file

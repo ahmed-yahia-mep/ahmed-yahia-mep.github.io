@@ -4377,8 +4377,27 @@ html[data-theme='light'] .plot-head i {
 }
 
 .toolbox-grid li {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
     border-left: 1px solid var(--line-2);
     padding-left: 12px;
+}
+
+.tb-icon {
+    flex: 0 0 auto;
+    margin-top: 1px;
+    color: var(--tx);
+    opacity: 0.92;
+}
+
+.tb-icon svg {
+    display: block;
+    fill: currentColor;
+}
+
+.tb-text {
+    min-width: 0;
 }
 
 .toolbox-grid b {
