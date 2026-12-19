@@ -4331,198 +4331,33 @@ html[data-theme='light'] .plot-head i {
     }
 }
 
-/* ---------- toolbox band (after Services) ---------- */
+/* ---------- software line (end of Services) ---------- */
 
-.toolbox {
-    margin-top: 26px;
-    padding: clamp(20px, 2.6vw, 30px) clamp(18px, 2.4vw, 28px);
-    border: 1px solid var(--line);
-    border-radius: 16px;
-    background: linear-gradient(150deg, rgba(16, 26, 48, 0.72), rgba(7, 11, 20, 0.5));
-    position: relative;
-    overflow: hidden;
-}
-
-.toolbox::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(120% 90% at 8% -20%, rgba(61, 123, 255, 0.16), transparent 62%);
-    pointer-events: none;
-}
-
-.toolbox-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 6px 14px;
-    padding-bottom: 16px;
-    margin-bottom: 18px;
-    border-bottom: 1px solid var(--line);
-    position: relative;
-}
-
-.toolbox-title {
-    font-family: var(--mono);
-    font-size: 11px;
-    letter-spacing: 0.2em;
-    text-transform: uppercase;
-    color: var(--blue-2);
-}
-
-.toolbox-note {
-    font-size: 13.5px;
-    color: var(--muted);
-}
-
-.toolbox-grid {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 14px 22px;
-    position: relative;
-}
-
-.toolbox-grid {
-    --tb-slot: 116px;
-}
-
-.toolbox-grid li {
-    display: grid;
-    grid-template-columns: var(--tb-slot) minmax(0, 1fr);
-    align-items: center;
-    column-gap: 13px;
-    border-left: 1px solid var(--line-2);
-    padding: 13px 0 13px 12px;
-    min-height: 62px;
-}
-
-/* One fixed slot for every program. Each mark is painted through its own silhouette as a
-   mask, so the fill is a single white-to-grey-to-blue gradient with a soft glow behind it:
-   one set, lit from the same angle, instead of thirteen borrowed brand colours. */
-.toolbox-grid {
-    --tb-slot: 116px;
-}
-
-.toolbox-grid li {
-    display: grid;
-    grid-template-columns: var(--tb-slot) minmax(0, 1fr);
-    align-items: center;
-    column-gap: 13px;
-    border-left: 1px solid var(--line-2);
-    padding: 13px 0 13px 12px;
-    min-height: 62px;
-}
-
-.tb-logo {
-    width: var(--tb-slot);
-    height: 34px;
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    padding: 0 3px;
-    box-sizing: border-box;
-}
-
-.tb-mark {
-    display: block;
-    width: 100%;
-    background-image: linear-gradient(150deg, #ffffff 0%, #dbe4f4 24%, #93a8c8 48%, #4f74ab 70%, #2f6bff 100%);
-    background-repeat: no-repeat;
-    background-position: left center;
-    background-size: contain;
-    -webkit-mask-image: var(--logo);
-    mask-image: var(--logo);
-    -webkit-mask-repeat: no-repeat;
-    mask-repeat: no-repeat;
-    -webkit-mask-position: left center;
-    mask-position: left center;
-    -webkit-mask-size: contain;
-    mask-size: contain;
-    filter: drop-shadow(0 0 2px rgba(180, 210, 255, 0.85)) drop-shadow(0 0 8px rgba(70, 130, 255, 0.6)) drop-shadow(0 0 18px rgba(47, 107, 255, 0.4));
-}
-
-.tb-mark--mark {
-    height: 30px;
-}
-
-.tb-mark--word {
-    height: 23px;
-}
-
-html[data-theme='light'] .tb-mark {
-    background-image: linear-gradient(145deg, #0d1729 0%, #22314c 30%, #34507d 58%, #1f5be0 100%);
-    filter: drop-shadow(0 0 2px rgba(47, 107, 255, 0.45)) drop-shadow(0 0 8px rgba(47, 107, 255, 0.28));
-}
-
-.tb-text {
-    min-width: 0;
-}
-
-@media (max-width: 760px) {
-    .toolbox-grid {
-        --tb-slot: 84px;
-    }
-
-    .tb-logo {
-        height: 30px;
-        padding: 0 2px;
-    }
-
-    .tb-mark--mark {
-        height: 26px;
-    }
-
-    .tb-mark--word {
-        height: 20px;
-    }
-
-    .tb-img--mark {
-        max-height: 20px;
-    }
-
-    .tb-img--word {
-        max-height: 15px;
-    }
-}
-
-.toolbox-grid b {
-    display: block;
-    font-family: var(--display);
-    font-size: 14.5px;
-    letter-spacing: -0.01em;
-    color: var(--tx);
-}
-
-.toolbox-grid span {
-    display: block;
-    margin-top: 3px;
+.tools-line {
+    margin: 24px 0 0;
+    max-width: 1120px;
     font-size: 12.5px;
-    line-height: 1.45;
+    line-height: 1.9;
+    letter-spacing: 0.005em;
     color: var(--tx-2);
 }
 
+.tools-line span {
+    display: inline-block;
+    margin-right: 11px;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--tx-2);
+    opacity: 0.6;
+}
+
 @media (max-width: 760px) {
-    .toolbox-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 13px 16px;
+    .tools-line {
+        font-size: 12px;
+        line-height: 1.85;
     }
-}
-
-@media (max-width: 400px) {
-    .toolbox-grid {
-        grid-template-columns: minmax(0, 1fr);
-    }
-}
-
-html[data-theme='light'] .toolbox {
-    background: linear-gradient(150deg, #ffffff, #f2f7ff);
-}
-
-html[data-theme='light'] .toolbox::before {
-    background: radial-gradient(120% 90% at 8% -20%, rgba(30, 88, 214, 0.1), transparent 62%);
 }
 
 /* ---------- sticky get-in-touch bar ---------- */
@@ -4606,8 +4441,7 @@ html[data-theme='light'] .cta-bar {
 }
 
 @media print {
-    .cta-bar,
-    .toolbox {
+    .cta-bar {
         display: none;
     }
 }

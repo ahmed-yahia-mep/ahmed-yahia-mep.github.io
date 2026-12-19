@@ -43,7 +43,6 @@ import cvData from './content/cv.json';
 import educationData from './content/education.json';
 import servicesData from './content/services.json';
 import toolsData from './content/tools.json';
-import { toolLogos } from './logos';
 
 // Photo files live in src/photos. The content files store the filename; the map below turns it
 // into the bundled asset, so a new project photo only needs the file plus its name in the JSON.
@@ -1362,33 +1361,10 @@ export function App() {
                                 </article>
                             ))}
                         </div>
-                        <div className="toolbox rv" id="toolbox">
-                            <div className="toolbox-head">
-                                <span className="toolbox-title">Toolbox</span>
-                                <span className="toolbox-note">{toolbox.intro}</span>
-                            </div>
-                            <ul className="toolbox-grid">
-                                {toolbox.items.map((tool) => {
-                                    const logo = toolLogos[tool.name];
-                                    return (
-                                        <li key={tool.name}>
-                                            {logo && (
-                                                <span className="tb-logo" aria-hidden="true">
-                                                    <span
-                                                        className={`tb-mark tb-mark--${logo.kind}`}
-                                                        style={{ ['--logo' as string]: `url(${logo.src})` }}
-                                                    />
-                                                </span>
-                                            )}
-                                            <span className="tb-text">
-                                                <b>{tool.name}</b>
-                                                <span>{tool.use}</span>
-                                            </span>
-                                        </li>
-                                    );
-                                })}
-                            </ul>
-                        </div>
+                        <p className="tools-line rv">
+                            <span>Software</span>
+                            {toolbox.items.map((tool) => tool.name).join(' · ')}
+                        </p>
                     </section>
 
                     <section className="sec" id="education">
