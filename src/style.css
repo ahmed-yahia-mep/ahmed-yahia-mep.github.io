@@ -1731,13 +1731,76 @@ html[data-theme='light'] .sys-chip.is-on {
 
 .js-motion .rv {
     opacity: 0;
-    transform: translateY(22px);
-    transition: opacity 0.8s var(--ease), transform 0.8s var(--ease);
+    transform: translateY(24px) scale(0.99);
+    transition:
+        opacity 0.7s var(--ease),
+        transform 0.8s var(--ease);
+    transition-delay: var(--rv-delay, 0ms);
 }
 
 .js-motion .rv.in {
     opacity: 1;
     transform: none;
+}
+
+/* The lit rule on a section header draws itself across as the header arrives. */
+.js-motion .sec-head::before {
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform 1s var(--ease) 40ms;
+}
+
+.js-motion .sec-head.in::before {
+    transform: scaleX(1);
+}
+
+.js-motion .sec-num {
+    opacity: 0;
+    transform: translateY(6px) scale(0.9);
+    transition:
+        opacity 0.55s var(--ease) 180ms,
+        transform 0.7s var(--ease) 180ms;
+}
+
+.js-motion .sec-head.in .sec-num {
+    opacity: 1;
+    transform: none;
+}
+
+/* A soft band of light that travels down a section once as it comes into view. */
+.sec-glow::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        180deg,
+        transparent 0%,
+        rgba(122, 167, 255, 0.16) 42%,
+        rgba(122, 167, 255, 0.05) 58%,
+        transparent 100%
+    );
+    background-size: 100% 260%;
+    background-position: 50% -160%;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.js-motion .sec.lit .sec-glow::after {
+    animation: secBand 2.4s var(--ease) both;
+}
+
+@keyframes secBand {
+    0% {
+        opacity: 0;
+        background-position: 50% -160%;
+    }
+    18% {
+        opacity: 1;
+    }
+    100% {
+        opacity: 0;
+        background-position: 50% 260%;
+    }
 }
 
 @keyframes rise {
@@ -2085,6 +2148,17 @@ html[data-theme='light'] .sys-chip.is-on {
     }
 
     .js-motion .rv {
+        opacity: 1 !important;
+        transform: none !important;
+    }
+
+    .js-motion .sec-head::before,
+    .js-motion .sec-head.in::before {
+        transform: none !important;
+    }
+
+    .js-motion .sec-num,
+    .js-motion .sec-head.in .sec-num {
         opacity: 1 !important;
         transform: none !important;
     }
@@ -3662,6 +3736,18 @@ html[data-theme='light'] .sec-glow--b {
 
 html[data-theme='light'] .sec-glow--b::before {
     background: radial-gradient(34% 36% at 34% 58%, rgba(30, 88, 214, 0.08), transparent 72%);
+}
+
+html[data-theme='light'] .sec-glow::after {
+    background: linear-gradient(
+        180deg,
+        transparent 0%,
+        rgba(30, 88, 214, 0.09) 42%,
+        rgba(30, 88, 214, 0.03) 58%,
+        transparent 100%
+    );
+    background-size: 100% 260%;
+    background-position: 50% -160%;
 }
 
 html[data-theme='light'] .sec-note,

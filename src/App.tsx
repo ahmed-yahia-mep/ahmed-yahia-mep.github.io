@@ -83,9 +83,21 @@ function useReveal() {
         if (!items.length) return;
 
         let observer: IntersectionObserver | undefined;
+        // Items reveal in the order they sit inside their group, so a row of cards comes in
+        // one after another instead of all at once.
+        const stagger = (item: HTMLElement) => {
+            const siblings = Array.from(item.parentElement?.children ?? []).filter((child) =>
+                child.classList.contains('rv'),
+            );
+            return Math.min(Math.max(siblings.indexOf(item), 0), 4) * 60;
+        };
+        const show = (item: HTMLElement) => {
+            item.style.transitionDelay = `${stagger(item)}ms`;
+            item.classList.add('in');
+        };
         const revealAll = () => {
             items.forEach((item, index) => {
-                window.setTimeout(() => item.classList.add('in'), index * 55);
+                window.setTimeout(() => show(item), index * 55);
             });
         };
         // Two frames in, the viewer has sized the frame to its content: a page with no scroll
@@ -102,19 +114,26 @@ function useReveal() {
                     (entries) => {
                         entries.forEach((entry) => {
                             if (entry.isIntersecting) {
-                                entry.target.classList.add('in');
+                                show(entry.target as HTMLElement);
                                 observer?.unobserve(entry.target);
                             }
                         });
                     },
-                    { rootMargin: '0px 0px -10% 0px', threshold: 0.08 },
+                    { rootMargin: '0px 0px 12% 0px', threshold: 0.06 },
                 );
                 items.forEach((item) => observer?.observe(item));
             }),
         );
 
+        // Belt and braces: whatever has not revealed by now reveals itself, so a missed
+        // observer callback can never leave a block of the page invisible.
+        const safety = window.setTimeout(() => {
+            items.forEach((item) => item.classList.add('in'));
+        }, 4000);
+
         return () => {
             window.cancelAnimationFrame(frame);
+            window.clearTimeout(safety);
             observer?.disconnect();
         };
     }, []);
@@ -153,8 +172,11 @@ function useScrollGlow() {
             }),
         );
 
+        const safety = window.setTimeout(lightAll, 4000);
+
         return () => {
             window.cancelAnimationFrame(frame);
+            window.clearTimeout(safety);
             observer?.disconnect();
         };
     }, []);
@@ -537,7 +559,7 @@ function ProjectRow({
     };
 
     return (
-        <article className={`job ${open ? 'is-open' : ''}`} style={{ ['--i' as string]: index }}>
+        <article className={`job rv ${open ? 'is-open' : ''}`} style={{ ['--i' as string]: index }}>
             <h3 className="job-head">
                 <button
                     type="button"
@@ -1012,7 +1034,7 @@ export function App() {
                                 </div>
                             </div>
                             <div className="hero-side">
-                                <figure className="portrait">
+                                <figure className="portrait rv">
                                     <span className="portrait-halo" aria-hidden="true" />
                                     <img src={profile} alt="Ahmed Yahia" />
                                     <span className="portrait-frame" aria-hidden="true" />
