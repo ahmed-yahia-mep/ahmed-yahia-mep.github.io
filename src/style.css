@@ -4534,4 +4534,14 @@ html[data-theme='light'] .cta-bar {
     html[data-theme='light'] .sec > .sec-head[data-stuck] {
         background: linear-gradient(140deg, #eef4ff, #ffffff 46%, #f4f8ff);
     }
+
+    /* The portrait's glowing frame is three stacked drop shadows sweeping on an 8-second
+       loop, over a filtered image. Both are cost with no information in them. */
+    .portrait-frame {
+        display: none;
+    }
+
+    .portrait img {
+        filter: none;
+    }
 }
