@@ -1067,6 +1067,26 @@ export function App() {
     useScrollGlow();
     useScrollStage();
     const [openProject, setOpenProject] = React.useState('01');
+    // The header's Get in touch is there once the page has moved: at the very top the hero
+    // already carries its own call to action, so a second one in the header is noise. The
+    // button keeps its place in the header either way, so nothing shifts when it appears.
+    const [moved, setMoved] = React.useState(false);
+    React.useEffect(() => {
+        let frame = 0;
+        const measure = () => {
+            frame = 0;
+            setMoved((window.scrollY || document.documentElement.scrollTop || 0) > 80);
+        };
+        const onScroll = () => {
+            if (!frame) frame = window.requestAnimationFrame(measure);
+        };
+        measure();
+        window.addEventListener('scroll', onScroll, { passive: true });
+        return () => {
+            window.removeEventListener('scroll', onScroll);
+            if (frame) window.cancelAnimationFrame(frame);
+        };
+    }, []);
     const [menu, setMenu] = React.useState(false);
     const [contact, setContact] = React.useState(false);
     const closeContact = React.useCallback(() => setContact(false), []);
@@ -1170,8 +1190,10 @@ export function App() {
                             <ThemeToggle theme={theme} onToggle={() => setTheme(theme === 'dark' ? 'light' : 'dark')} />
                             <button
                                 type="button"
-                                className="btn btn-sm hd-cta"
+                                className={`btn btn-sm hd-cta${moved ? '' : ' is-away'}`}
                                 aria-haspopup="dialog"
+                                aria-hidden={!moved}
+                                tabIndex={moved ? 0 : -1}
                                 onClick={() => setContact(true)}
                             >
                                 Get in touch

@@ -2790,6 +2790,22 @@ section[id],
     }
 }
 
+/* Hidden at the top of the page, in place: visibility keeps the box, so the nav and the
+   status pill do not move when the button comes in. */
+.hd-cta {
+    transition:
+        opacity 0.35s var(--ease),
+        transform 0.35s var(--ease),
+        visibility 0.35s var(--ease);
+}
+
+.hd-cta.is-away {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(-5px);
+}
+
 @media (min-width: 981px) {
     .hd-nav a {
         display: inline-flex;
