@@ -1,37 +1,39 @@
-// Product logos for the Toolbox band, one per program.
-// Each entry carries a variant for the dark theme and one for the light theme, because a
-// few of these marks are dark-on-transparent (or white) and would vanish on one background.
-import revit from './logos/revit.png';
-import autocad from './logos/autocad.png';
-import navisworks from './logos/navisworks.png';
-import hap from './logos/hap.png';
-import ductsizer from './logos/ductsizer.png';
-import pipesizer from './logos/pipesizer.png';
-import elite from './logos/elite.png';
-import enscapeLight from './logos/enscape-light.svg';
-import enscapeDark from './logos/enscape-dark.svg';
-import solidworks from './logos/solidworks.svg';
-import ansysLight from './logos/ansys-light.svg';
-import ansysDark from './logos/ansys-dark.svg';
-import matlab from './logos/matlab.png';
-import photoshop from './logos/photoshop.svg';
-import excel from './logos/excel.svg';
+// Product marks for the Toolbox band, drawn from each program's own logo and rendered in a
+// single ink: white on the dark theme, flipped to near-black on the light theme. One uniform
+// monochrome set, so thirteen borrowed brand colours do not fight each other in the row.
+import revit from './logos/mono/revit.png';
+import autocad from './logos/mono/autocad.png';
+import navisworks from './logos/mono/navisworks.png';
+import hap from './logos/mono/hap.png';
+import ductsizer from './logos/mono/ductsizer.png';
+import pipesizer from './logos/mono/pipesizer.png';
+import elite from './logos/mono/elite.png';
+import enscape from './logos/mono/enscape.png';
+import solidworks from './logos/mono/solidworks.png';
+import ansys from './logos/mono/ansys.png';
+import matlab from './logos/mono/matlab.png';
+import photoshop from './logos/mono/photoshop.png';
+import excel from './logos/mono/excel.png';
 
-export type ToolLogo = { light: string; dark: string; flipInLight?: boolean; boostInDark?: boolean };
+// 'mark' is a square-ish product icon, 'word' a wide wordmark. They are sized separately so
+// the band reads as one weight instead of solid tiles next to thin lettering.
+export type ToolLogo = {
+    src: string;
+    kind: 'mark' | 'word';
+};
 
 export const toolLogos: Record<string, ToolLogo> = {
-    Revit: { light: revit, dark: revit },
-    AutoCAD: { light: autocad, dark: autocad },
-    Navisworks: { light: navisworks, dark: navisworks },
-    HAP: { light: hap, dark: hap },
-    'Duct Sizer': { light: ductsizer, dark: ductsizer },
-    'Pipe Sizer': { light: pipesizer, dark: pipesizer },
-    // Elite's wordmark is a deep blue, so it gets a small lift on the near-black background.
-    Elite: { light: elite, dark: elite, boostInDark: true },
-    Enscape: { light: enscapeLight, dark: enscapeDark },
-    SolidWorks: { light: solidworks, dark: solidworks },
-    'ANSYS Fluent': { light: ansysLight, dark: ansysDark },
-    MATLAB: { light: matlab, dark: matlab },
-    Photoshop: { light: photoshop, dark: photoshop },
-    Excel: { light: excel, dark: excel },
+    Revit: { src: revit, kind: 'mark' },
+    AutoCAD: { src: autocad, kind: 'mark' },
+    Navisworks: { src: navisworks, kind: 'mark' },
+    HAP: { src: hap, kind: 'mark' },
+    'Duct Sizer': { src: ductsizer, kind: 'mark' },
+    'Pipe Sizer': { src: pipesizer, kind: 'mark' },
+    Elite: { src: elite, kind: 'word' },
+    Enscape: { src: enscape, kind: 'word' },
+    SolidWorks: { src: solidworks, kind: 'word' },
+    'ANSYS Fluent': { src: ansys, kind: 'word' },
+    MATLAB: { src: matlab, kind: 'mark' },
+    Photoshop: { src: photoshop, kind: 'mark' },
+    Excel: { src: excel, kind: 'mark' },
 };

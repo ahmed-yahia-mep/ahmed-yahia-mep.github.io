@@ -4393,44 +4393,38 @@ html[data-theme='light'] .plot-head i {
     padding-left: 12px;
 }
 
+/* One fixed slot for every program. The marks are a single ink (white on dark), so the row
+   reads as one set; the light theme flips them to near-black. */
 .tb-logo {
-    flex: 0 0 94px;
-    width: 94px;
-    height: 27px;
+    flex: 0 0 104px;
+    width: 104px;
+    height: 28px;
     display: flex;
     align-items: center;
     justify-content: flex-start;
+    padding: 0 3px;
+    box-sizing: border-box;
 }
 
 .tb-img {
     display: block;
-    max-height: 27px;
-    max-width: 94px;
+    max-height: 100%;
+    max-width: 100%;
     width: auto;
+    height: auto;
     object-fit: contain;
 }
 
-.tb-img--dark {
-    display: none;
+.tb-img--mark {
+    max-height: 22px;
 }
 
-html[data-theme='dark'] .tb-img--dark,
-html:not([data-theme='light']) .tb-img--dark {
-    display: block;
+.tb-img--word {
+    max-height: 17px;
 }
 
-html[data-theme='dark'] .tb-img:not(.tb-img--dark),
-html:not([data-theme='light']) .tb-img:not(.tb-img--dark) {
-    display: none;
-}
-
-html[data-theme='light'] .tb-img--flip {
-    filter: invert(1);
-}
-
-html[data-theme='dark'] .tb-img--boost,
-html:not([data-theme='light']) .tb-img--boost {
-    filter: brightness(1.9) saturate(1.05);
+html[data-theme='light'] .tb-img {
+    filter: invert(1) brightness(0.25);
 }
 
 .tb-text {
@@ -4439,13 +4433,18 @@ html:not([data-theme='light']) .tb-img--boost {
 
 @media (max-width: 760px) {
     .tb-logo {
-        flex-basis: 74px;
-        width: 74px;
+        flex-basis: 84px;
+        width: 84px;
+        height: 26px;
+        padding: 0 2px;
     }
 
-    .tb-img {
-        max-width: 74px;
-        max-height: 24px;
+    .tb-img--mark {
+        max-height: 20px;
+    }
+
+    .tb-img--word {
+        max-height: 15px;
     }
 }
 

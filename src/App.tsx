@@ -1375,12 +1375,11 @@ export function App() {
                                             {logo && (
                                                 <span className="tb-logo" aria-hidden="true">
                                                     <img
-                                                        className={`tb-img${logo.flipInLight ? ' tb-img--flip' : ''}${logo.boostInDark ? ' tb-img--boost' : ''}`}
-                                                        src={logo.light}
+                                                        className={`tb-img tb-img--${logo.kind}`}
+                                                        src={logo.src}
                                                         alt=""
                                                         loading="lazy"
                                                     />
-                                                    <img className="tb-img tb-img--dark" src={logo.dark} alt="" loading="lazy" />
                                                 </span>
                                             )}
                                             <span className="tb-text">
