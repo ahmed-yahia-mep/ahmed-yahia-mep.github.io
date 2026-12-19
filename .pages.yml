@@ -1,0 +1,202 @@
+# Pages CMS configuration. The editor at app.pagescms.org reads this file and turns the
+# JSON files below into plain forms, so the site can be edited without touching code.
+
+media:
+  input: src/photos
+  output: /src/photos
+
+content:
+  - name: site
+    label: Site text and contact
+    type: file
+    path: src/content/site.json
+    fields:
+      - name: eyebrow
+        label: Small line above the headline
+        type: string
+      - name: headline
+        label: Headline lines (three)
+        type: string
+        list: true
+      - name: lead
+        label: Intro paragraph
+        type: text
+      - name: stats
+        label: Numbers row
+        type: object
+        list: true
+        fields:
+          - name: value
+            label: Number
+            type: string
+          - name: label
+            label: Caption
+            type: string
+      - name: marquee
+        label: Scrolling software strip
+        type: string
+        list: true
+      - name: cvNote
+        label: CV section intro
+        type: text
+      - name: driveCvUrl
+        label: Google Drive CV link
+        type: string
+      - name: status
+        label: Availability line
+        type: string
+      - name: contact
+        label: Contact details
+        type: object
+        fields:
+          - name: email
+            type: string
+          - name: linkedin
+            type: string
+          - name: linkedinLabel
+            type: string
+          - name: phone
+            type: string
+          - name: phoneLabel
+            type: string
+      - name: footer
+        label: Footer
+        type: object
+        fields:
+          - name: name
+            type: string
+          - name: about
+            type: text
+          - name: copyright
+            type: string
+          - name: role
+            type: string
+
+  - name: practice
+    label: Practice entries
+    type: file
+    path: src/content/practice.json
+    fields:
+      - name: roles
+        label: Entries
+        type: object
+        list: true
+        fields:
+          - name: title
+            label: Job title
+            type: string
+          - name: org
+            label: Company
+            type: string
+          - name: dates
+            label: Dates
+            type: string
+          - name: place
+            label: Place
+            type: string
+          - name: note
+            label: What you did
+            type: text
+          - name: tags
+            label: Tags
+            type: string
+            list: true
+
+  - name: projects
+    label: Selected work
+    type: file
+    path: src/content/projects.json
+    fields:
+      - name: projects
+        label: Projects
+        type: object
+        list: true
+        fields:
+          - name: number
+            label: Number
+            type: string
+          - name: name
+            label: Project name
+            type: string
+          - name: scope
+            label: Scope line
+            type: string
+          - name: year
+            type: string
+          - name: place
+            type: string
+          - name: blurb
+            label: Description
+            type: text
+          - name: points
+            label: Deliverables
+            type: string
+            list: true
+          - name: sheets
+            label: Drawing sheets
+            type: object
+            list: true
+            fields:
+              - name: src
+                label: Image file name (for example post3-0.jpg)
+                type: string
+              - name: alt
+                label: Image description for screen readers
+                type: string
+              - name: caption
+                label: Caption
+                type: string
+
+  - name: education
+    label: Education
+    type: file
+    path: src/content/education.json
+    fields:
+      - name: cgpa
+        label: CGPA
+        type: string
+      - name: school
+        type: string
+      - name: program
+        type: string
+      - name: place
+        type: string
+      - name: tags
+        type: string
+        list: true
+
+  - name: cv
+    label: CV details
+    type: file
+    path: src/content/cv.json
+    fields:
+      - name: courses
+        label: Courses
+        type: object
+        list: true
+        fields:
+          - name: name
+            type: string
+          - name: meta
+            label: Provider and dates
+            type: string
+      - name: software
+        label: Software and tools
+        type: string
+        list: true
+      - name: languages
+        type: object
+        list: true
+        fields:
+          - name: name
+            type: string
+          - name: level
+            type: string
+      - name: alsoDesigned
+        label: Also designed
+        type: string
+        list: true
+
+settings:
+  content:
+    merge: true

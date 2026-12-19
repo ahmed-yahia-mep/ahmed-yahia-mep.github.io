@@ -1,0 +1,57 @@
+# Ahmed Yahia — MEP design portfolio
+
+The portfolio site as a standalone project: the same design that is approved on the private
+preview, with all text, entries, projects, photos and the CV link kept in editable content files
+so nothing needs code to change.
+
+## What is in here
+
+| Path | What it is |
+| --- | --- |
+| `src/App.tsx` | The page itself (layout and behaviour) |
+| `src/style.css` | All styling |
+| `src/content/site.json` | Headline, intro, numbers row, scrolling strip, contact, footer, Drive CV link |
+| `src/content/practice.json` | The practice entries (job title, company, dates, text, tags) |
+| `src/content/projects.json` | Selected work: name, scope, description, deliverables, drawing sheets |
+| `src/content/education.json` | University, CGPA, programme, tags |
+| `src/content/cv.json` | Courses, software, languages, also designed |
+| `src/photos/` | Portrait, project sheets, CV page images |
+| `.pages.yml` | Tells the no-code editor which fields exist and where they live |
+| `.github/workflows/deploy.yml` | Builds the site and publishes it to GitHub Pages on every change |
+
+## Edit the site without code
+
+1. Open the editor at app.pagescms.org and sign in with GitHub.
+2. Pick this repository. Every text field, entry, project and photo appears as a form.
+3. Change what you want and save. That writes a commit; the site rebuilds and the change is live
+   in about a minute.
+4. New project photo: upload it in the editor (it lands in `src/photos`), then add its file name to
+   the sheet you are editing. Sheet image names follow `post3-0.jpg` style.
+
+## Run it locally
+
+```
+npm install
+npm run dev      # http://localhost:5173
+npm run build    # static output in dist/
+```
+
+## Deploy
+
+**GitHub Pages (free).** Push this folder to a repository on `main`, then in the repository go to
+Settings → Pages and set the source to "GitHub Actions". The workflow builds and publishes it.
+GitHub Pages on a private repository needs GitHub Pro; on a public repository it is free.
+
+**Cloudflare Pages (free, works with a private repository).** Create a Pages project from the
+repository, build command `npm run build`, output directory `dist`. Every push rebuilds.
+
+**Custom domain.** Point a domain you own at the host and enable HTTPS; both hosts do the
+certificate for free.
+
+## Notes
+
+- The CV button opens his Google Drive file in a new tab; the address lives in
+  `src/content/site.json` → `driveCvUrl`.
+- Scroll reveals and the blue section light both respect the reduced-motion setting.
+- The Instinct preview wraps the page in its own viewer; this project has no wrapper, so it is the
+  page on its own domain.

@@ -1,0 +1,696 @@
+import React from 'react';
+import profile from './photos/profile.jpg';
+import hospitalModel from './photos/post3-0.jpg';
+import hospitalVent from './photos/post3-1.jpg';
+import acLayout from './photos/post2-0.jpg';
+import acDrain from './photos/post2-1.jpg';
+import chillerPlant from './photos/post5-1.jpg';
+import pumpRoom from './photos/post5-0.jpg';
+import domesticWater from './photos/post5-2.jpg';
+import grain from './textures/grain.png';
+import cvPage1 from './photos/cv-1.jpg';
+import cvPage2 from './photos/cv-2.jpg';
+
+type Sheet = { src: string; alt: string; caption: string };
+
+type Role = {
+    title: string;
+    org: string;
+    dates: string;
+    place?: string;
+    note?: string;
+    tags: string[];
+};
+
+type Project = {
+    number: string;
+    name: string;
+    scope: string;
+    year: string;
+    place: string;
+    blurb: string;
+    points: string[];
+    sheets: Sheet[];
+};
+
+import site from './content/site.json';
+import practiceData from './content/practice.json';
+import projectsData from './content/projects.json';
+import cvData from './content/cv.json';
+import educationData from './content/education.json';
+
+// Photo files live in src/photos. The content files store the filename; the map below turns it
+// into the bundled asset, so a new project photo only needs the file plus its name in the JSON.
+const images: Record<string, string> = {
+    'profile.jpg': profile,
+    'post3-0.jpg': hospitalModel,
+    'post3-1.jpg': hospitalVent,
+    'post2-0.jpg': acLayout,
+    'post2-1.jpg': acDrain,
+    'post5-1.jpg': chillerPlant,
+    'post5-0.jpg': pumpRoom,
+    'post5-2.jpg': domesticWater,
+    'cv-1.jpg': cvPage1,
+    'cv-2.jpg': cvPage2,
+};
+
+const roles = practiceData.roles as unknown as Role[];
+const courses = cvData.courses as { name: string; meta: string }[];
+const software = cvData.software as string[];
+const languages = cvData.languages as { name: string; level: string }[];
+const alsoDesigned = cvData.alsoDesigned as string[];
+const projects: Project[] = (projectsData.projects as unknown as Project[]).map((project) => ({
+    ...project,
+    sheets: project.sheets.map((sheet) => ({ ...sheet, src: images[sheet.src] ?? sheet.src })),
+}));
+const stats = site.stats as { value: string; label: string }[];
+const marquee = site.marquee as string[];
+
+// Scroll reveals. Inside the Instinct viewer the page has no scroll of its own, so the
+// content-height case reveals everything with a short stagger instead of never firing.
+function useReveal() {
+    React.useEffect(() => {
+        const root = document.documentElement;
+        root.classList.add('js-motion');
+        const items = Array.from(document.querySelectorAll<HTMLElement>('.rv'));
+        if (!items.length) return;
+
+        let observer: IntersectionObserver | undefined;
+        const revealAll = () => {
+            items.forEach((item, index) => {
+                window.setTimeout(() => item.classList.add('in'), index * 55);
+            });
+        };
+        // Two frames in, the viewer has sized the frame to its content: a page with no scroll
+        // of its own reveals everything in a cascade instead of waiting for a scroll that never comes.
+        const frame = window.requestAnimationFrame(() =>
+            window.requestAnimationFrame(() => {
+                const doc = document.documentElement;
+                const scrolls = doc.scrollHeight - doc.clientHeight > 40;
+                if (!scrolls || !('IntersectionObserver' in window)) {
+                    revealAll();
+                    return;
+                }
+                observer = new IntersectionObserver(
+                    (entries) => {
+                        entries.forEach((entry) => {
+                            if (entry.isIntersecting) {
+                                entry.target.classList.add('in');
+                                observer?.unobserve(entry.target);
+                            }
+                        });
+                    },
+                    { rootMargin: '0px 0px -10% 0px', threshold: 0.08 },
+                );
+                items.forEach((item) => observer?.observe(item));
+            }),
+        );
+
+        return () => {
+            window.cancelAnimationFrame(frame);
+            observer?.disconnect();
+        };
+    }, []);
+}
+
+// Section light: a soft blue wash that fades in as each section scrolls into view, so the
+// page feels lit from behind the work rather than flat. Calm, and off for reduced motion.
+function useScrollGlow() {
+    React.useEffect(() => {
+        const sections = Array.from(document.querySelectorAll<HTMLElement>('.sec'));
+        if (!sections.length) return;
+
+        let observer: IntersectionObserver | undefined;
+        const lightAll = () => sections.forEach((section) => section.classList.add('lit'));
+
+        const frame = window.requestAnimationFrame(() =>
+            window.requestAnimationFrame(() => {
+                const doc = document.documentElement;
+                const scrolls = doc.scrollHeight - doc.clientHeight > 40;
+                if (!scrolls || !('IntersectionObserver' in window)) {
+                    lightAll();
+                    return;
+                }
+                observer = new IntersectionObserver(
+                    (entries) => {
+                        entries.forEach((entry) => {
+                            if (entry.isIntersecting) {
+                                entry.target.classList.add('lit');
+                                observer?.unobserve(entry.target);
+                            }
+                        });
+                    },
+                    { rootMargin: '-5% 0px -25% 0px', threshold: 0.01 },
+                );
+                sections.forEach((section) => observer?.observe(section));
+            }),
+        );
+
+        return () => {
+            window.cancelAnimationFrame(frame);
+            observer?.disconnect();
+        };
+    }, []);
+}
+
+// A soft blue light that follows a fine pointer, so the page feels lit rather than flat.
+function Spotlight() {
+    const ref = React.useRef<HTMLDivElement>(null);
+    React.useEffect(() => {
+        const node = ref.current;
+        if (!node) return;
+        const fine = window.matchMedia('(pointer: fine)');
+        const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
+        if (!fine.matches || calm.matches) return;
+        let frame = 0;
+        let x = 0;
+        let y = 0;
+        const paint = () => {
+            frame = 0;
+            node.style.transform = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
+        };
+        const onMove = (event: PointerEvent) => {
+            x = event.clientX + window.scrollX;
+            y = event.clientY + window.scrollY;
+            node.style.opacity = '1';
+            if (!frame) frame = window.requestAnimationFrame(paint);
+        };
+        window.addEventListener('pointermove', onMove, { passive: true });
+        return () => {
+            window.removeEventListener('pointermove', onMove);
+            if (frame) window.cancelAnimationFrame(frame);
+        };
+    }, []);
+    return <div className="spotlight" ref={ref} aria-hidden="true" />;
+}
+
+function ScrollProgress() {
+    const ref = React.useRef<HTMLDivElement>(null);
+    React.useEffect(() => {
+        let frame = 0;
+        const update = () => {
+            frame = 0;
+            const doc = document.documentElement;
+            const span = doc.scrollHeight - doc.clientHeight;
+            const progress = span > 0 ? Math.min(1, Math.max(0, doc.scrollTop / span)) : 0;
+            if (ref.current) ref.current.style.transform = `scaleX(${progress})`;
+        };
+        const onScroll = () => {
+            if (!frame) frame = window.requestAnimationFrame(update);
+        };
+        window.addEventListener('scroll', onScroll, { passive: true });
+        window.addEventListener('resize', onScroll);
+        update();
+        return () => {
+            window.removeEventListener('scroll', onScroll);
+            window.removeEventListener('resize', onScroll);
+        };
+    }, []);
+    return (
+        <div className="progress" aria-hidden="true">
+            <div className="progress-fill" ref={ref} />
+        </div>
+    );
+}
+
+function ProjectRow({
+    project,
+    open,
+    onToggle,
+    index,
+}: {
+    project: Project;
+    open: boolean;
+    onToggle: () => void;
+    index: number;
+}) {
+    const [active, setActive] = React.useState(0);
+    const sheet = project.sheets[active];
+    const panelId = `work-panel-${project.number}`;
+
+    return (
+        <article className={`job ${open ? 'is-open' : ''}`} style={{ ['--i' as string]: index }}>
+            <h3 className="job-head">
+                <button
+                    type="button"
+                    className="job-btn"
+                    aria-expanded={open}
+                    aria-controls={panelId}
+                    onClick={onToggle}
+                >
+                    <span className="job-num">{project.number}</span>
+                    <span className="job-name">{project.name}</span>
+                    <span className="job-scope">{project.scope}</span>
+                    <span className="job-year">{project.year}</span>
+                    <span className="job-toggle" aria-hidden="true">
+                        <i />
+                        <i />
+                    </span>
+                </button>
+            </h3>
+            <div className="job-panel" id={panelId}>
+                <div className="job-grid">
+                    <div className="job-visual">
+                        <div className="sheet">
+                            <div className="sheet-bar">
+                                <span className="sheet-file">Sheet {project.number}.{active + 1}</span>
+                                <span className="sheet-no">
+                                    {active + 1} / {project.sheets.length} sheets
+                                </span>
+                            </div>
+                            <div className="sheet-body">
+                                <img key={sheet.src} src={sheet.src} alt={sheet.alt} loading="lazy" />
+                                <span className="sheet-scan" aria-hidden="true" />
+                                {project.sheets.length > 1 && (
+                                    <>
+                                        <button
+                                            type="button"
+                                            className="sheet-nav prev"
+                                            aria-label={`Previous sheet in ${project.name}`}
+                                            onClick={() => setActive((i) => Math.max(0, i - 1))}
+                                            disabled={active === 0}
+                                        >
+                                            <span aria-hidden="true">‹</span>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            className="sheet-nav next"
+                                            aria-label={`Next sheet in ${project.name}`}
+                                            onClick={() =>
+                                                setActive((i) => Math.min(project.sheets.length - 1, i + 1))
+                                            }
+                                            disabled={active === project.sheets.length - 1}
+                                        >
+                                            <span aria-hidden="true">›</span>
+                                        </button>
+                                    </>
+                                )}
+                            </div>
+                            <div className="sheet-foot">
+                                <span>{sheet.caption}</span>
+                                <span>{project.place} · {project.year}</span>
+                            </div>
+                        </div>
+                        {project.sheets.length > 1 && (
+                            <div className="tabs" role="group" aria-label={`Sheets for ${project.name}`}>
+                                {project.sheets.map((item, itemIndex) => (
+                                    <button
+                                        key={item.caption}
+                                        type="button"
+                                        className={`tab ${itemIndex === active ? 'is-on' : ''}`}
+                                        aria-pressed={itemIndex === active}
+                                        onClick={() => setActive(itemIndex)}
+                                    >
+                                        {project.number}.{itemIndex + 1}
+                                    </button>
+                                ))}
+                            </div>
+                        )}
+                    </div>
+                    <div className="job-spec">
+                        <div className="spec-row">
+                            <span className="spec-label">Scope</span>
+                            <span className="spec-value">{project.scope}</span>
+                        </div>
+                        <div className="spec-row">
+                            <span className="spec-label">Year</span>
+                            <span className="spec-value">{project.year}</span>
+                        </div>
+                        <p className="job-blurb">{project.blurb}</p>
+                        <div className="spec-row">
+                            <span className="spec-label">Deliverables</span>
+                            <ul className="deliv">
+                                {project.points.map((point, pointIndex) => (
+                                    <li key={point}>
+                                        <span className="deliv-no">
+                                            {project.number}.{pointIndex + 1}
+                                        </span>
+                                        <span>{point}</span>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </article>
+    );
+}
+
+export function App() {
+    useReveal();
+    useScrollGlow();
+    const [openProject, setOpenProject] = React.useState('01');
+
+    // In-page links jump instantly. Inside the Instinct viewer the frame has no scroll of its
+    // own, and a smooth scroll there stalls after a few pixels, so the jump is done explicitly.
+    React.useEffect(() => {
+        const onClick = (event: MouseEvent) => {
+            const node = event.target as HTMLElement | null;
+            const anchor = node?.closest?.('a[href^="#"]') as HTMLAnchorElement | null;
+            if (!anchor) return;
+            const id = (anchor.getAttribute('href') || '').slice(1);
+            const target = id ? document.getElementById(id) : null;
+            if (!target) return;
+            event.preventDefault();
+            const jump = () => {
+                try {
+                    target.scrollIntoView({ behavior: 'instant' as ScrollBehavior, block: 'start' });
+                } catch {
+                    target.scrollIntoView();
+                }
+            };
+            jump();
+            // The viewer finishes sizing its frame a moment after load and can clamp the first
+            // jump, so one correction is made once the layout has settled.
+            window.setTimeout(jump, 320);
+            if (history.replaceState) history.replaceState(null, '', `#${id}`);
+        };
+        document.addEventListener('click', onClick);
+        return () => document.removeEventListener('click', onClick);
+    }, []);
+
+    return (
+        <>
+            <div className="site">
+                <ScrollProgress />
+                <div className="bg-grid" aria-hidden="true" />
+                <Spotlight />
+                <div
+                    className="bg-grain"
+                    aria-hidden="true"
+                    style={{ backgroundImage: `url(${grain})` }}
+                />
+
+                <header className="hd">
+                    <div className="hd-in">
+                        <a className="hd-brand" href="#top">
+                            <span className="hd-mark">AY</span>
+                            <span className="hd-brand-text">
+                                Ahmed Yahia
+                                <em>MEP design &amp; coordination</em>
+                            </span>
+                        </a>
+                        <nav className="hd-nav" aria-label="Sections">
+                            <a href="#practice">Practice</a>
+                            <a href="#work">Work</a>
+                            <a href="#education">Education</a>
+                            <a href="#cv">CV</a>
+                        </nav>
+                        <div className="hd-side">
+                            <span className="hd-status">
+                                <i className="pulse" aria-hidden="true" />
+                                {site.status}
+                            </span>
+                            <a className="btn btn-sm" href={`mailto:${site.contact.email}`}>
+                                Get in touch
+                            </a>
+                        </div>
+                    </div>
+                </header>
+
+                <main>
+                    <section className="hero" id="top">
+                        <div className="hero-beam" aria-hidden="true" />
+                        <div className="glow g1" aria-hidden="true" />
+                        <div className="glow g2" aria-hidden="true" />
+                        <div className="hero-in">
+                            <div className="hero-copy">
+                                <div className="kicker">
+                                    <span className="kicker-line" aria-hidden="true" />
+                                    {site.eyebrow}
+                                </div>
+                                <h1>
+                                    <span className="hl">{(site.headline as string[])[0]}</span>
+                                    <span className="hl">{(site.headline as string[])[1]}</span>
+                                    <span className="hl">
+                                        {(site.headline as string[])[2]}
+                                        <span className="accent">.</span>
+                                    </span>
+                                </h1>
+                                <p className="lead">{site.lead}</p>
+                                <div className="hero-actions">
+                                    <a className="btn" href="#work">
+                                        See selected work <span aria-hidden="true">↓</span>
+                                    </a>
+                                    <a className="btn btn-ghost" href="#cv">
+                                        CV <span aria-hidden="true">↓</span>
+                                    </a>
+                                    <a
+                                        className="btn btn-ghost"
+                                        href="https://www.linkedin.com/in/ahmed-yahia-10y6y"
+                                    >
+                                        LinkedIn <span aria-hidden="true">↗</span>
+                                    </a>
+                                </div>
+                            </div>
+                            <div className="hero-side">
+                                <figure className="portrait">
+                                    <span className="portrait-halo" aria-hidden="true" />
+                                    <img src={profile} alt="Ahmed Yahia" />
+                                    <span className="portrait-frame" aria-hidden="true" />
+                                    <figcaption>
+                                        <span>Ahmed Yahia</span>
+                                        <span>Design &amp; BIM coordination</span>
+                                    </figcaption>
+                                </figure>
+                            </div>
+                        </div>
+
+                        <div className="stats">
+                            {stats.map((stat) => (
+                                <div className="stat" key={stat.label}>
+                                    <span className="stat-value">{stat.value}</span>
+                                    <span className="stat-label">{stat.label}</span>
+                                </div>
+                            ))}
+                        </div>
+                    </section>
+
+                    <div className="marquee" aria-hidden="true">
+                        <div className="marquee-track">
+                            {[0, 1].map((copy) => (
+                                <div className="marquee-run" key={copy}>
+                                    {marquee.map((item) => (
+                                        <span key={item}>
+                                            {item}
+                                            <i>◆</i>
+                                        </span>
+                                    ))}
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+
+                    <section className="sec" id="practice">
+                        <div className="sec-glow sec-glow--a" aria-hidden="true" />
+                        <div className="sec-head rv">
+                            <span className="sec-num">01</span>
+                            <h2>Practice</h2>
+                            <span className="sec-meta">Six entries</span>
+                        </div>
+                        <div className="tl">
+                            <span className="tl-spine" aria-hidden="true" />
+                            {roles.map((role, index) => (
+                                <article className="tl-item rv" key={role.title + role.dates}>
+                                    <div className="tl-date">
+                                        {role.dates}
+                                        {role.place && <span>{role.place}</span>}
+                                    </div>
+                                    <span className="tl-dot" aria-hidden="true" style={{ ['--i' as string]: index }} />
+                                    <div className="tl-body">
+                                        <h3>{role.title}</h3>
+                                        <div className="tl-org">{role.org}</div>
+                                        {role.note && <p>{role.note}</p>}
+                                        <ul className="chips">
+                                            {role.tags.map((tag) => (
+                                                <li key={tag}>{tag}</li>
+                                            ))}
+                                        </ul>
+                                    </div>
+                                </article>
+                            ))}
+                        </div>
+                    </section>
+
+                    <section className="sec" id="work">
+                        <div className="sec-glow sec-glow--b" aria-hidden="true" />
+                        <div className="sec-head rv">
+                            <span className="sec-num">02</span>
+                            <h2>Selected work</h2>
+                            <span className="sec-meta">Three projects</span>
+                        </div>
+                        <p className="sec-note rv">
+                            Drawn in Revit and AutoCAD during MEP training and design work. Open a project to see
+                            the sheets.
+                        </p>
+                        <div className="jobs">
+                            {projects.map((project, index) => (
+                                <ProjectRow
+                                    key={project.number}
+                                    project={project}
+                                    index={index}
+                                    open={openProject === project.number}
+                                    onToggle={() =>
+                                        setOpenProject(openProject === project.number ? '' : project.number)
+                                    }
+                                />
+                            ))}
+                        </div>
+                    </section>
+
+                    <section className="sec" id="education">
+                        <div className="sec-glow sec-glow--a" aria-hidden="true" />
+                        <div className="sec-head rv">
+                            <span className="sec-num">03</span>
+                            <h2>Education</h2>
+                            <span className="sec-meta">In progress</span>
+                        </div>
+                        <div className="edu rv">
+                            <div className="edu-when">
+                                <span className="spec-label">CGPA</span>
+                                <span className="edu-year">{educationData.cgpa}</span>
+                            </div>
+                            <div className="edu-body">
+                                <h3>{educationData.school}</h3>
+                                <div className="tl-org">{educationData.program}</div>
+                                <ul className="chips">
+                                    {(educationData.tags as string[]).map((tag) => (
+                                        <li key={tag}>{tag}</li>
+                                    ))}
+                                </ul>
+                            </div>
+                            <div className="edu-place">{educationData.place}</div>
+                        </div>
+                    </section>
+
+                    <section className="sec" id="cv">
+                        <div className="sec-glow sec-glow--b" aria-hidden="true" />
+                        <div className="sec-head rv">
+                            <span className="sec-num">04</span>
+                            <h2>CV</h2>
+                            <span className="sec-meta">Full record</span>
+                        </div>
+                        <p className="sec-note rv">{site.cvNote}</p>
+                        <div className="cv-open rv">
+                            <a
+                                className="btn"
+                                href={site.driveCvUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >
+                                Open CV on Google Drive <span aria-hidden="true">↗</span>
+                            </a>
+                        </div>
+                        <div className="cv-grid">
+                            <div className="cv-card rv">
+                                <span className="spec-label">Courses</span>
+                                <ul className="cv-list">
+                                    {courses.map((course) => (
+                                        <li key={course.name}>
+                                            <span>{course.name}</span>
+                                            <em>{course.meta}</em>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+                            <div className="cv-card rv">
+                                <span className="spec-label">Software &amp; tools</span>
+                                <ul className="chips">
+                                    {software.map((tool) => (
+                                        <li key={tool}>{tool}</li>
+                                    ))}
+                                </ul>
+                                <div className="cv-note">
+                                    Modelling and coordination in Revit and Navisworks, load calculations in
+                                    HAP, Duct Sizer and Pipe Sizer, simulation in ANSYS Fluent and MATLAB.
+                                </div>
+                            </div>
+                            <div className="cv-card rv">
+                                <span className="spec-label">Languages</span>
+                                <ul className="cv-list">
+                                    {languages.map((language) => (
+                                        <li key={language.name}>
+                                            <span>{language.name}</span>
+                                            <em>{language.level}</em>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+                            <div className="cv-card rv">
+                                <span className="spec-label">Also designed</span>
+                                <ul className="cv-list">
+                                    {alsoDesigned.map((item) => (
+                                        <li key={item}>
+                                            <span>{item}</span>
+                                        </li>
+                                    ))}
+                                </ul>
+                            </div>
+                        </div>
+                        <div className="cv-doc rv" id="cv-doc">
+                            <div className="cv-doc-bar">
+                                <span className="sheet-file">Ahmed Yahia — CV</span>
+                                <span className="sheet-no">The document · 2 pages</span>
+                            </div>
+                            <div className="cv-doc-body">
+                                <img
+                                    src={cvPage1}
+                                    alt="Page one of Ahmed Yahia's CV: profile, education and experience"
+                                    loading="lazy"
+                                />
+                                <img
+                                    src={cvPage2}
+                                    alt="Page two of Ahmed Yahia's CV: skills, courses, projects and languages"
+                                    loading="lazy"
+                                />
+                            </div>
+                        </div>
+                    </section>
+                </main>
+
+                <footer className="ft">
+                    <div className="glow g3" aria-hidden="true" />
+                    <div className="ft-in">
+                        <div className="ft-top">
+                            <div>
+                                <div className="kicker">
+                                    <span className="kicker-line" aria-hidden="true" />
+                                    {site.eyebrow}
+                                </div>
+                                <h2>{site.footer.name}</h2>
+                                <p>{site.footer.about}</p>
+                            </div>
+                            <div className="ft-contact">
+                                <a href="#cv">
+                                    <span className="ft-label">CV</span>
+                                    <span className="ft-value">Ahmed Yahia — the full document</span>
+                                    <span className="ft-arrow" aria-hidden="true">↗</span>
+                                </a>
+                                <a href={site.contact.linkedin}>
+                                    <span className="ft-label">LinkedIn</span>
+                                    <span className="ft-value">{site.contact.linkedinLabel}</span>
+                                    <span className="ft-arrow" aria-hidden="true">↗</span>
+                                </a>
+                                <a href={`mailto:${site.contact.email}`}>
+                                    <span className="ft-label">Email</span>
+                                    <span className="ft-value">{site.contact.email}</span>
+                                    <span className="ft-arrow" aria-hidden="true">→</span>
+                                </a>
+                                <a href={`tel:${site.contact.phone}`}>
+                                    <span className="ft-label">Phone</span>
+                                    <span className="ft-value">{site.contact.phoneLabel}</span>
+                                    <span className="ft-arrow" aria-hidden="true">→</span>
+                                </a>
+                            </div>
+                        </div>
+                        <div className="ft-bottom">
+                            <span>{site.footer.copyright}</span>
+                            <span>{site.footer.role}</span>
+                        </div>
+                    </div>
+                </footer>
+            </div>
+        </>
+    );
+}

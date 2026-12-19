@@ -1,0 +1,58 @@
+{
+  "eyebrow": "Portfolio 2026 · Cairo, Egypt",
+  "headline": [
+    "MEP design,",
+    "modelled and",
+    "coordinated"
+  ],
+  "lead": "I work on building services, HVAC, firefighting and plumbing, from the Revit model to the issued drawing: hospital floors, commercial fit-outs and plant rooms.",
+  "stats": [
+    {
+      "value": "06",
+      "label": "Practice entries"
+    },
+    {
+      "value": "03",
+      "label": "Selected projects"
+    },
+    {
+      "value": "13",
+      "label": "Tools in use"
+    }
+  ],
+  "marquee": [
+    "HVAC",
+    "Firefighting",
+    "Plumbing",
+    "Medical gases",
+    "Revit",
+    "Navisworks",
+    "BIM coordination",
+    "AutoCAD",
+    "Enscape",
+    "HAP",
+    "Duct Sizer",
+    "Pipe Sizer",
+    "Elite",
+    "SolidWorks",
+    "ANSYS Fluent",
+    "MATLAB",
+    "Photoshop"
+  ],
+  "cvNote": "The rest of the document: courses, the software I work in, languages, and the projects that are not shown above.",
+  "driveCvUrl": "https://drive.google.com/file/d/1mvZzsutBES8YKifyJGjIb3CYZYYmvLV1/view?usp=drivesdk",
+  "status": "Open to MEP roles",
+  "contact": {
+    "email": "Ahmedyahiaoff@gmail.com",
+    "linkedin": "https://www.linkedin.com/in/ahmed-yahia-10y6y",
+    "linkedinLabel": "ahmed-yahia-10y6y",
+    "phone": "+201024906010",
+    "phoneLabel": "0102 490 6010"
+  },
+  "footer": {
+    "name": "Ahmed Yahia",
+    "about": "Building services design and coordination, modelled and drawn in Revit and AutoCAD. Happy to talk about MEP work.",
+    "copyright": "© 2026 Ahmed Yahia",
+    "role": "Mechanical Power Engineering / MEP design"
+  }
+}

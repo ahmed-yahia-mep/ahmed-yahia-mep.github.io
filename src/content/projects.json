@@ -1,0 +1,84 @@
+{
+  "projects": [
+    {
+      "number": "01",
+      "name": "Menoufia Hospital",
+      "scope": "HVAC and coordination / ENGX MEP training",
+      "year": "2026",
+      "place": "Cairo",
+      "blurb": "A hospital floor modelled and coordinated in Revit: ductwork and chilled water routed around the structure and the other services, with the critical spaces laid out room by room. The ventilation sheet sizes supply and extract air for the ICU, isolation, recovery, procedure and sterilisation rooms, and sets the pressure relationship each one needs.",
+      "points": [
+        "Revit model and coordination views for a hospital floor",
+        "Ventilation design for critical spaces: airflow rates and pressure regimes per room",
+        "Ductwork and equipment layouts issued as sheeted drawings"
+      ],
+      "sheets": [
+        {
+          "src": "post3-0.jpg",
+          "alt": "Revit coordination view of a hospital floor, with ductwork and chilled water pipes routed through the rooms",
+          "caption": "Coordination view / hospital floor"
+        },
+        {
+          "src": "post3-1.jpg",
+          "alt": "Ventilation plan of the hospital critical spaces, with a table of supply and extract airflow for each room",
+          "caption": "Ventilation plan / critical spaces"
+        }
+      ]
+    },
+    {
+      "number": "02",
+      "name": "Ground floor AC and drains",
+      "scope": "Final project / ENGX MEP course",
+      "year": "2026",
+      "place": "Cairo",
+      "blurb": "One ground floor served end to end: the air conditioning layout with equipment, duct routes and legend, and the condensate drain layout that follows it, each drawn as its own discipline sheet.",
+      "points": [
+        "AC layout: equipment, duct routes, legend and notes",
+        "AC drain layout for the same floor, drawn separately from the supply side",
+        "Revit and BIM workflow, from model to plotted sheet"
+      ],
+      "sheets": [
+        {
+          "src": "post2-0.jpg",
+          "alt": "Ground floor AC layout sheet with duct routes, equipment symbols and a colour legend",
+          "caption": "AC layout / ground floor"
+        },
+        {
+          "src": "post2-1.jpg",
+          "alt": "Ground floor AC drain layout sheet showing condensate pipe routes and sizes",
+          "caption": "AC condensate drains / ground floor"
+        }
+      ]
+    },
+    {
+      "number": "03",
+      "name": "Smart Office",
+      "scope": "Plant rooms and services / MEP project",
+      "year": "2026",
+      "place": "Cairo",
+      "blurb": "A small office building taken through the plant side: the roof chiller plant with chiller, AHU and pump hookup sections, the firefighting pump room with its diesel pump and tank connections, and the domestic water system for the bathrooms.",
+      "points": [
+        "Roof chiller plant, with chiller, AHU and pump hookup sections",
+        "Firefighting pump room: diesel pump, tank piping and valves",
+        "Domestic water: bathroom system layout and 3D view"
+      ],
+      "sheets": [
+        {
+          "src": "post5-1.jpg",
+          "alt": "Roof chiller plant sheet with layout and chiller, AHU and pump hookup sections",
+          "caption": "Roof chiller plant / layout and sections"
+        },
+        {
+          "src": "post5-0.jpg",
+          "alt": "Firefighting pump room drawings: 3D view, tank piping and diesel pump hookup details",
+          "caption": "Firefighting pump room / details"
+        },
+        {
+          "src": "post5-2.jpg",
+          "alt": "Domestic water layout for a bathroom with a 3D view of the pipework",
+          "caption": "Domestic water / bathroom layout"
+        }
+      ]
+    }
+  ]
+}

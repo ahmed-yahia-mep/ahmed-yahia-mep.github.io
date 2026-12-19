@@ -1,0 +1,62 @@
+{
+  "courses": [
+    {
+      "name": "HVAC, firefighting, plumbing & medical gases design",
+      "meta": "ENGX · 06/2026 — 10/2026"
+    },
+    {
+      "name": "Navisworks & clash detection",
+      "meta": "Eng. Mohamed Gamal · 09/2026 — 10/2026"
+    },
+    {
+      "name": "Revit, AutoCAD & Enscape",
+      "meta": "ENGX · 02/2026 — 04/2026"
+    },
+    {
+      "name": "Firefighting systems design",
+      "meta": "Eng. Sherif Azab · 06/2025 — 08/2025"
+    },
+    {
+      "name": "HVAC systems design",
+      "meta": "Eng. Ibrahim Lashen · 09/2025 — 10/2025"
+    }
+  ],
+  "software": [
+    "Revit",
+    "AutoCAD",
+    "Navisworks",
+    "Enscape",
+    "HAP",
+    "Duct Sizer",
+    "Pipe Sizer",
+    "Elite",
+    "SolidWorks",
+    "ANSYS Fluent",
+    "MATLAB",
+    "Adobe Photoshop",
+    "Microsoft Office"
+  ],
+  "languages": [
+    {
+      "name": "Arabic",
+      "level": "Native"
+    },
+    {
+      "name": "English",
+      "level": "Very good"
+    },
+    {
+      "name": "German",
+      "level": "Good reading & writing"
+    }
+  ],
+  "alsoDesigned": [
+    "Villa Mousa · Villa Badreya · Center of Civilization · Tijan Mall & Residences",
+    "Benghazi Industrial Laboratory — HVAC design",
+    "Mall Basement — firefighting and plumbing design",
+    "CFD of flow through a convergent-divergent nozzle (ANSYS Fluent)",
+    "Automated solver for convection heat transfer parameters (MATLAB)",
+    "Glasses for the blind using ultrasonic sensors (Arduino)",
+    "Four-piston engine cylinder modelled in SolidWorks"
+  ]
+}

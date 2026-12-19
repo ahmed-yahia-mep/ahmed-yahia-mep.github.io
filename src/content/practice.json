@@ -1,0 +1,73 @@
+{
+  "roles": [
+    {
+      "title": "Design & BIM Coordination Engineer",
+      "org": "ASEC Office",
+      "dates": "02/2026 — 10/2026",
+      "place": "Cairo",
+      "note": "Mechanical design drawings for consultancy projects: HVAC, plumbing and firefighting, Revit models kept ready for multidisciplinary coordination, and clash detection closed out before issue.",
+      "tags": [
+        "Revit",
+        "Clash detection",
+        "Load calculations",
+        "Shop drawings"
+      ]
+    },
+    {
+      "title": "MEP Design Trainee",
+      "org": "ENGX",
+      "dates": "06/2026 — 10/2026",
+      "note": "HVAC, firefighting, plumbing and medical gases design, with Revit, AutoCAD and Enscape.",
+      "tags": [
+        "HVAC",
+        "Firefighting",
+        "Plumbing",
+        "Medical gases"
+      ]
+    },
+    {
+      "title": "MEP Site Engineer (Trainee)",
+      "org": "Dar Al-Alamia",
+      "dates": "07/2025 — 09/2025",
+      "place": "Oncology hospital, Tanta",
+      "note": "Reviewing MEP layouts and medical gases, checking site installation against design and safety, inspection requests and submittals, and observing testing and commissioning.",
+      "tags": [
+        "Site work",
+        "Medical gases",
+        "Testing & commissioning"
+      ]
+    },
+    {
+      "title": "Manufacturing Engineer (Trainee)",
+      "org": "ELARABY Group",
+      "dates": "09/2025 — 10/2025",
+      "place": "Quesna, Menoufia",
+      "note": "Residential air conditioning from raw material to finished unit, the refrigeration cycle as it runs on a real line, and factory health and safety around heavy machinery.",
+      "tags": [
+        "Manufacturing",
+        "Refrigeration"
+      ]
+    },
+    {
+      "title": "MEP Design Trainee",
+      "org": "ENGX",
+      "dates": "07/2024 — 08/2024",
+      "note": "MEP fundamentals, with hands-on AutoCAD and Revit detailing.",
+      "tags": [
+        "AutoCAD",
+        "Revit"
+      ]
+    },
+    {
+      "title": "Senior Graphic Designer",
+      "org": "Remote",
+      "dates": "07/2018 — present",
+      "note": "Brand identities, typography and marketing design for clients, run alongside engineering study.",
+      "tags": [
+        "Photoshop",
+        "Branding",
+        "Typography"
+      ]
+    }
+  ]
+}
