@@ -4385,20 +4385,25 @@ html[data-theme='light'] .plot-head i {
     position: relative;
 }
 
+.toolbox-grid {
+    --tb-slot: 116px;
+}
+
 .toolbox-grid li {
-    display: flex;
-    align-items: flex-start;
-    gap: 11px;
+    display: grid;
+    grid-template-columns: var(--tb-slot) minmax(0, 1fr);
+    align-items: center;
+    column-gap: 13px;
     border-left: 1px solid var(--line-2);
-    padding-left: 12px;
+    padding: 13px 0 13px 12px;
+    min-height: 62px;
 }
 
 /* One fixed slot for every program. The marks are a single ink (white on dark), so the row
    reads as one set; the light theme flips them to near-black. */
 .tb-logo {
-    flex: 0 0 104px;
-    width: 104px;
-    height: 28px;
+    width: var(--tb-slot);
+    height: 34px;
     display: flex;
     align-items: center;
     justify-content: flex-start;
@@ -4416,11 +4421,11 @@ html[data-theme='light'] .plot-head i {
 }
 
 .tb-img--mark {
-    max-height: 22px;
+    max-height: 30px;
 }
 
 .tb-img--word {
-    max-height: 17px;
+    max-height: 23px;
 }
 
 html[data-theme='light'] .tb-img {
@@ -4432,11 +4437,21 @@ html[data-theme='light'] .tb-img {
 }
 
 @media (max-width: 760px) {
+    .toolbox-grid {
+        --tb-slot: 84px;
+    }
+
     .tb-logo {
-        flex-basis: 84px;
-        width: 84px;
-        height: 26px;
+        height: 30px;
         padding: 0 2px;
+    }
+
+    .tb-img--mark {
+        max-height: 26px;
+    }
+
+    .tb-img--word {
+        max-height: 20px;
     }
 
     .tb-img--mark {
