@@ -70,7 +70,6 @@ const projects: Project[] = (projectsData.projects as unknown as Project[]).map(
 }));
 const services = servicesData as { intro: string; items: { title: string; text: string; tools: string[] }[] };
 const toolbox = toolsData as { intro: string; items: { name: string; use: string }[] };
-const pdfHref = `${import.meta.env.BASE_URL}ahmed-yahia-portfolio.pdf`;
 const cvHref = `${import.meta.env.BASE_URL}ahmed-yahia-cv.pdf`;
 const stats = site.stats as { value: string; label: string }[];
 const marquee = site.marquee as string[];
@@ -1176,9 +1175,6 @@ export function App() {
                                 {site.status}
                             </span>
                             <ThemeToggle theme={theme} onToggle={() => setTheme(theme === 'dark' ? 'light' : 'dark')} />
-                            <a className="btn btn-sm btn-ghost hd-pdf" href={pdfHref} download>
-                                PDF <span aria-hidden="true">↓</span>
-                            </a>
                             <button
                                 type="button"
                                 className="btn btn-sm hd-cta"
@@ -1243,9 +1239,6 @@ export function App() {
                                 >
                                     Get in touch
                                 </button>
-                                <a className="btn btn-ghost" href={pdfHref} download onClick={() => setMenu(false)}>
-                                    Portfolio PDF <span aria-hidden="true">↓</span>
-                                </a>
                             </div>
                         </div>
                     )}
@@ -1292,9 +1285,6 @@ export function App() {
                                     </a>
                                     <a className="btn btn-ghost" href="#cv">
                                         CV <span aria-hidden="true">↓</span>
-                                    </a>
-                                    <a className="btn btn-ghost" href={pdfHref} download>
-                                        Portfolio PDF <span aria-hidden="true">↓</span>
                                     </a>
                                     <a
                                         className="btn btn-ghost"
