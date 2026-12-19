@@ -1,6 +1,7 @@
 import React from 'react';
 import { createPortal } from 'react-dom';
 import profile from './photos/profile.jpg';
+import profileLight from './photos/profile-light.jpg';
 import hospitalModel from './photos/post3-0.jpg';
 import hospitalVent from './photos/post3-1.jpg';
 import acLayout from './photos/post2-0.jpg';
@@ -1014,7 +1015,13 @@ export function App() {
                             <div className="hero-side">
                                 <figure className="portrait">
                                     <span className="portrait-halo" aria-hidden="true" />
-                                    <img src={profile} alt="Ahmed Yahia" />
+                                    <img className="portrait-img portrait-img--dark" src={profile} alt="Ahmed Yahia" />
+                                    <img
+                                        className="portrait-img portrait-img--light"
+                                        src={profileLight}
+                                        alt=""
+                                        aria-hidden="true"
+                                    />
                                     <span className="portrait-frame" aria-hidden="true" />
                                     <figcaption>
                                         <span>Ahmed Yahia</span>
