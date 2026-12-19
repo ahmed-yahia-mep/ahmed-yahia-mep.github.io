@@ -1053,9 +1053,6 @@ function StickyCta({ open, onOpen }: { open: boolean; onOpen: () => void }) {
                 </span>
                 <span className="cta-bar-role">MEP design &amp; BIM coordination</span>
                 <div className="cta-bar-actions">
-                    <a className="btn btn-sm btn-ghost" href={`mailto:${site.contact.email}`}>
-                        Email
-                    </a>
                     <button type="button" className="btn btn-sm" aria-haspopup="dialog" onClick={onOpen}>
                         Get in touch
                     </button>

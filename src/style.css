@@ -4392,6 +4392,14 @@ html[data-theme='light'] .plot-head i {
     pointer-events: auto;
 }
 
+/* On a desktop the header's own Get in touch is always in reach, so the bar would only
+   repeat it. It exists for phones, where the header button is folded into the menu. */
+@media (min-width: 761px) {
+    .cta-bar {
+        display: none;
+    }
+}
+
 .cta-bar-in {
     max-width: 1200px;
     margin: 0 auto;
