@@ -779,13 +779,6 @@ export function App() {
                                     <span className="hd-panel-num" aria-hidden="true">06</span>
                                 </a>
                             </nav>
-                            <div className="hd-panel-theme">
-                                <span>Theme</span>
-                                <ThemeToggle
-                                    theme={theme}
-                                    onToggle={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-                                />
-                            </div>
                             <div className="hd-panel-foot">
                                 <span className="hd-status">
                                     <i className="pulse" aria-hidden="true" />
