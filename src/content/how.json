@@ -1,0 +1,21 @@
+{
+  "intro": "The same four steps, whatever the size of the job.",
+  "steps": [
+    {
+      "title": "Calculate",
+      "text": "Loads first: HAP for cooling and heating, Duct Sizer and Pipe Sizer for the networks. Every size on the drawing starts as a number."
+    },
+    {
+      "title": "Model",
+      "text": "The systems are built in Revit over the architectural and structural backgrounds, with spaces, equipment and routes named as the project names them."
+    },
+    {
+      "title": "Coordinate",
+      "text": "The model is run against structure and the other trades in Navisworks. Clashes are closed, or raised with the change that fixes them, before anything is issued."
+    },
+    {
+      "title": "Issue",
+      "text": "Sheets are set up, annotated and checked against the model, then plotted as the drawing that goes out."
+    }
+  ]
+}

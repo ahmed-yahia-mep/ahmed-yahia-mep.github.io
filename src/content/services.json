@@ -1,0 +1,35 @@
+{
+  "intro": "What I can take on now: the calculations behind the systems, the model, and the drawings that come out of them.",
+  "items": [
+    {
+      "title": "Cooling and heating loads",
+      "text": "HAP runs room by room, so equipment and airflow sizes come from the numbers rather than a rule of thumb.",
+      "tools": ["HAP"]
+    },
+    {
+      "title": "Duct and pipe sizing",
+      "text": "Supply, extract and water networks sized with Duct Sizer and Pipe Sizer, with velocities and pressure drops checked.",
+      "tools": ["Duct Sizer", "Pipe Sizer"]
+    },
+    {
+      "title": "HVAC, plumbing and firefighting layouts",
+      "text": "Equipment, ductwork, pipework and risers set out on plan, with the critical spaces and their pressure regimes marked.",
+      "tools": ["AutoCAD", "Revit"]
+    },
+    {
+      "title": "Revit modelling",
+      "text": "The systems modelled over the architectural and structural backgrounds, with spaces, equipment and routes named the way the project names them.",
+      "tools": ["Revit"]
+    },
+    {
+      "title": "Coordination and clash detection",
+      "text": "Model reviews against structure and the other trades in Navisworks, with clashes closed before a drawing is issued.",
+      "tools": ["Navisworks"]
+    },
+    {
+      "title": "Drawing issue",
+      "text": "Sheets set up, annotated and checked against the model, then plotted to the standard the project asks for.",
+      "tools": ["AutoCAD", "Revit"]
+    }
+  ]
+}

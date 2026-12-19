@@ -1,4 +1,5 @@
 import React from 'react';
+import { createPortal } from 'react-dom';
 import profile from './photos/profile.jpg';
 import hospitalModel from './photos/post3-0.jpg';
 import hospitalVent from './photos/post3-1.jpg';
@@ -38,6 +39,8 @@ import practiceData from './content/practice.json';
 import projectsData from './content/projects.json';
 import cvData from './content/cv.json';
 import educationData from './content/education.json';
+import servicesData from './content/services.json';
+import howData from './content/how.json';
 
 // Photo files live in src/photos. The content files store the filename; the map below turns it
 // into the bundled asset, so a new project photo only needs the file plus its name in the JSON.
@@ -63,6 +66,8 @@ const projects: Project[] = (projectsData.projects as unknown as Project[]).map(
     ...project,
     sheets: project.sheets.map((sheet) => ({ ...sheet, src: images[sheet.src] ?? sheet.src })),
 }));
+const services = servicesData as { intro: string; items: { title: string; text: string; tools: string[] }[] };
+const how = howData as { intro: string; steps: { title: string; text: string }[] };
 const stats = site.stats as { value: string; label: string }[];
 const marquee = site.marquee as string[];
 
@@ -213,6 +218,246 @@ function ScrollProgress() {
     );
 }
 
+const MAX_ZOOM = 3;
+
+// Full-screen drawing viewer: the sheet large enough to read, with zoom, pan and arrows between
+// the sheets of the same project. Esc, the close button, a click on the backdrop or the browser
+// back gesture all close it.
+function SheetViewer({
+    project,
+    index,
+    onIndex,
+    onClose,
+}: {
+    project: Project;
+    index: number;
+    onIndex: (next: number) => void;
+    onClose: () => void;
+}) {
+    const sheet = project.sheets[index];
+    const total = project.sheets.length;
+    const [zoom, setZoom] = React.useState(1);
+    const [pos, setPos] = React.useState({ x: 0, y: 0 });
+    const [dragging, setDragging] = React.useState(false);
+    const stageRef = React.useRef<HTMLDivElement>(null);
+    const closeRef = React.useRef<HTMLButtonElement>(null);
+    const dragRef = React.useRef<{ x: number; y: number; px: number; py: number } | null>(null);
+
+    const clampPos = React.useCallback((scale: number, next: { x: number; y: number }) => {
+        const stage = stageRef.current;
+        if (!stage) return next;
+        const maxX = (stage.clientWidth * (scale - 1)) / 2;
+        const maxY = (stage.clientHeight * (scale - 1)) / 2;
+        return {
+            x: Math.max(-maxX, Math.min(maxX, next.x)),
+            y: Math.max(-maxY, Math.min(maxY, next.y)),
+        };
+    }, []);
+
+    React.useEffect(() => {
+        setZoom(1);
+        setPos({ x: 0, y: 0 });
+    }, [index]);
+
+    // The page behind stays put while the viewer is open, and focus comes back to the sheet after.
+    React.useEffect(() => {
+        const previous = document.activeElement as HTMLElement | null;
+        const overflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+        closeRef.current?.focus();
+        return () => {
+            document.body.style.overflow = overflow;
+            previous?.focus?.();
+        };
+    }, []);
+
+    const zoomTo = (next: number) => {
+        const scale = Math.max(1, Math.min(MAX_ZOOM, Math.round(next * 100) / 100));
+        setZoom(scale);
+        setPos((current) => (scale === 1 ? { x: 0, y: 0 } : clampPos(scale, current)));
+    };
+
+    const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+        if (event.key === 'Escape') {
+            event.preventDefault();
+            onClose();
+            return;
+        }
+        if (event.key === 'ArrowRight' && total > 1) {
+            event.preventDefault();
+            onIndex((index + 1) % total);
+            return;
+        }
+        if (event.key === 'ArrowLeft' && total > 1) {
+            event.preventDefault();
+            onIndex((index - 1 + total) % total);
+            return;
+        }
+        if (event.key === '+' || event.key === '=') {
+            event.preventDefault();
+            zoomTo(zoom + 0.5);
+            return;
+        }
+        if (event.key === '-' || event.key === '_') {
+            event.preventDefault();
+            zoomTo(zoom - 0.5);
+            return;
+        }
+        if (event.key === '0') {
+            event.preventDefault();
+            zoomTo(1);
+            return;
+        }
+        if (event.key === 'Tab') {
+            const nodes = Array.from(
+                event.currentTarget.querySelectorAll<HTMLElement>('button:not(:disabled)'),
+            ).filter((node) => node.offsetParent !== null);
+            if (!nodes.length) return;
+            const first = nodes[0];
+            const last = nodes[nodes.length - 1];
+            if (!event.shiftKey && document.activeElement === last) {
+                event.preventDefault();
+                first.focus();
+            } else if (event.shiftKey && document.activeElement === first) {
+                event.preventDefault();
+                last.focus();
+            }
+        }
+    };
+
+    const startDrag = (event: React.PointerEvent<HTMLDivElement>) => {
+        if (zoom <= 1) return;
+        dragRef.current = { x: event.clientX, y: event.clientY, px: pos.x, py: pos.y };
+        setDragging(true);
+        event.currentTarget.setPointerCapture(event.pointerId);
+    };
+
+    const moveDrag = (event: React.PointerEvent<HTMLDivElement>) => {
+        const start = dragRef.current;
+        if (!start) return;
+        setPos(
+            clampPos(zoom, {
+                x: start.px + (event.clientX - start.x),
+                y: start.py + (event.clientY - start.y),
+            }),
+        );
+    };
+
+    const endDrag = () => {
+        dragRef.current = null;
+        setDragging(false);
+    };
+
+    // The viewer is portalled to <body> so the page's stacking contexts and section overflow
+    // cannot sit on top of it.
+    return createPortal(
+        <div
+            className="viewer"
+            role="dialog"
+            aria-modal="true"
+            aria-label={`${project.name}: drawing sheets`}
+            onKeyDown={onKeyDown}
+        >
+            <button type="button" className="viewer-bg" aria-label="Close viewer" tabIndex={-1} onClick={onClose} />
+            <div className="viewer-panel">
+                <div className="viewer-bar">
+                    <span className="viewer-file">
+                        Sheet {project.number}.{index + 1}
+                    </span>
+                    <span className="viewer-title">{sheet.caption}</span>
+                    <span className="viewer-count">
+                        {index + 1} / {total}
+                    </span>
+                    <div className="viewer-tools">
+                        <button
+                            type="button"
+                            className="viewer-btn"
+                            onClick={() => zoomTo(zoom - 0.5)}
+                            disabled={zoom <= 1}
+                            aria-label="Zoom out"
+                        >
+                            <span aria-hidden="true">−</span>
+                        </button>
+                        <button
+                            type="button"
+                            className="viewer-btn"
+                            onClick={() => zoomTo(zoom + 0.5)}
+                            disabled={zoom >= MAX_ZOOM}
+                            aria-label="Zoom in"
+                        >
+                            <span aria-hidden="true">+</span>
+                        </button>
+                        <button
+                            type="button"
+                            className="viewer-btn viewer-fit"
+                            onClick={() => zoomTo(1)}
+                            disabled={zoom === 1}
+                        >
+                            Fit
+                        </button>
+                        <button
+                            type="button"
+                            className="viewer-btn viewer-close"
+                            ref={closeRef}
+                            onClick={onClose}
+                            aria-label="Close viewer"
+                        >
+                            <span aria-hidden="true">✕</span>
+                        </button>
+                    </div>
+                </div>
+                <div
+                    className={`viewer-stage ${zoom > 1 ? 'is-zoomed' : ''} ${dragging ? 'is-dragging' : ''}`}
+                    ref={stageRef}
+                    onPointerDown={startDrag}
+                    onPointerMove={moveDrag}
+                    onPointerUp={endDrag}
+                    onPointerCancel={endDrag}
+                    onDoubleClick={() => zoomTo(zoom > 1 ? 1 : 2)}
+                >
+                    <img
+                        key={sheet.src}
+                        src={sheet.src}
+                        alt={sheet.alt}
+                        draggable={false}
+                        style={{ transform: `translate3d(${pos.x}px, ${pos.y}px, 0) scale(${zoom})` }}
+                    />
+                    {total > 1 && (
+                        <>
+                            <button
+                                type="button"
+                                className="viewer-nav prev"
+                                aria-label={`Previous sheet in ${project.name}`}
+                                onPointerDown={(event) => event.stopPropagation()}
+                                onClick={() => onIndex((index - 1 + total) % total)}
+                            >
+                                <span aria-hidden="true">‹</span>
+                            </button>
+                            <button
+                                type="button"
+                                className="viewer-nav next"
+                                aria-label={`Next sheet in ${project.name}`}
+                                onPointerDown={(event) => event.stopPropagation()}
+                                onClick={() => onIndex((index + 1) % total)}
+                            >
+                                <span aria-hidden="true">›</span>
+                            </button>
+                        </>
+                    )}
+                </div>
+                <div className="viewer-foot">
+                    <span>{project.name}</span>
+                    <span className="viewer-hint">
+                        <span className="hint-desktop">Drag to pan · double-click or + to zoom · arrow keys change sheet · </span>
+                        Esc to close
+                    </span>
+                </div>
+            </div>
+        </div>,
+        document.body,
+    );
+}
+
 function ProjectRow({
     project,
     open,
@@ -225,6 +470,7 @@ function ProjectRow({
     index: number;
 }) {
     const [active, setActive] = React.useState(0);
+    const [viewer, setViewer] = React.useState<number | null>(null);
     const sheet = project.sheets[active];
     const panelId = `work-panel-${project.number}`;
 
@@ -259,7 +505,17 @@ function ProjectRow({
                                 </span>
                             </div>
                             <div className="sheet-body">
-                                <img key={sheet.src} src={sheet.src} alt={sheet.alt} loading="lazy" />
+                                <button
+                                    type="button"
+                                    className="sheet-open"
+                                    onClick={() => setViewer(active)}
+                                    aria-label={`Open sheet ${project.number}.${active + 1} full screen`}
+                                >
+                                    <img key={sheet.src} src={sheet.src} alt={sheet.alt} loading="lazy" />
+                                    <span className="sheet-zoom" aria-hidden="true">
+                                        <i>⤢</i> Enlarge
+                                    </span>
+                                </button>
                                 <span className="sheet-scan" aria-hidden="true" />
                                 {project.sheets.length > 1 && (
                                     <>
@@ -333,6 +589,17 @@ function ProjectRow({
                     </div>
                 </div>
             </div>
+            {viewer !== null && (
+                <SheetViewer
+                    project={project}
+                    index={viewer}
+                    onIndex={(next) => {
+                        setViewer(next);
+                        setActive(next);
+                    }}
+                    onClose={() => setViewer(null)}
+                />
+            )}
         </article>
     );
 }
@@ -341,6 +608,25 @@ export function App() {
     useReveal();
     useScrollGlow();
     const [openProject, setOpenProject] = React.useState('01');
+    const [menu, setMenu] = React.useState(false);
+
+    // The compact header keeps its sections behind one button on small screens. Esc closes it,
+    // and it folds away by itself if the window grows back to the full navigation.
+    React.useEffect(() => {
+        if (!menu) return;
+        const onKey = (event: KeyboardEvent) => {
+            if (event.key === 'Escape') setMenu(false);
+        };
+        const onResize = () => {
+            if (window.innerWidth > 980) setMenu(false);
+        };
+        document.addEventListener('keydown', onKey);
+        window.addEventListener('resize', onResize);
+        return () => {
+            document.removeEventListener('keydown', onKey);
+            window.removeEventListener('resize', onResize);
+        };
+    }, [menu]);
 
     // In-page links jump instantly. Inside the Instinct viewer the frame has no scroll of its
     // own, and a smooth scroll there stalls after a few pixels, so the jump is done explicitly.
@@ -382,9 +668,9 @@ export function App() {
                     style={{ backgroundImage: `url(${grain})` }}
                 />
 
-                <header className="hd">
+                <header className={`hd ${menu ? 'is-menu' : ''}`}>
                     <div className="hd-in">
-                        <a className="hd-brand" href="#top">
+                        <a className="hd-brand" href="#top" onClick={() => setMenu(false)}>
                             <span className="hd-mark">AY</span>
                             <span className="hd-brand-text">
                                 Ahmed Yahia
@@ -394,6 +680,8 @@ export function App() {
                         <nav className="hd-nav" aria-label="Sections">
                             <a href="#practice">Practice</a>
                             <a href="#work">Work</a>
+                            <a href="#services">Services</a>
+                            <a href="#method">How I work</a>
                             <a href="#education">Education</a>
                             <a href="#cv">CV</a>
                         </nav>
@@ -402,11 +690,64 @@ export function App() {
                                 <i className="pulse" aria-hidden="true" />
                                 {site.status}
                             </span>
-                            <a className="btn btn-sm" href={`mailto:${site.contact.email}`}>
+                            <a className="btn btn-sm hd-cta" href={`mailto:${site.contact.email}`}>
                                 Get in touch
                             </a>
+                            <button
+                                type="button"
+                                className="hd-menu"
+                                aria-expanded={menu}
+                                aria-controls="hd-menu"
+                                aria-label={menu ? 'Close menu' : 'Open menu'}
+                                onClick={() => setMenu((value) => !value)}
+                            >
+                                <span className={`hd-burger ${menu ? 'is-x' : ''}`} aria-hidden="true">
+                                    <i />
+                                    <i />
+                                    <i />
+                                </span>
+                            </button>
                         </div>
                     </div>
+                    {menu && (
+                        <div className="hd-panel" id="hd-menu">
+                            <nav aria-label="Sections">
+                                <a href="#practice" onClick={() => setMenu(false)}>
+                                    <span>Practice</span>
+                                    <span className="hd-panel-num" aria-hidden="true">01</span>
+                                </a>
+                                <a href="#work" onClick={() => setMenu(false)}>
+                                    <span>Work</span>
+                                    <span className="hd-panel-num" aria-hidden="true">02</span>
+                                </a>
+                                <a href="#services" onClick={() => setMenu(false)}>
+                                    <span>Services</span>
+                                    <span className="hd-panel-num" aria-hidden="true">03</span>
+                                </a>
+                                <a href="#method" onClick={() => setMenu(false)}>
+                                    <span>How I work</span>
+                                    <span className="hd-panel-num" aria-hidden="true">04</span>
+                                </a>
+                                <a href="#education" onClick={() => setMenu(false)}>
+                                    <span>Education</span>
+                                    <span className="hd-panel-num" aria-hidden="true">05</span>
+                                </a>
+                                <a href="#cv" onClick={() => setMenu(false)}>
+                                    <span>CV</span>
+                                    <span className="hd-panel-num" aria-hidden="true">06</span>
+                                </a>
+                            </nav>
+                            <div className="hd-panel-foot">
+                                <span className="hd-status">
+                                    <i className="pulse" aria-hidden="true" />
+                                    {site.status}
+                                </span>
+                                <a className="btn" href={`mailto:${site.contact.email}`} onClick={() => setMenu(false)}>
+                                    Get in touch
+                                </a>
+                            </div>
+                        </div>
+                    )}
                 </header>
 
                 <main>
@@ -539,10 +880,53 @@ export function App() {
                         </div>
                     </section>
 
-                    <section className="sec" id="education">
+                    <section className="sec" id="services">
                         <div className="sec-glow sec-glow--a" aria-hidden="true" />
                         <div className="sec-head rv">
                             <span className="sec-num">03</span>
+                            <h2>Services</h2>
+                            <span className="sec-meta">What I do</span>
+                        </div>
+                        <p className="sec-note rv">{services.intro}</p>
+                        <div className="svc">
+                            {services.items.map((item, itemIndex) => (
+                                <article className="svc-item rv" key={item.title}>
+                                    <span className="svc-num">{String(itemIndex + 1).padStart(2, '0')}</span>
+                                    <h3>{item.title}</h3>
+                                    <p>{item.text}</p>
+                                    <ul className="chips">
+                                        {item.tools.map((tool) => (
+                                            <li key={tool}>{tool}</li>
+                                        ))}
+                                    </ul>
+                                </article>
+                            ))}
+                        </div>
+                    </section>
+
+                    <section className="sec" id="method">
+                        <div className="sec-glow sec-glow--b" aria-hidden="true" />
+                        <div className="sec-head rv">
+                            <span className="sec-num">04</span>
+                            <h2>How I work</h2>
+                            <span className="sec-meta">Four steps</span>
+                        </div>
+                        <p className="sec-note rv">{how.intro}</p>
+                        <ol className="steps">
+                            {how.steps.map((step, stepIndex) => (
+                                <li className="step rv" key={step.title}>
+                                    <span className="step-num">{String(stepIndex + 1).padStart(2, '0')}</span>
+                                    <h3>{step.title}</h3>
+                                    <p>{step.text}</p>
+                                </li>
+                            ))}
+                        </ol>
+                    </section>
+
+                    <section className="sec" id="education">
+                        <div className="sec-glow sec-glow--a" aria-hidden="true" />
+                        <div className="sec-head rv">
+                            <span className="sec-num">05</span>
                             <h2>Education</h2>
                             <span className="sec-meta">In progress</span>
                         </div>
@@ -567,7 +951,7 @@ export function App() {
                     <section className="sec" id="cv">
                         <div className="sec-glow sec-glow--b" aria-hidden="true" />
                         <div className="sec-head rv">
-                            <span className="sec-num">04</span>
+                            <span className="sec-num">06</span>
                             <h2>CV</h2>
                             <span className="sec-meta">Full record</span>
                         </div>
