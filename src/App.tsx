@@ -200,6 +200,7 @@ function useScrollStage() {
         const heads = Array.from(document.querySelectorAll<HTMLElement>('.sec > .sec-head'));
         const sections = Array.from(document.querySelectorAll<HTMLElement>('.sec'));
         const layers = Array.from(document.querySelectorAll<HTMLElement>('[data-depth]'));
+        const glows = sections.map((section) => section.querySelector<HTMLElement>('.sec-glow'));
         const counters = Array.from(document.querySelectorAll<HTMLElement>('[data-count]'));
         const plot = document.querySelector<HTMLElement>('.plot');
         const plotNum = document.querySelector<HTMLElement>('.plot-head i');
@@ -208,23 +209,65 @@ function useScrollStage() {
         const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
 
         let frame = 0;
+        // Every value below is written only when it actually changes. A style write on an
+        // ancestor invalidates the style of everything that reads the variable, so writing
+        // the same number again each frame would re-style the whole page for nothing.
+        let lastPin = -1;
+        let lastActive = -1;
+        let lastLive: boolean | null = null;
+        let lastRp = '';
+        const stuckState = new Map<HTMLElement, boolean>();
+        const spState = new Map<HTMLElement, string>();
+        const pyState = new Map<HTMLElement, string>();
+
         const measure = () => {
             frame = 0;
             const vh = window.innerHeight;
+            const doc = document.documentElement;
+            // Phones skip the depth pass: the layers are large blurred washes, and moving
+            // them every frame is the most expensive thing on the page at that width.
+            const depth = window.innerWidth > 760 && !calm.matches;
+
+            // ---- read: every layout read happens here, before any write ----
             const pin = Math.round(site?.getBoundingClientRect().height ?? 68);
-            document.documentElement.style.setProperty('--pin', `${pin}px`);
+            const headBoxes = heads.map((head) => {
+                const box = head.getBoundingClientRect();
+                return { top: box.top, bottom: box.bottom };
+            });
+            const secBoxes = sections.map((section) => {
+                const box = section.getBoundingClientRect();
+                return { top: box.top, height: box.height };
+            });
+            const layerBoxes = depth
+                ? layers.map((layer) => {
+                      const box = layer.getBoundingClientRect();
+                      return { top: box.top, height: box.height };
+                  })
+                : [];
+            const heroBottom = hero ? hero.getBoundingClientRect().bottom : 0;
+            const span = doc.scrollHeight - doc.clientHeight;
+            const page = span > 0 ? Math.min(1, Math.max(0, doc.scrollTop / span)) : 0;
+
+            // ---- write ----
+            if (pin !== lastPin) {
+                doc.style.setProperty('--pin', `${pin}px`);
+                lastPin = pin;
+            }
 
             let active = 0;
             let pinned = -1;
             heads.forEach((head, index) => {
-                const box = head.getBoundingClientRect();
+                const box = headBoxes[index];
                 // Pinned while the header sits at the pin line and the section still runs
                 // below it; released once the section's end pushes the header away.
                 const stuck = box.top <= pin + 1 && box.bottom > pin + 1;
                 // A data attribute rather than a class: React owns the class list on these
                 // nodes and a re-render would quietly drop a class set from here.
-                if (stuck) head.dataset.stuck = '1';
-                else delete head.dataset.stuck;
+                if (stuckState.get(head) !== stuck) {
+                    stuckState.set(head, stuck);
+                    if (stuck) head.dataset.stuck = '1';
+                    else delete head.dataset.stuck;
+                }
                 if (stuck) pinned = index;
                 if (box.top <= vh * 0.42) active = index;
             });
@@ -232,31 +275,50 @@ function useScrollStage() {
             // heading that merely passed the top of the screen.
             if (pinned >= 0) active = pinned;
 
-            sections.forEach((section) => {
-                const box = section.getBoundingClientRect();
+            // --sp is written on the glow layer itself, not on the section: a custom
+            // property inherits, so setting it on the section would re-style every node
+            // in that chapter on every frame. The glow is its only consumer.
+            sections.forEach((section, index) => {
+                const box = secBoxes[index];
                 const travel = (vh - box.top) / (vh + box.height);
-                section.style.setProperty('--sp', Math.max(0, Math.min(1, travel)).toFixed(3));
+                const value = Math.max(0, Math.min(1, travel)).toFixed(3);
+                const glow = glows[index];
+                if (glow && spState.get(glow) !== value) {
+                    spState.set(glow, value);
+                    glow.style.setProperty('--sp', value);
+                }
             });
 
-            if (!calm.matches) {
-                layers.forEach((layer) => {
-                    const box = layer.getBoundingClientRect();
+            if (depth) {
+                layers.forEach((layer, index) => {
+                    const box = layerBoxes[index];
                     if (box.bottom < -320 || box.top > vh + 320) return;
                     const rate = parseFloat(layer.dataset.depth || '0');
                     const fromCentre = box.top + box.height / 2 - vh / 2;
                     const shift = Math.max(-90, Math.min(90, -fromCentre * rate));
-                    layer.style.setProperty('--py', `${shift.toFixed(1)}px`);
+                    const value = `${shift.toFixed(1)}px`;
+                    if (pyState.get(layer) !== value) {
+                        pyState.set(layer, value);
+                        layer.style.setProperty('--py', value);
+                    }
                 });
             }
 
             if (plot) {
-                const doc = document.documentElement;
-                const span = doc.scrollHeight - doc.clientHeight;
-                const page = span > 0 ? Math.min(1, Math.max(0, doc.scrollTop / span)) : 0;
-                plot.style.setProperty('--rp', page.toFixed(4));
-                const live = (hero?.getBoundingClientRect().bottom ?? 0) < vh * 0.62;
-                plot.classList.toggle('is-live', live);
-                if (plotNum) plotNum.textContent = String(active + 1).padStart(2, '0');
+                const value = page.toFixed(4);
+                if (value !== lastRp) {
+                    lastRp = value;
+                    plot.style.setProperty('--rp', value);
+                }
+                const live = heroBottom < vh * 0.62;
+                if (live !== lastLive) {
+                    lastLive = live;
+                    plot.classList.toggle('is-live', live);
+                }
+                if (plotNum && active !== lastActive) {
+                    lastActive = active;
+                    plotNum.textContent = String(active + 1).padStart(2, '0');
+                }
             }
         };
 

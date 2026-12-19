@@ -4445,3 +4445,60 @@ html[data-theme='light'] .cta-bar {
         display: none;
     }
 }
+
+/* ---------- phones: cheap compositing ----------
+   The frosted layers and the big blurs are what make a mid-range phone drop frames
+   while scrolling. At this width the same look is kept with flat colour and gradient
+   falloff instead of backdrop blur, and the two endless loops are stopped. Desktop is
+   untouched: every rule here is inside the phone breakpoint. */
+@media (max-width: 760px) {
+    *,
+    *::before,
+    *::after {
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+    }
+
+    .hd {
+        background: linear-gradient(180deg, rgba(5, 7, 12, 0.99), rgba(5, 7, 12, 0.95));
+    }
+
+    html[data-theme='light'] .hd {
+        background: linear-gradient(180deg, rgba(255, 255, 255, 1), rgba(248, 251, 255, 0.97));
+    }
+
+    .cta-bar {
+        background: linear-gradient(180deg, rgba(5, 7, 12, 0.96), rgba(5, 7, 12, 0.99));
+    }
+
+    html[data-theme='light'] .cta-bar {
+        background: linear-gradient(180deg, rgba(248, 251, 255, 0.97), rgba(250, 252, 255, 1));
+    }
+
+    /* The section wash used to slide by animating background-position, which repaints
+       the whole layer on every frame. Same movement, done with a transform, which the
+       compositor handles without touching the pixels. */
+    .sec-glow::after {
+        background-size: 100% 160%;
+        background-position: 50% 0;
+        transform: translate3d(0, calc((0.5 - var(--sp, 0)) * 120%), 0);
+        will-change: transform, opacity;
+    }
+
+    /* The washes are already gradients; the blur on top of them only cost paint. */
+    .hero-beam,
+    .glow,
+    .sec-glow {
+        filter: none;
+    }
+
+    .hero-beam {
+        opacity: 0.85;
+        animation: none;
+    }
+
+    .portrait-halo {
+        filter: blur(12px);
+        animation: none;
+    }
+}
