@@ -962,20 +962,75 @@ button.hero-cta {
     }
 }
 
+/* Section headers read as their own panel: a framed box, a lit rule on top and a
+   numbered badge, so they never blend into the numbered items underneath. */
 .sec-head {
+    position: relative;
     display: grid;
     grid-template-columns: auto 1fr auto;
-    align-items: baseline;
-    gap: 16px;
-    padding-bottom: 18px;
-    border-bottom: 1px solid var(--line);
+    align-items: center;
+    gap: 18px;
+    padding: 18px 22px;
+    border: 1px solid rgba(122, 158, 255, 0.28);
+    border-radius: 18px;
+    background:
+        linear-gradient(140deg, rgba(61, 123, 255, 0.16), rgba(12, 22, 48, 0.55) 46%, rgba(8, 16, 38, 0.7));
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.08),
+        0 0 34px -12px rgba(61, 123, 255, 0.55),
+        0 30px 70px -50px rgba(0, 0, 0, 0.9);
+    overflow: hidden;
+    isolation: isolate;
+}
+
+.sec-head::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--blue) 18%, var(--blue-2) 50%, var(--blue) 82%, transparent);
+    box-shadow: 0 0 14px rgba(61, 123, 255, 0.85), 0 0 34px rgba(61, 123, 255, 0.45);
+}
+
+.sec-head::after {
+    content: "";
+    position: absolute;
+    left: -70px;
+    top: -120px;
+    width: 260px;
+    height: 260px;
+    z-index: -1;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(61, 123, 255, 0.34), transparent 68%);
+    pointer-events: none;
 }
 
 .sec-num {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 3px;
+    padding: 11px 13px 10px;
+    border-radius: 13px;
     font-family: var(--mono);
-    font-size: 11px;
-    letter-spacing: 0.1em;
-    color: var(--blue-2);
+    font-size: 15px;
+    letter-spacing: 0.04em;
+    color: #fff;
+    background: linear-gradient(150deg, #4c86ff, #1d49c8);
+    box-shadow:
+        0 0 0 1px rgba(140, 178, 255, 0.5),
+        0 0 22px -4px rgba(61, 123, 255, 0.85),
+        0 12px 26px -16px rgba(0, 0, 0, 0.9);
+}
+
+.sec-num b {
+    font-weight: 600;
+}
+
+.sec-num i {
+    font-style: normal;
+    font-size: 9.5px;
+    letter-spacing: 0.06em;
+    color: rgba(255, 255, 255, 0.62);
 }
 
 .sec-head h2 {
@@ -1937,6 +1992,19 @@ html[data-theme='light'] .sys-chip.is-on {
 
     .sec-head {
         grid-template-columns: auto 1fr;
+        gap: 12px;
+        padding: 14px 15px;
+        border-radius: 15px;
+    }
+
+    .sec-num {
+        padding: 9px 10px 8px;
+        font-size: 13px;
+        border-radius: 11px;
+    }
+
+    .sec-num i {
+        font-size: 8.5px;
     }
 
     .sec-meta {
@@ -3598,6 +3666,32 @@ html[data-theme='light'] .sec-glow--b::before {
 html[data-theme='light'] .sec-note,
 html[data-theme='light'] .sec-meta {
     color: var(--muted);
+}
+
+html[data-theme='light'] .sec-head {
+    border-color: rgba(30, 88, 214, 0.22);
+    background: linear-gradient(140deg, rgba(30, 88, 214, 0.1), #ffffff 44%, #f5f9ff);
+    box-shadow:
+        inset 0 1px 0 #fff,
+        0 0 26px -12px rgba(30, 88, 214, 0.45),
+        0 26px 60px -46px rgba(20, 50, 120, 0.5);
+}
+
+html[data-theme='light'] .sec-head::after {
+    background: radial-gradient(circle, rgba(30, 88, 214, 0.16), transparent 68%);
+}
+
+html[data-theme='light'] .sec-head::before {
+    background: linear-gradient(90deg, transparent, #2f6bf0 18%, #6f9bff 50%, #2f6bf0 82%, transparent);
+    box-shadow: 0 0 12px rgba(30, 88, 214, 0.45), 0 0 26px rgba(30, 88, 214, 0.2);
+}
+
+html[data-theme='light'] .sec-num {
+    background: linear-gradient(150deg, #2f6bf0, #1b3fb0);
+    box-shadow:
+        0 0 0 1px rgba(30, 88, 214, 0.28),
+        0 0 18px -6px rgba(30, 88, 214, 0.55),
+        0 10px 22px -16px rgba(20, 50, 120, 0.6);
 }
 
 html[data-theme='light'] .tl-spine {

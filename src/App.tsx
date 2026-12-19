@@ -644,10 +644,6 @@ function ProjectRow({
                     </div>
                     <div className="job-spec">
                         <div className="spec-row">
-                            <span className="spec-label">Scope</span>
-                            <span className="spec-value">{project.scope}</span>
-                        </div>
-                        <div className="spec-row">
                             <span className="spec-label">Year</span>
                             <span className="spec-value">{project.year}</span>
                         </div>
@@ -1056,7 +1052,7 @@ export function App() {
                     <section className="sec" id="practice">
                         <div className="sec-glow sec-glow--a" aria-hidden="true" />
                         <div className="sec-head rv">
-                            <span className="sec-num">01</span>
+                            <span className="sec-num"><b>01</b><i aria-hidden="true">/ 06</i></span>
                             <h2>Practice</h2>
                             <span className="sec-meta">Six entries</span>
                         </div>
@@ -1087,7 +1083,7 @@ export function App() {
                     <section className="sec" id="work">
                         <div className="sec-glow sec-glow--b" aria-hidden="true" />
                         <div className="sec-head rv">
-                            <span className="sec-num">02</span>
+                            <span className="sec-num"><b>02</b><i aria-hidden="true">/ 06</i></span>
                             <h2>Selected work</h2>
                             <span className="sec-meta">Three projects</span>
                         </div>
@@ -1113,7 +1109,7 @@ export function App() {
                     <section className="sec" id="services">
                         <div className="sec-glow sec-glow--a" aria-hidden="true" />
                         <div className="sec-head rv">
-                            <span className="sec-num">03</span>
+                            <span className="sec-num"><b>03</b><i aria-hidden="true">/ 06</i></span>
                             <h2>Services</h2>
                             <span className="sec-meta">What I do</span>
                         </div>
@@ -1137,7 +1133,7 @@ export function App() {
                     <section className="sec" id="method">
                         <div className="sec-glow sec-glow--b" aria-hidden="true" />
                         <div className="sec-head rv">
-                            <span className="sec-num">04</span>
+                            <span className="sec-num"><b>04</b><i aria-hidden="true">/ 06</i></span>
                             <h2>How I work</h2>
                             <span className="sec-meta">Four steps</span>
                         </div>
@@ -1156,7 +1152,7 @@ export function App() {
                     <section className="sec" id="education">
                         <div className="sec-glow sec-glow--a" aria-hidden="true" />
                         <div className="sec-head rv">
-                            <span className="sec-num">05</span>
+                            <span className="sec-num"><b>05</b><i aria-hidden="true">/ 06</i></span>
                             <h2>Education</h2>
                             <span className="sec-meta">In progress</span>
                         </div>
@@ -1181,7 +1177,7 @@ export function App() {
                     <section className="sec" id="cv">
                         <div className="sec-glow sec-glow--b" aria-hidden="true" />
                         <div className="sec-head rv">
-                            <span className="sec-num">06</span>
+                            <span className="sec-num"><b>06</b><i aria-hidden="true">/ 06</i></span>
                             <h2>CV</h2>
                             <span className="sec-meta">Full record</span>
                         </div>
