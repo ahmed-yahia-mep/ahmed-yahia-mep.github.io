@@ -10,11 +10,14 @@
         "Revit",
         "Clash detection",
         "Load calculations",
-        "Shop drawings"
+        "Shop drawings",
+        "HVAC",
+        "Firefighting",
+        "Plumbing"
       ]
     },
     {
-      "title": "MEP Design Trainee",
+      "title": "MEP Design Engineer (Trainee)",
       "org": "ENGX",
       "dates": "06/2026 — 10/2026",
       "note": "HVAC, firefighting, plumbing and medical gases design, with Revit, AutoCAD and Enscape.",
@@ -34,7 +37,10 @@
       "tags": [
         "Site work",
         "Medical gases",
-        "Testing & commissioning"
+        "Testing & commissioning",
+        "HVAC",
+        "Firefighting",
+        "Plumbing"
       ]
     },
     {
@@ -49,13 +55,16 @@
       ]
     },
     {
-      "title": "MEP Design Trainee",
+      "title": "MEP Design Engineer (Trainee)",
       "org": "ENGX",
       "dates": "07/2024 — 08/2024",
       "note": "MEP fundamentals, with hands-on AutoCAD and Revit detailing.",
       "tags": [
         "AutoCAD",
-        "Revit"
+        "Revit",
+        "HVAC",
+        "Firefighting",
+        "Plumbing"
       ]
     },
     {
