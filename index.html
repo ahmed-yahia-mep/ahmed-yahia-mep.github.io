@@ -10,6 +10,54 @@
         />
         <meta name="theme-color" content="#070b16" />
         <script>
+            // A browser can keep this page for up to ten minutes, and a new deploy replaces the
+            // hashed files it asks for. If one of them comes back missing, load the page again once,
+            // fresh, rather than leaving an unstyled page on screen. The flag stops a reload loop.
+            (function () {
+                var KEY = 'asset-retry';
+                var spent = false;
+                try {
+                    spent = sessionStorage.getItem(KEY) === '1';
+                } catch (error) {
+                    /* storage blocked: one retry is still safe */
+                }
+                function retry() {
+                    if (spent) return;
+                    spent = true;
+                    try {
+                        sessionStorage.setItem(KEY, '1');
+                    } catch (error) {
+                        /* ignore */
+                    }
+                    var next = new URL(window.location.href);
+                    next.searchParams.set('v', String(Date.now()));
+                    window.location.replace(next.toString());
+                }
+                window.addEventListener(
+                    'error',
+                    function (event) {
+                        var node = event.target;
+                        if (!node || !node.tagName) return;
+                        if (node.tagName === 'LINK' && node.rel === 'stylesheet') retry();
+                        if (node.tagName === 'SCRIPT' && node.src) retry();
+                    },
+                    true,
+                );
+                window.addEventListener('load', function () {
+                    var link = document.querySelector('link[rel="stylesheet"]');
+                    if (link && !link.sheet) {
+                        retry();
+                        return;
+                    }
+                    try {
+                        sessionStorage.removeItem(KEY);
+                    } catch (error) {
+                        /* ignore */
+                    }
+                });
+            })();
+        </script>
+        <script>
             // Applies the saved theme before the first paint, so a light-mode visit never flashes dark.
             (function () {
                 try {

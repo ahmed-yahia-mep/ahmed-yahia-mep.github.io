@@ -25,6 +25,16 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+      # Pages serves every file with max-age=600, so a visitor can still be looking at the previous
+      # page while the deploy replaces the files it asks for. Keep those files in the new
+      # deployment, otherwise that page comes up with no CSS at all.
+      - name: Keep the files earlier builds still need
+        run: |
+          set -uo pipefail
+          export BASE="https://ahmed-yahia-mep.github.io"
+          export LIVE_HTML="$(curl -fsS --retry 3 "$BASE/" || true)"
+          export LIVE_KEPT="$(curl -fsS --retry 3 "$BASE/assets/_kept.json" || echo '{}')"
+          python3 .github/keep-old-assets.py
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

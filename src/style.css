@@ -3141,6 +3141,7 @@ section[id],
 /* The phone has no keyboard, so it gets its own line: the hint that matters there is the swipe. */
 .hint-touch {
     display: none;
+    white-space: nowrap;
 }
 
 @keyframes viewerFade {
