@@ -1437,20 +1437,9 @@ export function App() {
                                             My summaries
                                             <span aria-hidden="true">↓</span>
                                         </a>
-                                        <a className="btn btn-ghost hero-cv" href={cvHref} download>
+                                        <a className="btn btn-ghost" href="#cv">
                                             CV
                                             <span aria-hidden="true">↓</span>
-                                        </a>
-                                    </div>
-                                    <div className="hero-row hero-links">
-                                        <a className="btn btn-ghost hero-link" href="#cv">
-                                            CV <span aria-hidden="true">↓</span>
-                                        </a>
-                                        <a
-                                            className="btn btn-ghost hero-link"
-                                            href="https://www.linkedin.com/in/ahmed-yahia-10y6y"
-                                        >
-                                            LinkedIn <span aria-hidden="true">↗</span>
                                         </a>
                                     </div>
                                 </div>
