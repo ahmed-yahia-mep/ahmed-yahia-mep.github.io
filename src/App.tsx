@@ -1018,6 +1018,33 @@ function ContactPanel({ open, onClose }: { open: boolean; onClose: () => void })
                             ↗
                         </span>
                     </a>
+                    <a
+                        className="cp-opt"
+                        href="https://www.linkedin.com/in/ahmed-yahia-10y6y"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        <span className="cp-ico" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6">
+                                <rect x="3.6" y="3.6" width="16.8" height="16.8" rx="3.2" strokeLinejoin="round" />
+                                <circle cx="7.9" cy="8.1" r="1.05" />
+                                <path d="M7.9 10.8v5.8" strokeLinecap="round" />
+                                <path d="M11.8 16.6v-5.8" strokeLinecap="round" />
+                                <path
+                                    d="M11.8 13.4c0-1.5 1-2.6 2.6-2.6s2.5 1.1 2.5 2.9v2.9"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                />
+                            </svg>
+                        </span>
+                        <span className="cp-txt">
+                            <span className="cp-label">LinkedIn</span>
+                            <span className="cp-value">/in/ahmed-yahia-10y6y</span>
+                        </span>
+                        <span className="cp-go" aria-hidden="true">
+                            ↗
+                        </span>
+                    </a>
                 </div>
             </div>
         </div>
