@@ -26,6 +26,8 @@ type Role = {
 const projectSystems = (project: Project): SystemName[] =>
     project.systems ?? Array.from(new Set(project.sheets.map((item) => item.system).filter(Boolean) as SystemName[]));
 
+const countWord = (n: number) => ['No', 'One', 'Two', 'Three', 'Four', 'Five'][n] ?? String(n);
+
 type Project = {
     number: string;
     name: string;
@@ -1162,6 +1164,10 @@ export function App() {
     useSleepOffscreen();
     const [viewerProject, setViewerProject] = React.useState<Project | null>(null);
     const [openProject, setOpenProject] = React.useState<Project | null>(null);
+    // The trade filter above the cards. It only filters the list; it never touches history.
+    const [workFilter, setWorkFilter] = React.useState<'All' | SystemName>('All');
+    const visibleProjects =
+        workFilter === 'All' ? projects : projects.filter((project) => projectSystems(project).includes(workFilter));
     // Every layer we open pushes one history entry, so a back press (mouse, Android gesture, iOS
     // swipe) closes the topmost layer instead of leaving the site. Closing with X or Esc pops the
     // same entry through `closingRef`, so history never grows junk entries.
@@ -1518,14 +1524,36 @@ export function App() {
                         <div className="sec-head rv">
                             <span className="sec-num"><b>02</b><i aria-hidden="true">/ 06</i></span>
                             <h2>Selected work</h2>
-                            <span className="sec-meta">Three projects</span>
+                            <span className="sec-meta">
+                                {workFilter === 'All'
+                                    ? `${countWord(visibleProjects.length)} projects`
+                                    : `${workFilter} · ${visibleProjects.length} of ${projects.length}`}
+                            </span>
                         </div>
                         <p className="sec-note rv">
                             Drawn in Revit and AutoCAD during MEP training and design work. Open a project to see
                             the sheets.
                         </p>
+                        <div className="work-filter rv" role="group" aria-label="Filter projects by system">
+                            {(['All', 'HVAC', 'Firefighting', 'Plumbing'] as const).map((option) => (
+                                <button
+                                    key={option}
+                                    type="button"
+                                    aria-pressed={workFilter === option}
+                                    className={workFilter === option ? 'is-on' : undefined}
+                                    onClick={() => setWorkFilter(option)}
+                                >
+                                    {option}
+                                </button>
+                            ))}
+                        </div>
+                        {visibleProjects.length === 0 ? (
+                            <p className="work-empty">
+                                Nothing in {workFilter} yet. <button type="button" onClick={() => setWorkFilter('All')}>Show all three</button>
+                            </p>
+                        ) : (
                         <div className="work-grid">
-                            {projects.map((project, index) => (
+                            {visibleProjects.map((project, index) => (
                                 <ProjectCard
                                     key={project.number}
                                     project={project}
@@ -1537,6 +1565,7 @@ export function App() {
                                 />
                             ))}
                         </div>
+                        )}
                         {openProject && (
                             <ProjectView
                                 project={openProject}

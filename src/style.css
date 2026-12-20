@@ -5658,3 +5658,84 @@ html[data-theme='light'] .work-card-sys i {
     border-color: rgba(255, 255, 255, 0.34);
     background: rgba(255, 255, 255, 0.14);
 }
+
+/* ---------- trade filter above the work cards ---------- */
+
+.work-filter {
+    margin-top: 18px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.work-filter button {
+    min-height: 40px;
+    padding: 9px 15px;
+    border-radius: 9px;
+    border: 1px solid rgba(122, 158, 255, 0.22);
+    background: rgba(122, 158, 255, 0.05);
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #b9c8e6;
+    cursor: pointer;
+    transition: border-color 0.25s var(--ease), background 0.25s var(--ease), color 0.25s var(--ease);
+}
+
+.work-filter button:hover {
+    border-color: rgba(122, 158, 255, 0.5);
+    color: #e6eeff;
+}
+
+.work-filter button:focus-visible {
+    outline: 2px solid var(--blue-2);
+    outline-offset: 2px;
+}
+
+.work-filter button.is-on {
+    border-color: rgba(163, 198, 255, 0.7);
+    background: linear-gradient(180deg, rgba(61, 123, 255, 0.34), rgba(61, 123, 255, 0.18));
+    color: #ffffff;
+    box-shadow: 0 0 24px -10px var(--glow);
+}
+
+.work-empty {
+    margin-top: 22px;
+    font-size: 14px;
+    color: #b9c8e6;
+}
+
+.work-empty button {
+    margin-left: 6px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: var(--blue-2);
+    text-decoration: underline;
+    cursor: pointer;
+}
+
+@media (max-width: 560px) {
+    .work-filter button {
+        padding: 9px 12px;
+        font-size: 10px;
+    }
+}
+
+html[data-theme='light'] .work-filter button {
+    border-color: rgba(16, 38, 84, 0.18);
+    background: rgba(16, 38, 84, 0.04);
+    color: #40567e;
+}
+
+html[data-theme='light'] .work-filter button.is-on {
+    border-color: rgba(16, 38, 84, 0.5);
+    background: linear-gradient(180deg, rgba(61, 123, 255, 0.2), rgba(61, 123, 255, 0.1));
+    color: #10265a;
+}
+
+html[data-theme='light'] .work-empty {
+    color: #40567e;
+}
