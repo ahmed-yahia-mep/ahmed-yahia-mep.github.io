@@ -777,7 +777,11 @@ function ProjectRow({
     };
 
     return (
-        <article className={`job rv ${open ? 'is-open' : ''}`} style={{ ['--i' as string]: index }}>
+        <article
+            className={`job rv ${open ? 'is-open' : ''}`}
+            id={`work-${project.number}`}
+            style={{ ['--i' as string]: index }}
+        >
             <h3 className="job-head">
                 <button
                     type="button"
@@ -1370,23 +1374,53 @@ export function App() {
                                 <div className="hero-actions">
                                     <div className="hero-row">
                                         <a className="btn" href="#work">
-                                            See selected work <span aria-hidden="true">↓</span>
+                                            My work
+                                            <span aria-hidden="true">↓</span>
                                         </a>
                                         <a className="btn btn-ghost" href="#summaries">
-                                            See my summaries <span aria-hidden="true">↓</span>
+                                            My summaries
+                                            <span aria-hidden="true">↓</span>
                                         </a>
                                     </div>
-                                    <div className="hero-row">
-                                        <a className="btn btn-ghost" href="#cv">
+                                    <div className="hero-row hero-links">
+                                        <a className="btn btn-ghost hero-link" href="#cv">
                                             CV <span aria-hidden="true">↓</span>
                                         </a>
                                         <a
-                                            className="btn btn-ghost"
+                                            className="btn btn-ghost hero-link"
                                             href="https://www.linkedin.com/in/ahmed-yahia-10y6y"
                                         >
                                             LinkedIn <span aria-hidden="true">↗</span>
                                         </a>
                                     </div>
+                                </div>
+                                <div className="hero-strip" aria-label="Selected projects">
+                                    {projects.map((project) => (
+                                        <button
+                                            key={project.number}
+                                            type="button"
+                                            className="strip-card"
+                                            aria-label={`${project.name}: open the project`}
+                                            onClick={() => {
+                                                setOpenProject(project.number);
+                                                // the panel that was open closes above this card, so scroll after
+                                                // the layout settles or the page lands past the project
+                                                requestAnimationFrame(() =>
+                                                    requestAnimationFrame(() => {
+                                                        const target = document.getElementById(`work-${project.number}`);
+                                                        const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                                                        target?.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' });
+                                                    })
+                                                );
+                                            }}
+                                        >
+                                            <img src={project.sheets[0].src} alt="" loading="lazy" />
+                                            <span className="strip-meta">
+                                                <span className="strip-num">{project.number}</span>
+                                                <span className="strip-name">{project.name}</span>
+                                            </span>
+                                        </button>
+                                    ))}
                                 </div>
                             </div>
                             <div className="hero-side" data-depth="0.13">
