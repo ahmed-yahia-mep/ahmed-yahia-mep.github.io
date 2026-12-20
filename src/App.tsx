@@ -1112,6 +1112,21 @@ function StickyCta({ open, onOpen }: { open: boolean; onOpen: () => void }) {
 // re-styling and re-rastering their layers on every frame, on every chapter, whether or
 // not anyone can see them. A chapter that is off screen has its animations paused: the
 // motion is identical where it is watched, and the frames it used to cost are gone.
+// True while the viewport is wide enough for the three-column layout.
+function useWideLayout(query: string) {
+    const [wide, setWide] = React.useState(() =>
+        typeof window === 'undefined' ? true : window.matchMedia(query).matches
+    );
+    React.useEffect(() => {
+        const mq = window.matchMedia(query);
+        const onChange = () => setWide(mq.matches);
+        onChange();
+        mq.addEventListener('change', onChange);
+        return () => mq.removeEventListener('change', onChange);
+    }, [query]);
+    return wide;
+}
+
 function useSleepOffscreen() {
     React.useEffect(() => {
         const nodes = Array.from(document.querySelectorAll<HTMLElement>('.hero, .sec, .ft'));
@@ -1190,6 +1205,44 @@ function FloatingCta({ open, onOpen }: { open: boolean; onOpen: () => void }) {
     );
 }
 
+function SummaryFiles({ files }: { files: SummaryFile[] }) {
+    return (
+        <ul className="note-list">
+            {files.map((file, fileIndex) => {
+                const href = `${import.meta.env.BASE_URL}summaries/${file.file}`;
+                return (
+                    <li className="note-row" key={file.file}>
+                        <span className="note-no">{String(fileIndex + 1).padStart(2, '0')}</span>
+                        <span className="note-text">
+                            <span className="note-title">{file.title}</span>
+                            <span className="note-meta">PDF · {file.pages} pages</span>
+                        </span>
+                        <span className="note-act">
+                            <a
+                                className="btn btn-sm"
+                                href={href}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label={`Open ${file.title}`}
+                            >
+                                Open <span aria-hidden="true">↗</span>
+                            </a>
+                            <a
+                                className="btn btn-sm btn-ghost"
+                                href={href}
+                                download={`${file.title}.pdf`}
+                                aria-label={`Download ${file.title}`}
+                            >
+                                Download <span aria-hidden="true">↓</span>
+                            </a>
+                        </span>
+                    </li>
+                );
+            })}
+        </ul>
+    );
+}
+
 export function App() {
     useReveal();
     useScrollGlow();
@@ -1197,8 +1250,9 @@ export function App() {
     useSleepOffscreen();
     const [viewerProject, setViewerProject] = React.useState<Project | null>(null);
     const [openProject, setOpenProject] = React.useState<Project | null>(null);
-    // The summaries chapter opens as three closed rows; one row opens at a time.
+    // Wide: three columns with the summaries already showing. Narrow: three closed rows, one open at a time.
     const [openSet, setOpenSet] = React.useState<string | null>(null);
+    const notesWide = useWideLayout('(min-width: 981px)');
     // Every layer we open pushes one history entry, so a back press (mouse, Android gesture, iOS
     // swipe) closes the topmost layer instead of leaving the site. Closing with X or Esc pops the
     // same entry through `closingRef`, so history never grows junk entries.
@@ -1641,29 +1695,39 @@ export function App() {
                             <span className="sec-meta">{summaryLabel}</span>
                         </div>
                         <p className="sec-note rv">{summaries.intro}</p>
-                        <div className="notes">
+                        <div className={`notes${notesWide ? ' notes--cols' : ''}`}>
                             {summaries.sets.map((set, setIndex) => {
                                 const hasFiles = set.files.length > 0;
                                 const isOpen = hasFiles && openSet === set.id;
                                 const panelId = `summary-set-${set.id}`;
                                 const headId = `summary-head-${set.id}`;
-                                const head = (
-                                    <>
-                                        <span className="note-set-no">
-                                            Set {String(setIndex + 1).padStart(2, '0')}
-                                        </span>
-                                        <div className="note-head-text">
-                                            <h3>{set.name}</h3>
-                                            <p className="note-scope">{set.scope}</p>
-                                        </div>
-                                        <span className="note-count">
-                                            {hasFiles
-                                                ? `${set.files.length} ${set.files.length === 1 ? 'file' : 'files'}`
-                                                : 'No files yet'}
-                                        </span>
-                                        {hasFiles && <span className="note-chev" aria-hidden="true" />}
-                                    </>
+                                const count = hasFiles
+                                    ? `${set.files.length} ${set.files.length === 1 ? 'file' : 'files'}`
+                                    : 'No files yet';
+                                const headText = (
+                                    <div className="note-head-text">
+                                        <h3>{set.name}</h3>
+                                        <p className="note-scope">{set.scope}</p>
+                                    </div>
                                 );
+                                if (notesWide) {
+                                    return (
+                                        <article className="note-set rv" key={set.id}>
+                                            <div className="note-head note-head--static">
+                                                <span className="note-set-no">
+                                                    Set {String(setIndex + 1).padStart(2, '0')}
+                                                </span>
+                                                {headText}
+                                                <span className="note-count">{count}</span>
+                                            </div>
+                                            {hasFiles ? (
+                                                <SummaryFiles files={set.files} />
+                                            ) : (
+                                                <p className="note-empty">No summaries published in this set yet.</p>
+                                            )}
+                                        </article>
+                                    );
+                                }
                                 return (
                                     <article
                                         className={`note-set rv${isOpen ? ' is-open' : ''}`}
@@ -1678,10 +1742,21 @@ export function App() {
                                                 aria-controls={panelId}
                                                 onClick={() => setOpenSet(isOpen ? null : set.id)}
                                             >
-                                                {head}
+                                                <span className="note-set-no">
+                                                    Set {String(setIndex + 1).padStart(2, '0')}
+                                                </span>
+                                                {headText}
+                                                <span className="note-count">{count}</span>
+                                                <span className="note-chev" aria-hidden="true" />
                                             </button>
                                         ) : (
-                                            <div className="note-head note-head--static">{head}</div>
+                                            <div className="note-head note-head--static">
+                                                <span className="note-set-no">
+                                                    Set {String(setIndex + 1).padStart(2, '0')}
+                                                </span>
+                                                {headText}
+                                                <span className="note-count">{count}</span>
+                                            </div>
                                         )}
                                         {hasFiles && (
                                             <div
@@ -1690,45 +1765,7 @@ export function App() {
                                                 role="region"
                                                 aria-labelledby={headId}
                                             >
-                                                <div className="note-panel-in">
-                                                    <ul className="note-list">
-                                                        {set.files.map((file, fileIndex) => {
-                                                            const href = `${import.meta.env.BASE_URL}summaries/${file.file}`;
-                                                            return (
-                                                                <li className="note-row" key={file.file}>
-                                                                    <span className="note-no">
-                                                                        {String(fileIndex + 1).padStart(2, '0')}
-                                                                    </span>
-                                                                    <span className="note-text">
-                                                                        <span className="note-title">{file.title}</span>
-                                                                        <span className="note-meta">
-                                                                            PDF · {file.pages} pages
-                                                                        </span>
-                                                                    </span>
-                                                                    <span className="note-act">
-                                                                        <a
-                                                                            className="btn btn-sm"
-                                                                            href={href}
-                                                                            target="_blank"
-                                                                            rel="noopener noreferrer"
-                                                                            aria-label={`Open ${file.title}`}
-                                                                        >
-                                                                            Open <span aria-hidden="true">↗</span>
-                                                                        </a>
-                                                                        <a
-                                                                            className="btn btn-sm btn-ghost"
-                                                                            href={href}
-                                                                            download={`${file.title}.pdf`}
-                                                                            aria-label={`Download ${file.title}`}
-                                                                        >
-                                                                            Download <span aria-hidden="true">↓</span>
-                                                                        </a>
-                                                                    </span>
-                                                                </li>
-                                                            );
-                                                        })}
-                                                    </ul>
-                                                </div>
+                                                <SummaryFiles files={set.files} />
                                             </div>
                                         )}
                                     </article>

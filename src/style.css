@@ -4798,40 +4798,77 @@ button.note-head:focus-visible {
     border-color: var(--blue-2);
 }
 
-/* Collapsed: zero height, faded out, and out of the tab order. */
+/* Closed rows hide their list outright: opening is immediate, with no height animation. */
 .note-panel {
-    display: grid;
-    grid-template-rows: 0fr;
-    opacity: 0;
-    visibility: hidden;
-    transition:
-        grid-template-rows 0.3s var(--ease),
-        opacity 0.18s var(--ease),
-        visibility 0s linear 0.3s;
+    display: none;
 }
 
 .note-set.is-open .note-panel {
-    grid-template-rows: 1fr;
-    opacity: 1;
-    visibility: visible;
-    transition:
-        grid-template-rows 0.3s var(--ease),
-        opacity 0.24s var(--ease) 0.05s,
-        visibility 0s;
-}
-
-.note-panel-in {
-    min-height: 0;
-    overflow: hidden;
+    display: block;
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .note-panel,
-    .note-set.is-open .note-panel,
     .note-chev,
     .note-set.is-open .note-chev {
         transition: none;
     }
+}
+
+/* ---------- summaries on a wide screen: three columns, lists already showing ---------- */
+
+.notes--cols {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+}
+
+.notes--cols .note-head {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 4px 10px;
+    padding: 16px 16px 12px;
+}
+
+.notes--cols .note-set-no {
+    grid-column: 1 / -1;
+}
+
+.notes--cols .note-count {
+    padding-top: 2px;
+}
+
+.notes--cols .note-head-text h3 {
+    font-size: 1.16rem;
+}
+
+.notes--cols .note-scope {
+    font-size: 12.5px;
+    margin-top: 4px;
+}
+
+.notes--cols .note-row {
+    grid-template-columns: 26px minmax(0, 1fr);
+    gap: 6px 10px;
+    padding: 12px 14px;
+}
+
+.notes--cols .note-title {
+    font-size: 13.5px;
+}
+
+.notes--cols .note-act {
+    grid-column: 2;
+    gap: 7px;
+    flex-wrap: wrap;
+}
+
+.notes--cols .note-act .btn {
+    padding: 8px 12px;
+    font-size: 12px;
+}
+
+.notes--cols .note-empty {
+    padding: 14px 16px 16px;
+    font-size: 12.5px;
 }
 
 .note-set-no {
