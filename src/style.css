@@ -3138,6 +3138,11 @@ section[id],
     color: #7d8aa3;
 }
 
+/* The phone has no keyboard, so it gets its own line: the hint that matters there is the swipe. */
+.hint-touch {
+    display: none;
+}
+
 @keyframes viewerFade {
     from {
         opacity: 0;
@@ -3203,6 +3208,10 @@ section[id],
 
     .hint-desktop {
         display: none;
+    }
+
+    .hint-touch {
+        display: inline;
     }
 }
 

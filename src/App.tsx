@@ -768,8 +768,10 @@ function SheetViewer({
                 <div className="viewer-foot">
                     <span>{project.name}</span>
                     <span className="viewer-hint">
-                        <span className="hint-desktop">Drag to pan · double-click or + to zoom · arrow keys change sheet · </span>
-                        Esc to close
+                        <span className="hint-desktop">
+                            Drag to pan · double-click or + to zoom · arrow keys change sheet · Esc to close
+                        </span>
+                        <span className="hint-touch">Swipe to change sheet</span>
                     </span>
                 </div>
             </div>
