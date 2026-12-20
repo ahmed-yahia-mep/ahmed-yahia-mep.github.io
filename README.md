@@ -15,6 +15,8 @@ so nothing needs code to change.
 | `src/content/projects.json` | Selected work: name, scope, description, deliverables, drawing sheets |
 | `src/content/education.json` | University, CGPA, programme, tags |
 | `src/content/cv.json` | Courses, software, languages, also designed |
+| `src/content/summaries.json` | The study summaries: the three sets (HVAC, firefighting, plumbing) and the PDFs in each |
+| `public/summaries/` | The summary PDFs themselves, one folder per set |
 | `src/photos/` | Portrait, project sheets, CV page images |
 | `.pages.yml` | Tells the no-code editor which fields exist and where they live |
 | `.github/workflows/deploy.yml` | Builds the site and publishes it to GitHub Pages on every change |
@@ -27,6 +29,25 @@ so nothing needs code to change.
    in about a minute.
 4. New project photo: upload it in the editor (it lands in `src/photos`), then add its file name to
    the sheet you are editing. Sheet image names follow `post3-0.jpg` style.
+
+## Add a summary
+
+1. Put the PDF in `public/summaries/<set>/`, for example
+   `public/summaries/firefighting/06-new-topic.pdf`. Keep the set folder name in lower case:
+   `hvac`, `firefighting`, `plumbing`.
+2. Open `src/content/summaries.json` (or the "Summaries" form in the editor) and add one entry to
+   that set's `files` list:
+
+   ```json
+   { "title": "New topic", "file": "firefighting/06-new-topic.pdf", "pages": 14 }
+   ```
+
+   `file` is the path inside `public/summaries/`; `pages` is the page count shown under the title.
+3. Commit. The section lists it under that set with Open and Download, and the set's file count
+   and the section total update on their own.
+
+A set with an empty `files` list shows the set header and the line "No summaries published in this
+set yet." Nothing else needs changing when the first file arrives.
 
 ## Run it locally
 

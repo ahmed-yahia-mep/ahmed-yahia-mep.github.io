@@ -34,6 +34,10 @@ type Project = {
     sheets: Sheet[];
 };
 
+// A set of his own study notes for one discipline. `file` is a path under public/summaries.
+type SummaryFile = { title: string; file: string; pages: number };
+type SummarySet = { id: string; name: string; scope: string; files: SummaryFile[] };
+
 import site from './content/site.json';
 import practiceData from './content/practice.json';
 import projectsData from './content/projects.json';
@@ -41,6 +45,7 @@ import cvData from './content/cv.json';
 import educationData from './content/education.json';
 import servicesData from './content/services.json';
 import toolsData from './content/tools.json';
+import summariesData from './content/summaries.json';
 
 // Photo files live in src/photos. The content files store the filename; the map below turns it
 // into the bundled asset, so a new project photo only needs the file plus its name in the JSON.
@@ -66,6 +71,12 @@ const projects: Project[] = (projectsData.projects as unknown as Project[]).map(
 }));
 const services = servicesData as { intro: string; items: { title: string; text: string; tools: string[] }[] };
 const toolbox = toolsData as { intro: string; items: { name: string; use: string }[] };
+const summaries = summariesData as { intro: string; sets: SummarySet[] };
+const summaryTotal = summaries.sets.reduce((total, set) => total + set.files.length, 0);
+const summaryWords = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
+const summaryLabel = summaryTotal
+    ? `${summaryWords[summaryTotal] ?? String(summaryTotal)} ${summaryTotal === 1 ? 'summary' : 'summaries'}`
+    : 'Three sets';
 const cvHref = `${import.meta.env.BASE_URL}ahmed-yahia-cv.pdf`;
 const stats = site.stats as { value: string; label: string }[];
 const marquee = site.marquee as string[];
@@ -1245,6 +1256,7 @@ export function App() {
                             <a href="#practice">Practice</a>
                             <a href="#work">Work</a>
                             <a href="#services">Services</a>
+                            <a href="#summaries">Summaries</a>
                             <a href="#education">Education</a>
                             <a href="#cv">CV</a>
                         </nav>
@@ -1285,13 +1297,17 @@ export function App() {
                                     <span>Services</span>
                                     <span className="hd-panel-num" aria-hidden="true">03</span>
                                 </a>
+                                <a href="#summaries" onClick={() => setMenu(false)}>
+                                    <span>Summaries</span>
+                                    <span className="hd-panel-num" aria-hidden="true">04</span>
+                                </a>
                                 <a href="#education" onClick={() => setMenu(false)}>
                                     <span>Education</span>
-                                    <span className="hd-panel-num" aria-hidden="true">04</span>
+                                    <span className="hd-panel-num" aria-hidden="true">05</span>
                                 </a>
                                 <a href="#cv" onClick={() => setMenu(false)}>
                                     <span>CV</span>
-                                    <span className="hd-panel-num" aria-hidden="true">05</span>
+                                    <span className="hd-panel-num" aria-hidden="true">06</span>
                                 </a>
                             </nav>
                             <div className="hd-panel-foot">
@@ -1410,7 +1426,7 @@ export function App() {
                         <div className="sec-glow sec-glow--a" data-depth="0.03" aria-hidden="true" />
                         <span className="sec-ghost" aria-hidden="true" data-depth="0.06">01</span>
                         <div className="sec-head rv">
-                            <span className="sec-num"><b>01</b><i aria-hidden="true">/ 05</i></span>
+                            <span className="sec-num"><b>01</b><i aria-hidden="true">/ 06</i></span>
                             <h2>Practice</h2>
                             <span className="sec-meta">Six entries</span>
                         </div>
@@ -1442,7 +1458,7 @@ export function App() {
                         <div className="sec-glow sec-glow--b" data-depth="0.03" aria-hidden="true" />
                         <span className="sec-ghost" aria-hidden="true" data-depth="0.06">02</span>
                         <div className="sec-head rv">
-                            <span className="sec-num"><b>02</b><i aria-hidden="true">/ 05</i></span>
+                            <span className="sec-num"><b>02</b><i aria-hidden="true">/ 06</i></span>
                             <h2>Selected work</h2>
                             <span className="sec-meta">Three projects</span>
                         </div>
@@ -1469,7 +1485,7 @@ export function App() {
                         <div className="sec-glow sec-glow--a" data-depth="0.03" aria-hidden="true" />
                         <span className="sec-ghost" aria-hidden="true" data-depth="0.06">03</span>
                         <div className="sec-head rv">
-                            <span className="sec-num"><b>03</b><i aria-hidden="true">/ 05</i></span>
+                            <span className="sec-num"><b>03</b><i aria-hidden="true">/ 06</i></span>
                             <h2>Services</h2>
                             <span className="sec-meta">What I do</span>
                         </div>
@@ -1494,11 +1510,83 @@ export function App() {
                         </p>
                     </section>
 
-                    <section className="sec" id="education">
-                        <div className="sec-glow sec-glow--a" data-depth="0.03" aria-hidden="true" />
+                    <section className="sec" id="summaries">
+                        <div className="sec-glow sec-glow--b" data-depth="0.03" aria-hidden="true" />
                         <span className="sec-ghost" aria-hidden="true" data-depth="0.06">04</span>
                         <div className="sec-head rv">
-                            <span className="sec-num"><b>04</b><i aria-hidden="true">/ 05</i></span>
+                            <span className="sec-num"><b>04</b><i aria-hidden="true">/ 06</i></span>
+                            <h2>Summaries</h2>
+                            <span className="sec-meta">{summaryLabel}</span>
+                        </div>
+                        <p className="sec-note rv">{summaries.intro}</p>
+                        <div className="notes">
+                            {summaries.sets.map((set, setIndex) => (
+                                <article className="note-set rv" key={set.id}>
+                                    <div className="note-head">
+                                        <span className="note-set-no">
+                                            Set {String(setIndex + 1).padStart(2, '0')}
+                                        </span>
+                                        <div className="note-head-text">
+                                            <h3>{set.name}</h3>
+                                            <p className="note-scope">{set.scope}</p>
+                                        </div>
+                                        {set.files.length > 0 && (
+                                            <span className="note-count">
+                                                {set.files.length} {set.files.length === 1 ? 'file' : 'files'}
+                                            </span>
+                                        )}
+                                    </div>
+                                    {set.files.length > 0 ? (
+                                        <ul className="note-list">
+                                            {set.files.map((file, fileIndex) => {
+                                                const href = `${import.meta.env.BASE_URL}summaries/${file.file}`;
+                                                return (
+                                                    <li className="note-row" key={file.file}>
+                                                        <span className="note-no">
+                                                            {String(fileIndex + 1).padStart(2, '0')}
+                                                        </span>
+                                                        <span className="note-text">
+                                                            <span className="note-title">{file.title}</span>
+                                                            <span className="note-meta">
+                                                                PDF · {file.pages} pages
+                                                            </span>
+                                                        </span>
+                                                        <span className="note-act">
+                                                            <a
+                                                                className="btn btn-sm"
+                                                                href={href}
+                                                                target="_blank"
+                                                                rel="noopener noreferrer"
+                                                                aria-label={`Open ${file.title}`}
+                                                            >
+                                                                Open <span aria-hidden="true">↗</span>
+                                                            </a>
+                                                            <a
+                                                                className="btn btn-sm btn-ghost"
+                                                                href={href}
+                                                                download={`${file.title}.pdf`}
+                                                                aria-label={`Download ${file.title}`}
+                                                            >
+                                                                Download <span aria-hidden="true">↓</span>
+                                                            </a>
+                                                        </span>
+                                                    </li>
+                                                );
+                                            })}
+                                        </ul>
+                                    ) : (
+                                        <p className="note-empty">No summaries published in this set yet.</p>
+                                    )}
+                                </article>
+                            ))}
+                        </div>
+                    </section>
+
+                    <section className="sec" id="education">
+                        <div className="sec-glow sec-glow--a" data-depth="0.03" aria-hidden="true" />
+                        <span className="sec-ghost" aria-hidden="true" data-depth="0.06">05</span>
+                        <div className="sec-head rv">
+                            <span className="sec-num"><b>05</b><i aria-hidden="true">/ 06</i></span>
                             <h2>Education</h2>
                             <span className="sec-meta">In progress</span>
                         </div>
@@ -1522,9 +1610,9 @@ export function App() {
 
                     <section className="sec" id="cv">
                         <div className="sec-glow sec-glow--b" data-depth="0.03" aria-hidden="true" />
-                        <span className="sec-ghost" aria-hidden="true" data-depth="0.06">05</span>
+                        <span className="sec-ghost" aria-hidden="true" data-depth="0.06">06</span>
                         <div className="sec-head rv">
-                            <span className="sec-num"><b>05</b><i aria-hidden="true">/ 05</i></span>
+                            <span className="sec-num"><b>06</b><i aria-hidden="true">/ 06</i></span>
                             <h2>CV</h2>
                             <span className="sec-meta">Full record</span>
                         </div>

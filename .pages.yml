@@ -193,6 +193,43 @@ content:
             label: What it is used for
             type: string
 
+  - name: summaries
+    label: Summaries (HVAC, firefighting, plumbing)
+    type: file
+    path: src/content/summaries.json
+    fields:
+      - name: intro
+        label: Line under the heading
+        type: text
+      - name: sets
+        label: The three sets
+        type: object
+        list: true
+        fields:
+          - name: id
+            label: Short id (hvac, firefighting, plumbing)
+            type: string
+          - name: name
+            label: Set name
+            type: string
+          - name: scope
+            label: What the set covers
+            type: text
+          - name: files
+            label: Summaries in this set (leave empty until there are some)
+            type: object
+            list: true
+            fields:
+              - name: title
+                label: Title
+                type: string
+              - name: file
+                label: PDF path under public/summaries (for example firefighting/05-fire-pump-room.pdf)
+                type: string
+              - name: pages
+                label: Page count
+                type: number
+
   - name: education
     label: Education
     type: file

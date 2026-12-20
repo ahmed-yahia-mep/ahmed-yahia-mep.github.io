@@ -4667,3 +4667,230 @@ html[data-theme='light'] .float-cta {
         display: inline-flex;
     }
 }
+
+/* ---------- summaries ----------
+   One panel per discipline, in the order the rest of the page uses. The header carries
+   the set number, the name and what the set covers; the body is either the list of
+   PDFs with the same Open / Download pair the CV uses, or one quiet line saying nothing
+   is published there yet. A set with no files keeps its header and its rule, so the
+   three read as an index rather than as an empty box. */
+
+.notes {
+    display: grid;
+    gap: 14px;
+    margin-top: 26px;
+}
+
+.note-set {
+    position: relative;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: linear-gradient(150deg, rgba(18, 28, 52, 0.7), rgba(8, 12, 22, 0.4));
+    overflow: hidden;
+}
+
+.note-set::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: linear-gradient(180deg, transparent, var(--blue), transparent);
+    box-shadow: 0 0 20px var(--glow);
+    pointer-events: none;
+}
+
+.note-head {
+    display: grid;
+    grid-template-columns: 76px 1fr auto;
+    align-items: baseline;
+    gap: 16px;
+    padding: 20px 22px 16px;
+}
+
+.note-set-no {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--blue-2);
+    white-space: nowrap;
+}
+
+.note-head-text h3 {
+    font-size: clamp(1.1rem, 1.7vw, 1.32rem);
+    letter-spacing: -0.02em;
+}
+
+.note-scope {
+    margin-top: 5px;
+    max-width: 64ch;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.55;
+}
+
+.note-count {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    white-space: nowrap;
+}
+
+.note-list {
+    border-top: 1px solid rgba(122, 158, 255, 0.1);
+}
+
+.note-row {
+    display: grid;
+    grid-template-columns: 76px 1fr auto;
+    align-items: center;
+    gap: 16px;
+    padding: 13px 22px;
+    border-top: 1px solid rgba(122, 158, 255, 0.08);
+    transition: background 0.3s var(--ease);
+}
+
+.note-row:first-child {
+    border-top: 0;
+}
+
+.note-row:hover {
+    background: linear-gradient(90deg, rgba(61, 123, 255, 0.07), transparent 72%);
+}
+
+.note-no {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: var(--blue-2);
+}
+
+.note-text {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.note-title {
+    font-size: 14.5px;
+    line-height: 1.45;
+    color: #f2f6ff;
+}
+
+.note-meta {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+.note-act {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 8px;
+}
+
+.note-act .btn {
+    padding: 9px 14px;
+    font-size: 12.5px;
+    border-radius: 9px;
+    white-space: nowrap;
+}
+
+/* Nothing published: one line under the header rule, no box, no badge. */
+.note-empty {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 22px 17px;
+    border-top: 1px solid rgba(122, 158, 255, 0.1);
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.note-empty::before {
+    content: '';
+    flex: 0 0 auto;
+    width: 18px;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.55;
+}
+
+html[data-theme='light'] .note-set {
+    background: linear-gradient(150deg, #ffffff, #f4f8fe);
+    border-color: var(--line);
+}
+
+html[data-theme='light'] .note-list,
+html[data-theme='light'] .note-row,
+html[data-theme='light'] .note-empty {
+    border-top-color: var(--line);
+}
+
+html[data-theme='light'] .note-row:hover {
+    background: linear-gradient(90deg, rgba(30, 88, 214, 0.05), transparent 72%);
+}
+
+html[data-theme='light'] .note-title {
+    color: var(--tx);
+}
+
+@media (max-width: 980px) {
+    .note-head {
+        grid-template-columns: 62px 1fr auto;
+        gap: 12px;
+    }
+
+    .note-row {
+        grid-template-columns: 62px 1fr auto;
+        gap: 12px;
+    }
+}
+
+@media (max-width: 760px) {
+    .notes {
+        gap: 12px;
+        margin-top: 20px;
+    }
+
+    .note-head {
+        grid-template-columns: 1fr;
+        gap: 7px;
+        padding: 16px 16px 14px;
+    }
+
+    .note-head-text h3 {
+        font-size: 1.12rem;
+    }
+
+    .note-scope {
+        font-size: 12.5px;
+    }
+
+    .note-row {
+        grid-template-columns: 26px 1fr;
+        gap: 8px 10px;
+        padding: 14px 16px;
+    }
+
+    .note-act {
+        grid-column: 2;
+        gap: 7px;
+    }
+
+    .note-act .btn {
+        min-height: 42px;
+        padding: 10px 14px;
+    }
+
+    .note-empty {
+        padding: 14px 16px 16px;
+    }
+}
