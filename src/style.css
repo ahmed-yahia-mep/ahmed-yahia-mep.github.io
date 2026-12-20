@@ -5390,54 +5390,34 @@ html[data-theme='light'] .sheet-tag i {
 .pview-body {
     overflow-y: auto;
     padding: 14px clamp(14px, 2vw, 22px) 18px;
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 16px;
+    align-content: start;
 }
 
-/* the sheet is the hero: whole, not cropped, on the plate the drawings sit on */
-.pview-hero {
-    position: relative;
-    display: block;
-    width: 100%;
-    padding: 0;
-    border: 1px solid rgba(122, 158, 255, 0.18);
-    border-radius: 12px;
-    overflow: hidden;
-    background: #0a0f1a;
-    cursor: zoom-in;
-}
+/* Desktop: the sheet and its thumbnails take the wide left column, the copy sits beside them.
+   The drawing is never boxed into a fixed height, so it sets the height of the row. */
+@media (min-width: 981px) {
+    .pview-body {
+        grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+        gap: 22px;
+    }
 
-.pview-hero img {
-    display: block;
-    width: 100%;
-    height: clamp(200px, 46vh, 460px);
-    object-fit: contain;
-    background: #0a0f1a;
-}
+    .pview-hero {
+        grid-column: 1;
+        grid-row: 1;
+    }
 
-.pview-hero-tag {
-    position: absolute;
-    left: 10px;
-    bottom: 10px;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    padding: 6px 10px;
-    border-radius: 8px;
-    border: 1px solid rgba(255, 255, 255, 0.16);
-    background: rgba(6, 10, 18, 0.84);
-    backdrop-filter: blur(8px);
-    font-family: var(--mono);
-    font-size: 9.5px;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.86);
-}
+    .pview-sheets {
+        grid-column: 1;
+        grid-row: 2;
+    }
 
-.pview-hero-tag i {
-    font-style: normal;
-    color: var(--blue-2);
+    .pview-copy {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+    }
 }
 
 .pview-copy h3 {
@@ -5514,8 +5494,14 @@ html[data-theme='light'] .sheet-tag i {
 
 .pview-strip {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-    gap: 10px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+}
+
+@media (min-width: 981px) {
+    .pview-strip {
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    }
 }
 
 .pview-thumb {
@@ -5532,19 +5518,20 @@ html[data-theme='light'] .sheet-tag i {
 .pview-thumb img {
     display: block;
     width: 100%;
-    aspect-ratio: 16 / 10;
+    height: auto;
+    aspect-ratio: 1414 / 1000;
     object-fit: cover;
     object-position: center top;
 }
 
 .pview-thumb span {
     display: block;
-    padding: 7px 9px 8px;
+    padding: 10px 12px 11px;
     font-family: var(--mono);
-    font-size: 9px;
+    font-size: 10.5px;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: #9fb2d4;
+    color: #b8c8e4;
 }
 
 .pview-thumb:hover {
@@ -5563,10 +5550,6 @@ html[data-theme='light'] .sheet-tag i {
         max-height: 100%;
         border: 0;
         border-radius: 0;
-    }
-
-    .pview-hero img {
-        height: clamp(180px, 34vh, 320px);
     }
 
     .pview-body {
@@ -5609,13 +5592,8 @@ html[data-theme='light'] .pview-close {
     color: #17305c;
 }
 
-html[data-theme='light'] .pview-hero,
 html[data-theme='light'] .pview-thumb {
     border-color: rgba(16, 38, 84, 0.16);
-    background: #eef3fb;
-}
-
-html[data-theme='light'] .pview-hero img {
     background: #eef3fb;
 }
 
@@ -5631,4 +5609,52 @@ html[data-theme='light'] .pview-meta span {
 
 html[data-theme='light'] .pview-thumb span {
     color: #40567e;
+}
+
+/* system chips: the trades a project covers, same chip style the Practice entries use */
+.work-card-sys {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 4px;
+}
+
+.work-card-sys i {
+    font-style: normal;
+    font-family: var(--mono);
+    font-size: 8.5px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 3px 6px;
+    border-radius: 4px;
+    color: #cfdcf6;
+    border: 1px solid rgba(163, 198, 255, 0.3);
+    background: rgba(122, 158, 255, 0.12);
+}
+
+.pview-copy ul.pview-sys {
+    margin-top: 14px;
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+/* the chips keep their own look, not the bullet list the copy uses */
+.pview-copy .chips li {
+    padding: 5px 9px;
+    font-size: 9.5px;
+    line-height: 1.4;
+    letter-spacing: 0.1em;
+    color: #b9c8e6;
+}
+
+.pview-copy .chips li::before {
+    display: none;
+}
+
+html[data-theme='light'] .work-card-sys i {
+    color: #eaf1ff;
+    border-color: rgba(255, 255, 255, 0.34);
+    background: rgba(255, 255, 255, 0.14);
 }

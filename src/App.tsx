@@ -23,6 +23,9 @@ type Role = {
     tags: string[];
 };
 
+const projectSystems = (project: Project): SystemName[] =>
+    project.systems ?? Array.from(new Set(project.sheets.map((item) => item.system).filter(Boolean) as SystemName[]));
+
 type Project = {
     number: string;
     name: string;
@@ -34,6 +37,8 @@ type Project = {
     // Card image. A filename resolved by the `images` map below, or any path under public/.
     // Swapping the card picture is this one line in src/content/projects.json.
     cover?: string;
+    // The trades the project covers. Falls back to the systems named on its sheets.
+    systems?: SystemName[];
     sheets: Sheet[];
 };
 
@@ -761,7 +766,8 @@ function ProjectView({
     onClose: () => void;
 }) {
     const sheet = project.sheets[0];
-    const kind = sheet.caption.split(' / ')[0];
+    // A project with no sheets yet shows only its copy and tags: the card image never stands in.
+    const kind = sheet ? sheet.caption.split(' / ')[0] : project.scope.split(' / ')[0];
     const closeRef = React.useRef<HTMLButtonElement>(null);
 
     // Esc closes, and closing hands focus back to the card that opened it.
@@ -799,33 +805,7 @@ function ProjectView({
                     </button>
                 </div>
                 <div className="pview-body">
-                    <button
-                        type="button"
-                        className="pview-hero"
-                        onClick={() => onOpenSheet(0)}
-                        aria-label={`Open the ${sheet.caption} sheet full screen`}
-                    >
-                        <img src={sheet.src} alt={sheet.alt} />
-                        <span className="pview-hero-tag">
-                            {sheet.caption}
-                            <i aria-hidden="true">⤢</i>
-                        </span>
-                    </button>
-
-                    <div className="pview-copy">
-                        <h3>What I did</h3>
-                        <ul>
-                            {project.points.map((point) => (
-                                <li key={point}>{point}</li>
-                            ))}
-                        </ul>
-                        <div className="pview-meta">
-                            <span>{kind}</span>
-                            <span>{project.year}</span>
-                            <span>{project.place}</span>
-                        </div>
-                    </div>
-
+                    {project.sheets.length > 0 && (
                     <div className="pview-sheets">
                         <span className="pview-sheets-h">
                             Sheets <i aria-hidden="true">/ {project.sheets.length}</i>
@@ -839,10 +819,30 @@ function ProjectView({
                                     onClick={() => onOpenSheet(index)}
                                     aria-label={`Open the ${item.caption} sheet full screen`}
                                 >
-                                    <img src={item.src} alt="" loading="lazy" />
+                                    <img src={item.src} alt={item.alt} loading="lazy" />
                                     <span>{item.caption}</span>
                                 </button>
                             ))}
+                        </div>
+                    </div>
+                    )}
+
+                    <div className="pview-copy">
+                        <h3>What I did</h3>
+                        <ul>
+                            {project.points.map((point) => (
+                                <li key={point}>{point}</li>
+                            ))}
+                        </ul>
+                        <ul className="chips pview-sys">
+                            {projectSystems(project).map((system) => (
+                                <li key={system}>{system}</li>
+                            ))}
+                        </ul>
+                        <div className="pview-meta">
+                            <span>{kind}</span>
+                            <span>{project.year}</span>
+                            <span>{project.place}</span>
                         </div>
                     </div>
                 </div>
@@ -1162,6 +1162,30 @@ export function App() {
     useSleepOffscreen();
     const [viewerProject, setViewerProject] = React.useState<Project | null>(null);
     const [openProject, setOpenProject] = React.useState<Project | null>(null);
+    // Every layer we open pushes one history entry, so a back press (mouse, Android gesture, iOS
+    // swipe) closes the topmost layer instead of leaving the site. Closing with X or Esc pops the
+    // same entry through `closingRef`, so history never grows junk entries.
+    const closingRef = React.useRef(false);
+
+    // A back press closes the topmost open layer and leaves the page as it was.
+    const layersRef = React.useRef({ project: false, viewer: false });
+    layersRef.current = { project: !!openProject, viewer: !!viewerProject };
+
+    React.useEffect(() => {
+        const onPop = () => {
+            if (closingRef.current) {
+                closingRef.current = false;
+                return;
+            }
+            if (layersRef.current.viewer) {
+                setViewerProject(null);
+                return;
+            }
+            if (layersRef.current.project) setOpenProject(null);
+        };
+        window.addEventListener('popstate', onPop);
+        return () => window.removeEventListener('popstate', onPop);
+    }, []);
     const [viewerIndex, setViewerIndex] = React.useState(0);
     const [menu, setMenu] = React.useState(false);
     const [contact, setContact] = React.useState(false);
@@ -1506,7 +1530,10 @@ export function App() {
                                     key={project.number}
                                     project={project}
                                     index={index}
-                                    onOpen={(chosen) => setOpenProject(chosen)}
+                                    onOpen={(chosen) => {
+                                        window.history.pushState({ pview: chosen.number }, '');
+                                        setOpenProject(chosen);
+                                    }}
                                 />
                             ))}
                         </div>
@@ -1514,10 +1541,15 @@ export function App() {
                             <ProjectView
                                 project={openProject}
                                 onOpenSheet={(index) => {
+                                    window.history.pushState({ sheet: index }, '');
                                     setViewerIndex(index);
                                     setViewerProject(openProject);
                                 }}
-                                onClose={() => setOpenProject(null)}
+                                onClose={() => {
+                                    closingRef.current = true;
+                                    setOpenProject(null);
+                                    window.history.back();
+                                }}
                             />
                         )}
                         {viewerProject && (
@@ -1525,7 +1557,11 @@ export function App() {
                                 project={viewerProject}
                                 index={viewerIndex}
                                 onIndex={setViewerIndex}
-                                onClose={() => setViewerProject(null)}
+                                onClose={() => {
+                                    closingRef.current = true;
+                                    setViewerProject(null);
+                                    window.history.back();
+                                }}
                             />
                         )}
                     </section>

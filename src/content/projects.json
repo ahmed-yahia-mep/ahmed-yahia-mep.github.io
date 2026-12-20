@@ -26,6 +26,11 @@
           "caption": "Ventilation plan / critical spaces",
           "system": "HVAC"
         }
+      ],
+      "systems": [
+        "HVAC",
+        "Firefighting",
+        "Plumbing"
       ]
     },
     {
@@ -54,6 +59,10 @@
           "caption": "AC condensate drains / ground floor",
           "system": "Plumbing"
         }
+      ],
+      "systems": [
+        "HVAC",
+        "Plumbing"
       ]
     },
     {
@@ -88,6 +97,11 @@
           "caption": "Domestic water / bathroom layout",
           "system": "Plumbing"
         }
+      ],
+      "systems": [
+        "HVAC",
+        "Firefighting",
+        "Plumbing"
       ]
     }
   ]
