@@ -615,6 +615,25 @@ function SheetViewer({
         setDragging(false);
     };
 
+    // A thumb swipe across the sheet changes it, as long as the sheet is not zoomed in.
+    const swipeRef = React.useRef<{ x: number; y: number } | null>(null);
+    const onSwipeStart = (event: React.TouchEvent) => {
+        if (zoom > 1) return;
+        const point = event.touches[0];
+        swipeRef.current = point ? { x: point.clientX, y: point.clientY } : null;
+    };
+    const onSwipeEnd = (event: React.TouchEvent) => {
+        const start = swipeRef.current;
+        swipeRef.current = null;
+        if (!start || zoom > 1) return;
+        const point = event.changedTouches[0];
+        if (!point) return;
+        const dx = point.clientX - start.x;
+        const dy = point.clientY - start.y;
+        if (Math.abs(dx) < 50 || Math.abs(dx) <= Math.abs(dy)) return;
+        onIndex(dx < 0 ? (index + 1) % total : (index - 1 + total) % total);
+    };
+
     // The viewer is portalled to <body> so the page's stacking contexts and section overflow
     // cannot sit on top of it.
     return createPortal(
@@ -680,6 +699,8 @@ function SheetViewer({
                     onPointerMove={moveDrag}
                     onPointerUp={endDrag}
                     onPointerCancel={endDrag}
+                    onTouchStart={onSwipeStart}
+                    onTouchEnd={onSwipeEnd}
                     onDoubleClick={() => zoomTo(zoom > 1 ? 1 : 2)}
                 >
                     <img
@@ -837,6 +858,10 @@ function ProjectRow({
                                         <i>⤢</i> Enlarge
                                     </span>
                                 </button>
+                                <span className="sheet-tag" aria-hidden="true">
+                                    <i>{project.number}</i>
+                                    <b>{project.name}</b>
+                                </span>
                                 <span className="sheet-scan" aria-hidden="true" />
                                 {project.sheets.length > 1 && (
                                     <>
