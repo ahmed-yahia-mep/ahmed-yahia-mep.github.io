@@ -1,0 +1,82 @@
+{
+  "roles": [
+    {
+      "title": "مهندس تصميم وتنسيق BIM",
+      "org": "ASEC Office",
+      "dates": "⁦02/2026 — 10/2026⁩",
+      "place": "القاهرة",
+      "note": "لوحات تصميم ميكانيكي لمشاريع استشارية: HVAC و Plumbing و Firefighting، وموديلات Revit جاهزة للتنسيق مع باقي التخصصات، والتعارضات بتتقفل قبل الإصدار.",
+      "tags": [
+        "Revit",
+        "Clash detection",
+        "حسابات الأحمال",
+        "Shop drawings",
+        "HVAC",
+        "Firefighting",
+        "Plumbing"
+      ]
+    },
+    {
+      "title": "مهندس تصميم MEP (متدرب)",
+      "org": "ENGX",
+      "dates": "⁦06/2026 — 10/2026⁩",
+      "note": "تصميم HVAC و Firefighting و Plumbing والغازات الطبية، على Revit و AutoCAD و Enscape‏.",
+      "tags": [
+        "HVAC",
+        "Firefighting",
+        "Plumbing",
+        "Medical gases"
+      ]
+    },
+    {
+      "title": "مهندس موقع MEP (متدرب)",
+      "org": "Dar Al-Alamia",
+      "dates": "⁦07/2025 — 09/2025⁩",
+      "place": "مستشفى الأورام، طنطا",
+      "note": "مراجعة لوحات MEP والغازات الطبية، ومطابقة التركيب في الموقع للتصميم وللسلامة، وطلبات الفحص والاعتمادات، ومتابعة الاختبارات والتشغيل.",
+      "tags": [
+        "شغل الموقع",
+        "Medical gases",
+        "Testing & commissioning",
+        "HVAC",
+        "Firefighting",
+        "Plumbing"
+      ]
+    },
+    {
+      "title": "مهندس تصنيع (متدرب)",
+      "org": "ELARABY Group",
+      "dates": "⁦09/2025 — 10/2025⁩",
+      "place": "قويسنا، المنوفية",
+      "note": "تكييفات منزلي من المادة الخام للوحدة النهائية، ودورة التبريد وهي شغالة على خط إنتاج حقيقي، والسلامة والصحة المهنية حوالين الماكينات التقيلة.",
+      "tags": [
+        "تصنيع",
+        "تبريد"
+      ]
+    },
+    {
+      "title": "مهندس تصميم MEP (متدرب)",
+      "org": "ENGX",
+      "dates": "⁦07/2024 — 08/2024⁩",
+      "note": "أساسيات MEP، مع تفاصيل AutoCAD و Revit بشكل عملي.",
+      "tags": [
+        "AutoCAD",
+        "Revit",
+        "HVAC",
+        "Firefighting",
+        "Plumbing"
+      ]
+    },
+    {
+      "title": "مصمم جرافيك أول",
+      "org": "عن بعد",
+      "dates": "⁦07/2018 — لحد دلوقتي⁩",
+      "note": "هويات بصرية وتايبوجرافي وتصميم تسويقي للعملاء، جنب دراسة الهندسة.",
+      "tags": [
+        "Photoshop",
+        "Branding",
+        "Typography"
+      ]
+    }
+  ]
+}

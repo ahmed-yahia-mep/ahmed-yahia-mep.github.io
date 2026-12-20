@@ -1,0 +1,49 @@
+{
+  "intro": "ملاحظاتي على كل نظام، مكتوبة في ملفات PDF. افتح أي واحد من هنا، أو نزّله واقراه من غير نت.",
+  "sets": [
+    {
+      "id": "hvac",
+      "name": "HVAC",
+      "scope": "أحمال التبريد والتدفئة، وتسايز الدكتات، وجانب الهوا مرسوم على البلان.",
+      "files": []
+    },
+    {
+      "id": "firefighting",
+      "name": "Firefighting",
+      "scope": "جانب الحريق من الطفايات لحد غرفة الطلمبات: أنظمة الإطفاء والستاندبايب والحسابات الهيدروليكية اللي وراها.",
+      "files": [
+        {
+          "title": "Introduction, classification and extinguishers",
+          "file": "firefighting/01-introduction-classification-extinguishers.pdf",
+          "pages": 20
+        },
+        {
+          "title": "Total flooding systems",
+          "file": "firefighting/02-total-flooding-systems.pdf",
+          "pages": 13
+        },
+        {
+          "title": "Sprinklers system",
+          "file": "firefighting/03-sprinklers-system.pdf",
+          "pages": 36
+        },
+        {
+          "title": "Standpipes and hydraulic calculations",
+          "file": "firefighting/04-standpipes-and-hydraulic-calculations.pdf",
+          "pages": 17
+        },
+        {
+          "title": "Fire pump room",
+          "file": "firefighting/05-fire-pump-room.pdf",
+          "pages": 18
+        }
+      ]
+    },
+    {
+      "id": "plumbing",
+      "name": "Plumbing",
+      "scope": "مياه الشرب والصرف وتسايز المواسير اللي بيمشي معاهم.",
+      "files": []
+    }
+  ]
+}

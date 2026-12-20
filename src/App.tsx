@@ -23,12 +23,6 @@ const SYSTEM_ORDER: SystemName[] = ['HVAC', 'Firefighting', 'Plumbing'];
 const sheetSystems = (project: Project): SystemName[] =>
     SYSTEM_ORDER.filter((system) => project.sheets.some((item) => item.system === system));
 
-const COUNT_WORDS = [
-    'No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten',
-    'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen', 'Twenty',
-];
-const countWord = (n: number) => COUNT_WORDS[n] ?? String(n);
-
 type Project = {
     number: string;
     name: string;
@@ -58,6 +52,15 @@ import educationData from './content/education.json';
 import servicesData from './content/services.json';
 import toolsData from './content/tools.json';
 import summariesData from './content/summaries.json';
+import arSite from './content/ar/site.json';
+import arPractice from './content/ar/practice.json';
+import arProjects from './content/ar/projects.json';
+import arCv from './content/ar/cv.json';
+import arEducation from './content/ar/education.json';
+import arServices from './content/ar/services.json';
+import arTools from './content/ar/tools.json';
+import arSummaries from './content/ar/summaries.json';
+import { copyFor, readLang, type Copy, type Lang } from './i18n';
 
 // Photo files live in src/photos. The content files store the filename; every file in that
 // folder is bundled here and keyed by its name, so a new project sheet or cover only needs the
@@ -68,22 +71,10 @@ const images: Record<string, string> = Object.fromEntries(
     ),
 );
 
-const roles = practiceData.roles as unknown as Role[];
-const courses = cvData.courses as { name: string; meta: string }[];
-const software = cvData.software as string[];
-const languages = cvData.languages as { name: string; level: string }[];
-const alsoDesigned = cvData.alsoDesigned as string[];
-const projects: Project[] = (projectsData.projects as unknown as Project[]).map((project) => ({
+const projectsEn: Project[] = (projectsData.projects as unknown as Project[]).map((project) => ({
     ...project,
     sheets: project.sheets.map((sheet) => ({ ...sheet, src: images[sheet.src] ?? sheet.src })),
 }));
-const services = servicesData as { intro: string; items: { title: string; text: string; tools: string[] }[] };
-const toolbox = toolsData as { intro: string; items: { name: string; use: string }[] };
-const summaries = summariesData as { intro: string; sets: SummarySet[] };
-const summaryTotal = summaries.sets.reduce((total, set) => total + set.files.length, 0);
-const summaryLabel = summaryTotal
-    ? `${countWord(summaryTotal)} ${summaryTotal === 1 ? 'summary' : 'summaries'}`
-    : `${countWord(summaries.sets.length)} ${summaries.sets.length === 1 ? 'set' : 'sets'}`;
 const cvHref = `${import.meta.env.BASE_URL}ahmed-yahia-cv.pdf`;
 // Every number the page shows is counted from the content files: add a project, a role or a
 // tool and the figure moves by itself, nothing to retype.
@@ -91,12 +82,53 @@ const pad2 = (n: number) => String(n).padStart(2, '0');
 const SECTIONS = ['practice', 'work', 'services', 'summaries', 'education', 'cv'];
 const secNum = (id: string) => pad2(SECTIONS.indexOf(id) + 1);
 const secTotal = pad2(SECTIONS.length);
-const stats: { value: string; label: string }[] = [
-    { value: pad2(practiceData.roles.length), label: 'Practice entries' },
-    { value: pad2(projects.length), label: 'Selected projects' },
-    { value: pad2(toolbox.items.length), label: 'Tools in use' },
-];
 const marquee = site.marquee as string[];
+
+type ServiceCopy = { intro: string; items: { title: string; text: string; tools: string[] }[] };
+type ToolboxCopy = { intro: string; items: { name: string; use: string }[] };
+type SummariesCopy = { intro: string; sets: SummarySet[] };
+type ProjectCopy = { scope: string; blurb: string; points: string[] };
+
+// Everything the page reads, in the language it is being read in. A project keeps its name, its
+// number and its sheets from the sheets themselves; only the writing around them is translated.
+function contentFor(lang: Lang) {
+    if (lang === 'ar') {
+        return {
+            site: { ...site, ...arSite } as typeof site,
+            roles: arPractice.roles as unknown as Role[],
+            courses: arCv.courses as { name: string; meta: string }[],
+            software: arCv.software as string[],
+            languages: arCv.languages as { name: string; level: string }[],
+            alsoDesigned: arCv.alsoDesigned as string[],
+            projects: projectsEn.map((project) => ({
+                ...project,
+                ...((arProjects as Record<string, ProjectCopy>)[project.number] ?? {}),
+            })),
+            services: arServices as ServiceCopy,
+            toolbox: arTools as ToolboxCopy,
+            summaries: arSummaries as unknown as SummariesCopy,
+            education: arEducation,
+        };
+    }
+    return {
+        site,
+        roles: practiceData.roles as unknown as Role[],
+        courses: cvData.courses as { name: string; meta: string }[],
+        software: cvData.software as string[],
+        languages: cvData.languages as { name: string; level: string }[],
+        alsoDesigned: cvData.alsoDesigned as string[],
+        projects: projectsEn,
+        services: servicesData as ServiceCopy,
+        toolbox: toolsData as ToolboxCopy,
+        summaries: summariesData as SummariesCopy,
+        education: educationData,
+    };
+}
+
+// The labels and buttons every component below needs. The language itself lives in App and is
+// handed down through this context, so a nested dialog reads the same words as the page.
+const CopyContext = React.createContext<Copy>(copyFor('en'));
+const useCopy = () => React.useContext(CopyContext);
 
 // Scroll reveals. Inside the Instinct viewer the page has no scroll of its own, so the
 // content-height case reveals everything with a short stagger instead of never firing.
@@ -482,14 +514,15 @@ type Theme = 'dark' | 'light';
 // Two-state switch: the icon that is lit is the theme in use. Role "switch" keeps the state
 // machine-readable, and the label names what it controls rather than the action.
 function ThemeToggle({ theme, onToggle }: { theme: Theme; onToggle: () => void }) {
+    const copy = useCopy();
     return (
         <button
             type="button"
             className="theme-toggle"
             role="switch"
             aria-checked={theme === 'light'}
-            aria-label="Light theme"
-            title={theme === 'light' ? 'Switch to dark theme' : 'Switch to light theme'}
+            aria-label={copy.theme.label}
+            title={theme === 'light' ? copy.theme.toDark : copy.theme.toLight}
             onClick={onToggle}
         >
             <span className={`theme-ico ${theme === 'light' ? 'is-on' : ''}`} aria-hidden="true">
@@ -497,6 +530,30 @@ function ThemeToggle({ theme, onToggle }: { theme: Theme; onToggle: () => void }
             </span>
             <span className={`theme-ico ${theme === 'dark' ? 'is-on' : ''}`} aria-hidden="true">
                 ☾
+            </span>
+        </button>
+    );
+}
+
+// The language switch sits beside the theme switch. Both languages are on it, and the one in use
+// is the lit half, so the control reads the same way as the theme switch next to it.
+function LanguageToggle({ lang, onToggle }: { lang: Lang; onToggle: () => void }) {
+    const copy = useCopy();
+    return (
+        <button
+            type="button"
+            className="lang-toggle"
+            role="switch"
+            aria-checked={lang === 'ar'}
+            aria-label={copy.language.label}
+            title={copy.language.switchTo}
+            onClick={onToggle}
+        >
+            <span className={`lang-ico ${lang === 'en' ? 'is-on' : ''}`} aria-hidden="true">
+                EN
+            </span>
+            <span className={`lang-ico ${lang === 'ar' ? 'is-on' : ''}`} aria-hidden="true">
+                ع
             </span>
         </button>
     );
@@ -518,6 +575,7 @@ function SheetViewer({
     onIndex: (next: number) => void;
     onClose: () => void;
 }) {
+    const copy = useCopy();
     const sheet = project.sheets[index];
     const total = project.sheets.length;
     const [zoom, setZoom] = React.useState(1);
@@ -673,16 +731,16 @@ function SheetViewer({
             className="viewer"
             role="dialog"
             aria-modal="true"
-            aria-label={`${project.name}: drawing sheets`}
+            aria-label={copy.viewer.dialog(project.name)}
         >
-            <button type="button" className="viewer-bg" aria-label="Close viewer" tabIndex={-1} onClick={onClose} />
+            <button type="button" className="viewer-bg" aria-label={copy.viewer.close} tabIndex={-1} onClick={onClose} />
             <div className="viewer-panel" ref={panelRef}>
                 <div className="viewer-bar">
                     <span className="viewer-file">
-                        Sheet {project.number}.{index + 1}
+                        {copy.viewer.sheet(`${project.number}.${index + 1}`)}
                     </span>
                     <span className="viewer-title">{sheet.caption}</span>
-                    <span className="viewer-count">
+                    <span className="viewer-count" dir="ltr">
                         {index + 1} / {total}
                     </span>
                     <div className="viewer-tools">
@@ -691,7 +749,7 @@ function SheetViewer({
                             className="viewer-btn"
                             onClick={() => zoomTo(zoom - 0.5)}
                             disabled={zoom <= 1}
-                            aria-label="Zoom out"
+                            aria-label={copy.viewer.zoomOut}
                         >
                             <span aria-hidden="true">−</span>
                         </button>
@@ -700,7 +758,7 @@ function SheetViewer({
                             className="viewer-btn"
                             onClick={() => zoomTo(zoom + 0.5)}
                             disabled={zoom >= MAX_ZOOM}
-                            aria-label="Zoom in"
+                            aria-label={copy.viewer.zoomIn}
                         >
                             <span aria-hidden="true">+</span>
                         </button>
@@ -710,14 +768,14 @@ function SheetViewer({
                             onClick={() => zoomTo(1)}
                             disabled={zoom === 1}
                         >
-                            Fit
+                            {copy.viewer.fit}
                         </button>
                         <button
                             type="button"
                             className="viewer-btn viewer-close"
                             ref={closeRef}
                             onClick={onClose}
-                            aria-label="Close viewer"
+                            aria-label={copy.viewer.close}
                         >
                             <span aria-hidden="true">✕</span>
                         </button>
@@ -747,7 +805,7 @@ function SheetViewer({
                             <button
                                 type="button"
                                 className="viewer-nav prev"
-                                aria-label={`Previous sheet in ${project.name}`}
+                                aria-label={copy.viewer.prev(project.name)}
                                 onPointerDown={(event) => event.stopPropagation()}
                                 onClick={() => onIndex((index - 1 + total) % total)}
                             >
@@ -756,7 +814,7 @@ function SheetViewer({
                             <button
                                 type="button"
                                 className="viewer-nav next"
-                                aria-label={`Next sheet in ${project.name}`}
+                                aria-label={copy.viewer.next(project.name)}
                                 onPointerDown={(event) => event.stopPropagation()}
                                 onClick={() => onIndex((index + 1) % total)}
                             >
@@ -768,10 +826,8 @@ function SheetViewer({
                 <div className="viewer-foot">
                     <span>{project.name}</span>
                     <span className="viewer-hint">
-                        <span className="hint-desktop">
-                            Drag to pan · double-click or + to zoom · arrow keys change sheet · Esc to close
-                        </span>
-                        <span className="hint-touch">Swipe to change sheet</span>
+                        <span className="hint-desktop">{copy.viewer.hintDesktop}</span>
+                        <span className="hint-touch">{copy.viewer.hintTouch}</span>
                     </span>
                 </div>
             </div>
@@ -791,6 +847,7 @@ function ProjectView({
     onOpenSheet: (index: number) => void;
     onClose: () => void;
 }) {
+    const copy = useCopy();
     const sheet = project.sheets[0];
     // A project with no sheets yet shows only its copy and tags: the card image never stands in.
     const kind = sheet ? sheet.caption.split(' / ')[0] : project.scope.split(' / ')[0];
@@ -820,7 +877,7 @@ function ProjectView({
 
     return createPortal(
         <div className="pview" role="dialog" aria-modal="true" aria-label={project.name}>
-            <button type="button" className="pview-bg" aria-label="Close project" onClick={onClose} />
+            <button type="button" className="pview-bg" aria-label={copy.view.close(project.name)} onClick={onClose} />
             <div className="pview-panel">
                 <div className="pview-bar">
                     <span className="pview-file">{project.number}</span>
@@ -830,7 +887,7 @@ function ProjectView({
                         type="button"
                         className="pview-close"
                         onClick={onClose}
-                        aria-label={`Close ${project.name}`}
+                        aria-label={copy.view.close(project.name)}
                     >
                         <span aria-hidden="true">✕</span>
                     </button>
@@ -839,10 +896,10 @@ function ProjectView({
                     {project.sheets.length > 0 && (
                     <div className="pview-sheets">
                         <span className="pview-sheets-h">
-                            Sheets <i aria-hidden="true">/ {project.sheets.length}</i>
+                            {copy.view.sheets} <i aria-hidden="true">{copy.view.sheetTotal(project.sheets.length)}</i>
                         </span>
                         {canFilter && (
-                            <div className="sheet-filter" role="group" aria-label="Show only one trade">
+                            <div className="sheet-filter" role="group" aria-label={copy.view.filter}>
                                 {(['All', ...systems] as const).map((option) => (
                                     <button
                                         key={option}
@@ -851,7 +908,7 @@ function ProjectView({
                                         className={sheetFilter === option ? 'is-on' : undefined}
                                         onClick={() => setSheetFilter(option)}
                                     >
-                                        {option}
+                                        {option === 'All' ? copy.view.allLabel : option}
                                     </button>
                                 ))}
                             </div>
@@ -859,8 +916,8 @@ function ProjectView({
                         {canFilter && (
                             <span className="sheet-count" aria-live="polite">
                                 {sheetFilter === 'All'
-                                    ? `All ${shown.length} sheets`
-                                    : `${sheetFilter} · ${shown.length} of ${project.sheets.length} sheets`}
+                                    ? copy.view.all(shown.length)
+                                    : copy.view.filtered(sheetFilter, shown.length, project.sheets.length)}
                             </span>
                         )}
                         <div className={`pview-strip${shown.length === 1 && project.sheets.length > 1 ? ' is-single' : ''}`}>
@@ -870,7 +927,7 @@ function ProjectView({
                                     type="button"
                                     className="pview-thumb"
                                     onClick={() => onOpenSheet(project.sheets.indexOf(item))}
-                                    aria-label={`Open the ${item.caption} sheet full screen`}
+                                    aria-label={copy.view.openSheet(item.caption)}
                                 >
                                     <img src={item.src} alt={item.alt} loading="lazy" />
                                     <span>{item.caption}</span>
@@ -881,7 +938,7 @@ function ProjectView({
                     )}
 
                     <div className="pview-copy">
-                        <h3>What I did</h3>
+                        <h3>{copy.view.whatIDid}</h3>
                         <ul>
                             {project.points.map((point) => (
                                 <li key={point}>{point}</li>
@@ -916,6 +973,7 @@ function ProjectCard({
     index: number;
     onOpen: (project: Project) => void;
 }) {
+    const copy = useCopy();
     const sheet = project.sheets[0];
     const coverSrc = project.cover ? images[project.cover] ?? project.cover : sheet.src;
     const kind = project.coverCaption ?? sheet.caption.split(' / ')[0];
@@ -931,7 +989,7 @@ function ProjectCard({
             <span className="work-card-scrim" aria-hidden="true" />
             <span className="work-card-txt">
                 <span className="work-card-num">
-                    {project.number} <i aria-hidden="true">/ {project.sheets.length} sheets</i>
+                    {project.number} <i aria-hidden="true">/ {copy.card.sheets(project.sheets.length)}</i>
                 </span>
                 <span className="work-card-name">{project.name}</span>
                 <span className="work-card-line">
@@ -945,6 +1003,7 @@ function ProjectCard({
     );
 }
 function ContactPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
+    const copy = useCopy();
     const panelRef = React.useRef<HTMLDivElement | null>(null);
     const closeRef = React.useRef<HTMLButtonElement | null>(null);
 
@@ -986,24 +1045,22 @@ function ContactPanel({ open, onClose }: { open: boolean; onClose: () => void })
     if (!open) return null;
 
     const waNumber = site.contact.phone.replace(/[^0-9]/g, '');
-    const mailto = `mailto:${site.contact.email}?subject=${encodeURIComponent(
-        'Project enquiry from your website',
-    )}`;
+    const mailto = `mailto:${site.contact.email}?subject=${encodeURIComponent(copy.contact.subject)}`;
 
     return (
         <div className="cp" role="dialog" aria-modal="true" aria-labelledby="cp-title">
-            <button type="button" className="cp-bg" aria-label="Close contact options" tabIndex={-1} onClick={onClose} />
+            <button type="button" className="cp-bg" aria-label={copy.contact.close} tabIndex={-1} onClick={onClose} />
             <div className="cp-panel" ref={panelRef}>
                 <div className="cp-head">
-                    <span className="cp-kicker">Contact</span>
-                    <button type="button" className="cp-close" ref={closeRef} onClick={onClose} aria-label="Close contact options">
+                    <span className="cp-kicker">{copy.contact.kicker}</span>
+                    <button type="button" className="cp-close" ref={closeRef} onClick={onClose} aria-label={copy.contact.close}>
                         <span aria-hidden="true">✕</span>
                     </button>
                 </div>
                 <h2 className="cp-title" id="cp-title">
-                    Get in touch
+                    {copy.contact.title}
                 </h2>
-                <p className="cp-sub">How would you like to reach me?</p>
+                <p className="cp-sub">{copy.contact.sub}</p>
                 <div className="cp-opts">
                     <a className="cp-opt" href={mailto}>
                         <span className="cp-ico" aria-hidden="true">
@@ -1013,7 +1070,7 @@ function ContactPanel({ open, onClose }: { open: boolean; onClose: () => void })
                             </svg>
                         </span>
                         <span className="cp-txt">
-                            <span className="cp-label">Email</span>
+                            <span className="cp-label">{copy.contact.email}</span>
                             <span className="cp-value">{site.contact.email}</span>
                         </span>
                         <span className="cp-go" aria-hidden="true">
@@ -1036,7 +1093,7 @@ function ContactPanel({ open, onClose }: { open: boolean; onClose: () => void })
                             </svg>
                         </span>
                         <span className="cp-txt">
-                            <span className="cp-label">WhatsApp</span>
+                            <span className="cp-label">{copy.contact.whatsapp}</span>
                             <span className="cp-value">{site.contact.phoneLabel}</span>
                         </span>
                         <span className="cp-go" aria-hidden="true">
@@ -1063,7 +1120,7 @@ function ContactPanel({ open, onClose }: { open: boolean; onClose: () => void })
                             </svg>
                         </span>
                         <span className="cp-txt">
-                            <span className="cp-label">LinkedIn</span>
+                            <span className="cp-label">{copy.contact.linkedin}</span>
                             <span className="cp-value">/in/ahmed-yahia-10y6y</span>
                         </span>
                         <span className="cp-go" aria-hidden="true">
@@ -1079,6 +1136,7 @@ function ContactPanel({ open, onClose }: { open: boolean; onClose: () => void })
 // A bar that carries the call to action once the hero is behind you, and steps aside again
 // where the footer already says the same thing. It shows at every width.
 function StickyCta({ open, onOpen }: { open: boolean; onOpen: () => void }) {
+    const copy = useCopy();
     const [live, setLive] = React.useState(false);
 
     React.useEffect(() => {
@@ -1112,12 +1170,12 @@ function StickyCta({ open, onOpen }: { open: boolean; onOpen: () => void }) {
             <div className="cta-bar-in">
                 <span className="cta-bar-status">
                     <i className="pulse" aria-hidden="true" />
-                    {site.status}
+                    {copy.status}
                 </span>
-                <span className="cta-bar-role">MEP design &amp; BIM coordination</span>
+                <span className="cta-bar-role">{copy.cta.role}</span>
                 <div className="cta-bar-actions">
                     <button type="button" className="btn btn-sm" aria-haspopup="dialog" onClick={onOpen}>
-                        Get in touch
+                        {copy.cta.get}
                     </button>
                 </div>
             </div>
@@ -1166,6 +1224,7 @@ function useSleepOffscreen() {
 }
 
 function FloatingCta({ open, onOpen }: { open: boolean; onOpen: () => void }) {
+    const copy = useCopy();
     const [live, setLive] = React.useState(false);
 
     React.useEffect(() => {
@@ -1217,7 +1276,7 @@ function FloatingCta({ open, onOpen }: { open: boolean; onOpen: () => void }) {
             onClick={onOpen}
         >
             <span className="float-cta-dot" aria-hidden="true" />
-            Get in touch
+            {copy.cta.get}
             <span className="float-cta-go" aria-hidden="true">
                 ↗
             </span>
@@ -1226,6 +1285,7 @@ function FloatingCta({ open, onOpen }: { open: boolean; onOpen: () => void }) {
 }
 
 function SummaryFiles({ files }: { files: SummaryFile[] }) {
+    const copy = useCopy();
     return (
         <ul className="note-list">
             {files.map((file, fileIndex) => {
@@ -1235,7 +1295,7 @@ function SummaryFiles({ files }: { files: SummaryFile[] }) {
                         <span className="note-no">{String(fileIndex + 1).padStart(2, '0')}</span>
                         <span className="note-text">
                             <span className="note-title">{file.title}</span>
-                            <span className="note-meta">PDF · {file.pages} pages</span>
+                            <span className="note-meta">{copy.summary.pages(file.pages)}</span>
                         </span>
                         <span className="note-act">
                             <a
@@ -1243,17 +1303,17 @@ function SummaryFiles({ files }: { files: SummaryFile[] }) {
                                 href={href}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                aria-label={`Open ${file.title}`}
+                                aria-label={copy.summary.open(file.title)}
                             >
-                                Open <span aria-hidden="true">↗</span>
+                                {copy.summary.openLabel} <span aria-hidden="true">↗</span>
                             </a>
                             <a
                                 className="btn btn-sm btn-ghost"
                                 href={href}
                                 download={`${file.title}.pdf`}
-                                aria-label={`Download ${file.title}`}
+                                aria-label={copy.summary.download(file.title)}
                             >
-                                Download <span aria-hidden="true">↓</span>
+                                {copy.summary.downloadLabel} <span aria-hidden="true">↓</span>
                             </a>
                         </span>
                     </li>
@@ -1264,6 +1324,33 @@ function SummaryFiles({ files }: { files: SummaryFile[] }) {
 }
 
 export function App() {
+    // The language the page is read in. It is saved like the theme, and the inline script in
+    // index.html has already set it on <html> before paint, so the first render matches.
+    const [lang, setLang] = React.useState<Lang>(() => readLang());
+    const copy = copyFor(lang);
+    const content = React.useMemo(() => contentFor(lang), [lang]);
+    const { site: siteCopy, roles, projects, services, toolbox, summaries, education } = content;
+    const { courses, software, languages, alsoDesigned } = content;
+
+    React.useEffect(() => {
+        const root = document.documentElement;
+        root.setAttribute('data-lang', lang);
+        root.setAttribute('lang', lang === 'ar' ? 'ar' : 'en');
+        root.setAttribute('dir', copy.dir);
+        try {
+            window.localStorage.setItem('lang', lang);
+        } catch (error) {
+            /* storage blocked: the choice lasts for this visit */
+        }
+    }, [lang, copy.dir]);
+
+    const summaryTotal = summaries.sets.reduce((total, set) => total + set.files.length, 0);
+    const stats: { value: string; label: string }[] = [
+        { value: pad2(roles.length), label: copy.stats.practice },
+        { value: pad2(projects.length), label: copy.stats.projects },
+        { value: pad2(toolbox.items.length), label: copy.stats.tools },
+    ];
+
     useReveal();
     useScrollGlow();
     useScrollStage();
@@ -1365,6 +1452,7 @@ export function App() {
     }, []);
 
     return (
+        <CopyContext.Provider value={copy}>
         <>
             <div className="site">
                 <ScrollProgress />
@@ -1382,30 +1470,31 @@ export function App() {
                         <a className="hd-brand" href="#top" onClick={() => setMenu(false)}>
                             <span className="hd-mark">AY</span>
                             <span className="hd-brand-text">
-                                Ahmed Yahia
-                                <em>MEP design &amp; coordination</em>
+                                {siteCopy.footer.name}
+                                <em>{copy.brandRole}</em>
                             </span>
                         </a>
                         <nav className="hd-nav" aria-label="Sections">
-                            <a href="#practice">Practice</a>
-                            <a href="#work">Work</a>
-                            <a href="#services">Services</a>
-                            <a href="#summaries">Summaries</a>
-                            <a href="#education">Education</a>
-                            <a href="#cv">CV</a>
+                            <a href="#practice">{copy.nav.practice}</a>
+                            <a href="#work">{copy.nav.work}</a>
+                            <a href="#services">{copy.nav.services}</a>
+                            <a href="#summaries">{copy.nav.summaries}</a>
+                            <a href="#education">{copy.nav.education}</a>
+                            <a href="#cv">{copy.nav.cv}</a>
                         </nav>
                         <div className="hd-side">
                             <span className="hd-status">
                                 <i className="pulse" aria-hidden="true" />
-                                {site.status}
+                                {copy.status}
                             </span>
+                            <LanguageToggle lang={lang} onToggle={() => setLang(lang === 'ar' ? 'en' : 'ar')} />
                             <ThemeToggle theme={theme} onToggle={() => setTheme(theme === 'dark' ? 'light' : 'dark')} />
                             <button
                                 type="button"
                                 className="hd-menu"
                                 aria-expanded={menu}
                                 aria-controls="hd-menu"
-                                aria-label={menu ? 'Close menu' : 'Open menu'}
+                                aria-label={menu ? copy.menu.close : copy.menu.open}
                                 onClick={() => setMenu((value) => !value)}
                             >
                                 <span className={`hd-burger ${menu ? 'is-x' : ''}`} aria-hidden="true">
@@ -1420,34 +1509,34 @@ export function App() {
                         <div className="hd-panel" id="hd-menu">
                             <nav aria-label="Sections">
                                 <a href="#practice" onClick={() => setMenu(false)}>
-                                    <span>Practice</span>
+                                    <span>{copy.nav.practice}</span>
                                     <span className="hd-panel-num" aria-hidden="true">01</span>
                                 </a>
                                 <a href="#work" onClick={() => setMenu(false)}>
-                                    <span>Work</span>
+                                    <span>{copy.nav.work}</span>
                                     <span className="hd-panel-num" aria-hidden="true">02</span>
                                 </a>
                                 <a href="#services" onClick={() => setMenu(false)}>
-                                    <span>Services</span>
+                                    <span>{copy.nav.services}</span>
                                     <span className="hd-panel-num" aria-hidden="true">03</span>
                                 </a>
                                 <a href="#summaries" onClick={() => setMenu(false)}>
-                                    <span>Summaries</span>
+                                    <span>{copy.nav.summaries}</span>
                                     <span className="hd-panel-num" aria-hidden="true">04</span>
                                 </a>
                                 <a href="#education" onClick={() => setMenu(false)}>
-                                    <span>Education</span>
+                                    <span>{copy.nav.education}</span>
                                     <span className="hd-panel-num" aria-hidden="true">05</span>
                                 </a>
                                 <a href="#cv" onClick={() => setMenu(false)}>
-                                    <span>CV</span>
+                                    <span>{copy.nav.cv}</span>
                                     <span className="hd-panel-num" aria-hidden="true">06</span>
                                 </a>
                             </nav>
                             <div className="hd-panel-foot">
                                 <span className="hd-status">
                                     <i className="pulse" aria-hidden="true" />
-                                    {site.status}
+                                    {copy.status}
                                 </span>
                                 <button
                                     type="button"
@@ -1458,7 +1547,7 @@ export function App() {
                                         setContact(true);
                                     }}
                                 >
-                                    Get in touch
+                                    {copy.cta.get}
                                 </button>
                             </div>
                         </div>
@@ -1478,21 +1567,21 @@ export function App() {
                             <div className="hero-copy" data-depth="0.07">
                                 <div className="kicker">
                                     <span className="kicker-line" aria-hidden="true" />
-                                    {site.eyebrow}
+                                    {siteCopy.eyebrow}
                                 </div>
                                 <h1>
-                                    <span className="hl">{(site.headline as string[])[0]}</span>
-                                    <span className="hl">{(site.headline as string[])[1]}</span>
+                                    <span className="hl">{(siteCopy.headline as string[])[0]}</span>
+                                    <span className="hl">{(siteCopy.headline as string[])[1]}</span>
                                     <span className="hl">
-                                        {(site.headline as string[])[2]}
+                                        {(siteCopy.headline as string[])[2]}
                                         <span className="accent">.</span>
                                     </span>
                                 </h1>
-                                <p className="lead">{site.lead}</p>
+                                <p className="lead">{siteCopy.lead}</p>
                                 <div className="hero-cta">
                                     <div className="hero-cta-txt">
-                                        <span className="hero-cta-label">Get in touch</span>
-                                        <span className="hero-cta-mail">WhatsApp, LinkedIn or email</span>
+                                        <span className="hero-cta-label">{copy.hero.cta}</span>
+                                        <span className="hero-cta-mail">{copy.hero.ctaSub}</span>
                                     </div>
                                     <div className="hero-cta-ways">
                                         <a
@@ -1500,7 +1589,7 @@ export function App() {
                                             href={`https://wa.me/${site.contact.phone.replace(/[^0-9]/g, '')}`}
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            aria-label={`WhatsApp ${site.contact.phoneLabel}`}
+                                            aria-label={`${copy.hero.whatsapp} ${site.contact.phoneLabel}`}
                                         >
                                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
                                                 <path d="M21 11.6a8.6 8.6 0 0 1-12.7 7.6L3 20.9l1.8-5.1A8.6 8.6 0 1 1 21 11.6Z" strokeLinejoin="round" />
@@ -1512,7 +1601,7 @@ export function App() {
                                             href="https://www.linkedin.com/in/ahmed-yahia-10y6y"
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            aria-label="LinkedIn profile"
+                                            aria-label={copy.hero.linkedin}
                                         >
                                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
                                                 <rect x="3.6" y="3.6" width="16.8" height="16.8" rx="3.2" strokeLinejoin="round" />
@@ -1525,7 +1614,7 @@ export function App() {
                                         <a
                                             className="hero-way"
                                             href={`mailto:${site.contact.email}`}
-                                            aria-label={`Email ${site.contact.email}`}
+                                            aria-label={`${copy.hero.email} ${site.contact.email}`}
                                         >
                                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
                                                 <rect x="3" y="5" width="18" height="14" rx="2.5" />
@@ -1537,15 +1626,15 @@ export function App() {
                                 <div className="hero-actions">
                                     <div className="hero-row">
                                         <a className="btn" href="#work">
-                                            My work
+                                            {copy.hero.work}
                                             <span aria-hidden="true">↓</span>
                                         </a>
                                         <a className="btn btn-ghost" href="#summaries">
-                                            My summaries
+                                            {copy.hero.summaries}
                                             <span aria-hidden="true">↓</span>
                                         </a>
                                         <a className="btn btn-ghost" href="#cv">
-                                            CV
+                                            {copy.hero.cv}
                                             <span aria-hidden="true">↓</span>
                                         </a>
                                     </div>
@@ -1554,11 +1643,11 @@ export function App() {
                             <div className="hero-side" data-depth="0.13">
                                 <figure className="portrait rv">
                                     <span className="portrait-halo" aria-hidden="true" />
-                                    <img src={profile} alt="Ahmed Yahia" />
+                                    <img src={profile} alt={copy.hero.portraitAlt} />
                                     <span className="portrait-frame" aria-hidden="true" />
                                     <figcaption>
-                                        <span>Ahmed Yahia</span>
-                                        <span>Design &amp; BIM coordination</span>
+                                        <span>{siteCopy.footer.name}</span>
+                                        <span>{copy.hero.portraitRole}</span>
                                     </figcaption>
                                 </figure>
                             </div>
@@ -1595,9 +1684,9 @@ export function App() {
                         <div className="sec-glow sec-glow--a" data-depth="0.03" aria-hidden="true" />
                         <span className="sec-ghost" aria-hidden="true" data-depth="0.06">01</span>
                         <div className="sec-head rv">
-                            <span className="sec-num"><b>{secNum('practice')}</b><i aria-hidden="true">/ {secTotal}</i></span>
-                            <h2>Practice</h2>
-                            <span className="sec-meta">{countWord(practiceData.roles.length)} entries</span>
+                            <span className="sec-num" dir="ltr"><b>{secNum('practice')}</b><i aria-hidden="true">/ {secTotal}</i></span>
+                            <h2>{copy.practice.title}</h2>
+                            <span className="sec-meta">{copy.practice.meta(roles.length)}</span>
                         </div>
                         <div className="tl">
                             <span className="tl-spine" aria-hidden="true" />
@@ -1627,14 +1716,11 @@ export function App() {
                         <div className="sec-glow sec-glow--b" data-depth="0.03" aria-hidden="true" />
                         <span className="sec-ghost" aria-hidden="true" data-depth="0.06">02</span>
                         <div className="sec-head rv">
-                            <span className="sec-num"><b>{secNum('work')}</b><i aria-hidden="true">/ {secTotal}</i></span>
-                            <h2>Selected work</h2>
-                            <span className="sec-meta">{countWord(projects.length)} projects</span>
+                            <span className="sec-num" dir="ltr"><b>{secNum('work')}</b><i aria-hidden="true">/ {secTotal}</i></span>
+                            <h2>{copy.work.title}</h2>
+                            <span className="sec-meta">{copy.work.meta(projects.length)}</span>
                         </div>
-                        <p className="sec-note rv">
-                            Drawn in Revit and AutoCAD during MEP training and design work. Open a project to see
-                            the sheets.
-                        </p>
+                        <p className="sec-note rv">{copy.work.note}</p>
                         <div className="work-grid">
                             {projects.map((project, index) => (
                                 <ProjectCard
@@ -1681,9 +1767,9 @@ export function App() {
                         <div className="sec-glow sec-glow--a" data-depth="0.03" aria-hidden="true" />
                         <span className="sec-ghost" aria-hidden="true" data-depth="0.06">03</span>
                         <div className="sec-head rv">
-                            <span className="sec-num"><b>{secNum('services')}</b><i aria-hidden="true">/ {secTotal}</i></span>
-                            <h2>Services</h2>
-                            <span className="sec-meta">What I do</span>
+                            <span className="sec-num" dir="ltr"><b>{secNum('services')}</b><i aria-hidden="true">/ {secTotal}</i></span>
+                            <h2>{copy.services.title}</h2>
+                            <span className="sec-meta">{copy.services.meta}</span>
                         </div>
                         <p className="sec-note rv">{services.intro}</p>
                         <div className="svc">
@@ -1701,7 +1787,7 @@ export function App() {
                             ))}
                         </div>
                         <p className="tools-line rv">
-                            <span>Software</span>
+                            <span>{copy.services.software}</span>
                             {toolbox.items.map((tool) => tool.name).join(' · ')}
                         </p>
                     </section>
@@ -1710,9 +1796,9 @@ export function App() {
                         <div className="sec-glow sec-glow--b" data-depth="0.03" aria-hidden="true" />
                         <span className="sec-ghost" aria-hidden="true" data-depth="0.06">04</span>
                         <div className="sec-head rv">
-                            <span className="sec-num"><b>{secNum('summaries')}</b><i aria-hidden="true">/ {secTotal}</i></span>
-                            <h2>Summaries</h2>
-                            <span className="sec-meta">{summaryLabel}</span>
+                            <span className="sec-num" dir="ltr"><b>{secNum('summaries')}</b><i aria-hidden="true">/ {secTotal}</i></span>
+                            <h2>{copy.summaries.title}</h2>
+                            <span className="sec-meta">{copy.summaries.meta(summaryTotal, summaries.sets.length)}</span>
                         </div>
                         <p className="sec-note rv">{summaries.intro}</p>
                         <div className={`notes${notesWide ? ' notes--cols' : ''}`}>
@@ -1721,9 +1807,7 @@ export function App() {
                                 const isOpen = hasFiles && openSet === set.id;
                                 const panelId = `summary-set-${set.id}`;
                                 const headId = `summary-head-${set.id}`;
-                                const count = hasFiles
-                                    ? `${set.files.length} ${set.files.length === 1 ? 'file' : 'files'}`
-                                    : 'No files yet';
+                                const count = hasFiles ? copy.summaries.files(set.files.length) : copy.summaries.none;
                                 const headText = (
                                     <div className="note-head-text">
                                         <h3>{set.name}</h3>
@@ -1735,7 +1819,7 @@ export function App() {
                                         <article className="note-set rv" key={set.id}>
                                             <div className="note-head note-head--static">
                                                 <span className="note-set-no">
-                                                    Set {String(setIndex + 1).padStart(2, '0')}
+                                                    {copy.summaries.set(String(setIndex + 1).padStart(2, '0'))}
                                                 </span>
                                                 {headText}
                                                 <span className="note-count">{count}</span>
@@ -1743,7 +1827,7 @@ export function App() {
                                             {hasFiles ? (
                                                 <SummaryFiles files={set.files} />
                                             ) : (
-                                                <p className="note-empty">No summaries published in this set yet.</p>
+                                                <p className="note-empty">{copy.summaries.empty}</p>
                                             )}
                                         </article>
                                     );
@@ -1763,7 +1847,7 @@ export function App() {
                                                 onClick={() => setOpenSet(isOpen ? null : set.id)}
                                             >
                                                 <span className="note-set-no">
-                                                    Set {String(setIndex + 1).padStart(2, '0')}
+                                                    {copy.summaries.set(String(setIndex + 1).padStart(2, '0'))}
                                                 </span>
                                                 {headText}
                                                 <span className="note-count">{count}</span>
@@ -1772,7 +1856,7 @@ export function App() {
                                         ) : (
                                             <div className="note-head note-head--static">
                                                 <span className="note-set-no">
-                                                    Set {String(setIndex + 1).padStart(2, '0')}
+                                                    {copy.summaries.set(String(setIndex + 1).padStart(2, '0'))}
                                                 </span>
                                                 {headText}
                                                 <span className="note-count">{count}</span>
@@ -1798,25 +1882,25 @@ export function App() {
                         <div className="sec-glow sec-glow--a" data-depth="0.03" aria-hidden="true" />
                         <span className="sec-ghost" aria-hidden="true" data-depth="0.06">05</span>
                         <div className="sec-head rv">
-                            <span className="sec-num"><b>{secNum('education')}</b><i aria-hidden="true">/ {secTotal}</i></span>
-                            <h2>Education</h2>
-                            <span className="sec-meta">In progress</span>
+                            <span className="sec-num" dir="ltr"><b>{secNum('education')}</b><i aria-hidden="true">/ {secTotal}</i></span>
+                            <h2>{copy.education.title}</h2>
+                            <span className="sec-meta">{copy.education.meta}</span>
                         </div>
                         <div className="edu rv">
                             <div className="edu-when">
-                                <span className="spec-label">CGPA</span>
-                                <span className="edu-year">{educationData.cgpa}</span>
+                                <span className="spec-label">{copy.education.cgpa}</span>
+                                <span className="edu-year">{education.cgpa}</span>
                             </div>
                             <div className="edu-body">
-                                <h3>{educationData.school}</h3>
-                                <div className="tl-org">{educationData.program}</div>
+                                <h3>{education.school}</h3>
+                                <div className="tl-org">{education.program}</div>
                                 <ul className="chips">
-                                    {(educationData.tags as string[]).map((tag) => (
+                                    {(education.tags as string[]).map((tag) => (
                                         <li key={tag}>{tag}</li>
                                     ))}
                                 </ul>
                             </div>
-                            <div className="edu-place">{educationData.place}</div>
+                            <div className="edu-place">{education.place}</div>
                         </div>
                     </section>
 
@@ -1824,22 +1908,22 @@ export function App() {
                         <div className="sec-glow sec-glow--b" data-depth="0.03" aria-hidden="true" />
                         <span className="sec-ghost" aria-hidden="true" data-depth="0.06">06</span>
                         <div className="sec-head rv">
-                            <span className="sec-num"><b>{secNum('cv')}</b><i aria-hidden="true">/ {secTotal}</i></span>
-                            <h2>CV</h2>
-                            <span className="sec-meta">Full record</span>
+                            <span className="sec-num" dir="ltr"><b>{secNum('cv')}</b><i aria-hidden="true">/ {secTotal}</i></span>
+                            <h2>{copy.cv.title}</h2>
+                            <span className="sec-meta">{copy.cv.meta}</span>
                         </div>
-                        <p className="sec-note rv">{site.cvNote}</p>
+                        <p className="sec-note rv">{siteCopy.cvNote}</p>
                         <div className="cv-open rv">
                             <a className="btn" href={cvHref} target="_blank" rel="noopener noreferrer">
-                                Open the CV <span aria-hidden="true">↗</span>
+                                {copy.cv.open} <span aria-hidden="true">↗</span>
                             </a>
                             <a className="btn btn-ghost" href={cvHref} download="Ahmed Yahia - CV.pdf">
-                                Download PDF <span aria-hidden="true">↓</span>
+                                {copy.cv.download} <span aria-hidden="true">↓</span>
                             </a>
                         </div>
                         <div className="cv-grid">
                             <div className="cv-card rv">
-                                <span className="spec-label">Courses</span>
+                                <span className="spec-label">{copy.cv.courses}</span>
                                 <ul className="cv-list">
                                     {courses.map((course) => (
                                         <li key={course.name}>
@@ -1850,19 +1934,16 @@ export function App() {
                                 </ul>
                             </div>
                             <div className="cv-card rv">
-                                <span className="spec-label">Software &amp; tools</span>
+                                <span className="spec-label">{copy.cv.software}</span>
                                 <ul className="chips">
                                     {software.map((tool) => (
                                         <li key={tool}>{tool}</li>
                                     ))}
                                 </ul>
-                                <div className="cv-note">
-                                    Modelling and coordination in Revit and Navisworks, load calculations in
-                                    HAP, Duct Sizer and Pipe Sizer, simulation in ANSYS Fluent and MATLAB.
-                                </div>
+                                <div className="cv-note">{copy.cv.softwareNote}</div>
                             </div>
                             <div className="cv-card rv">
-                                <span className="spec-label">Languages</span>
+                                <span className="spec-label">{copy.cv.languages}</span>
                                 <ul className="cv-list">
                                     {languages.map((language) => (
                                         <li key={language.name}>
@@ -1873,7 +1954,7 @@ export function App() {
                                 </ul>
                             </div>
                             <div className="cv-card rv">
-                                <span className="spec-label">Also designed</span>
+                                <span className="spec-label">{copy.cv.alsoDesigned}</span>
                                 <ul className="cv-list">
                                     {alsoDesigned.map((item) => (
                                         <li key={item}>
@@ -1893,41 +1974,42 @@ export function App() {
                             <div>
                                 <div className="kicker">
                                     <span className="kicker-line" aria-hidden="true" />
-                                    {site.eyebrow}
+                                    {siteCopy.eyebrow}
                                 </div>
-                                <h2>{site.footer.name}</h2>
-                                <p>{site.footer.about}</p>
+                                <h2>{siteCopy.footer.name}</h2>
+                                <p>{siteCopy.footer.about}</p>
                             </div>
                             <div className="ft-contact">
                                 <a href="#cv">
-                                    <span className="ft-label">CV</span>
-                                    <span className="ft-value">Ahmed Yahia — the full document</span>
+                                    <span className="ft-label">{copy.footer.cv}</span>
+                                    <span className="ft-value">{copy.footer.cvValue}</span>
                                     <span className="ft-arrow" aria-hidden="true">↗</span>
                                 </a>
                                 <a href={site.contact.linkedin}>
-                                    <span className="ft-label">LinkedIn</span>
+                                    <span className="ft-label">{copy.footer.linkedin}</span>
                                     <span className="ft-value">{site.contact.linkedinLabel}</span>
                                     <span className="ft-arrow" aria-hidden="true">↗</span>
                                 </a>
                                 <a href={`mailto:${site.contact.email}`}>
-                                    <span className="ft-label">Email</span>
+                                    <span className="ft-label">{copy.footer.email}</span>
                                     <span className="ft-value">{site.contact.email}</span>
                                     <span className="ft-arrow" aria-hidden="true">→</span>
                                 </a>
                                 <a href={`tel:${site.contact.phone}`}>
-                                    <span className="ft-label">Phone</span>
+                                    <span className="ft-label">{copy.footer.phone}</span>
                                     <span className="ft-value">{site.contact.phoneLabel}</span>
                                     <span className="ft-arrow" aria-hidden="true">→</span>
                                 </a>
                             </div>
                         </div>
                         <div className="ft-bottom">
-                            <span>{site.footer.copyright}</span>
-                            <span>{site.footer.role}</span>
+                            <span>{siteCopy.footer.copyright}</span>
+                            <span>{siteCopy.footer.role}</span>
                         </div>
                     </div>
                 </footer>
             </div>
         </>
+        </CopyContext.Provider>
     );
 }
