@@ -1368,18 +1368,25 @@ export function App() {
                                     <span className="hero-cta-go" aria-hidden="true">↗</span>
                                 </button>
                                 <div className="hero-actions">
-                                    <a className="btn" href="#work">
-                                        See selected work <span aria-hidden="true">↓</span>
-                                    </a>
-                                    <a className="btn btn-ghost" href="#cv">
-                                        CV <span aria-hidden="true">↓</span>
-                                    </a>
-                                    <a
-                                        className="btn btn-ghost"
-                                        href="https://www.linkedin.com/in/ahmed-yahia-10y6y"
-                                    >
-                                        LinkedIn <span aria-hidden="true">↗</span>
-                                    </a>
+                                    <div className="hero-row">
+                                        <a className="btn" href="#work">
+                                            See selected work <span aria-hidden="true">↓</span>
+                                        </a>
+                                        <a className="btn btn-ghost" href="#summaries">
+                                            See my summaries <span aria-hidden="true">↓</span>
+                                        </a>
+                                    </div>
+                                    <div className="hero-row">
+                                        <a className="btn btn-ghost" href="#cv">
+                                            CV <span aria-hidden="true">↓</span>
+                                        </a>
+                                        <a
+                                            className="btn btn-ghost"
+                                            href="https://www.linkedin.com/in/ahmed-yahia-10y6y"
+                                        >
+                                            LinkedIn <span aria-hidden="true">↗</span>
+                                        </a>
+                                    </div>
                                 </div>
                             </div>
                             <div className="hero-side" data-depth="0.13">

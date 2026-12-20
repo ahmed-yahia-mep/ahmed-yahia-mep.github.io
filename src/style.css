@@ -717,12 +717,20 @@ button.hero-cta {
     display: none;
 }
 
+/* Two rows: the two "see" buttons on the first, CV and LinkedIn on the second.
+   Each row wraps on its own, so a narrow phone breaks a row rather than mixing them. */
 .hero-actions {
     margin-top: 32px;
     display: flex;
-    flex-wrap: wrap;
+    flex-direction: column;
     gap: 12px;
     animation: rise 0.9s var(--ease) 0.46s both;
+}
+
+.hero-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
 }
 
 .hero-side {
