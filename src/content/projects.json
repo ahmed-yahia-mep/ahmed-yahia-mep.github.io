@@ -18,127 +18,127 @@
       "cover": "cover-hosp.jpg",
       "sheets": [
         {
-          "src": "hosp-01.jpg",
+          "src": "hosp-01.webp",
           "alt": "Coordination model of the hospital ground floor and roof with ducts and chilled water routed through the spaces",
           "caption": "Coordination / ground floor and roof",
           "system": "HVAC"
         },
         {
-          "src": "hosp-02.jpg",
+          "src": "hosp-02.webp",
           "alt": "Critical ventilation sheet with supply, extract and pressure relationship for the ICU, isolation, recovery, procedure and sterilisation rooms",
           "caption": "Critical ventilation / ground floor",
           "system": "HVAC"
         },
         {
-          "src": "hosp-03.jpg",
+          "src": "hosp-03.webp",
           "alt": "Exhaust plan for toilets, pantries and storage, with airflow per space",
           "caption": "Exhaust spaces / ground floor",
           "system": "HVAC"
         },
         {
-          "src": "hosp-04.jpg",
+          "src": "hosp-04.webp",
           "alt": "Basement ventilation sheet covering the garage, pump room and gases room",
           "caption": "Basement ventilation / garage and plant rooms",
           "system": "HVAC"
         },
         {
-          "src": "hosp-05.jpg",
+          "src": "hosp-05.webp",
           "alt": "Cooling loads sheet comparing a VRF system with a chilled water plant at 491.5 kW, 140 TR",
           "caption": "Cooling loads / VRF and chilled water",
           "system": "HVAC"
         },
         {
-          "src": "hosp-06.jpg",
+          "src": "hosp-06.webp",
           "alt": "Air terminal distribution plan with diffuser sizes, airflow and neck dimensions",
           "caption": "Air terminal distribution / ground floor",
           "system": "HVAC"
         },
         {
-          "src": "hosp-07.jpg",
+          "src": "hosp-07.webp",
           "alt": "Ground floor duct work layout with duct sizes and airflow labels",
           "caption": "Duct work / ground floor",
           "system": "HVAC"
         },
         {
-          "src": "hosp-08.jpg",
+          "src": "hosp-08.webp",
           "alt": "Ground floor chilled water piping layout with pipe sizes and flow rates",
           "caption": "Piping work / ground floor",
           "system": "HVAC"
         },
         {
-          "src": "hosp-09.jpg",
+          "src": "hosp-09.webp",
           "alt": "Roof work sheet with the plant layout and its valves and fittings",
           "caption": "Roof work / plant layout",
           "system": "HVAC"
         },
         {
-          "src": "hosp-10.jpg",
+          "src": "hosp-10.webp",
           "alt": "Roof work sheet showing the pumps, chillers and air handling units in 3D",
           "caption": "Roof work / pumps, chiller and AHU",
           "system": "HVAC"
         },
         {
-          "src": "hosp-11.jpg",
+          "src": "hosp-11.webp",
           "alt": "Ground floor equipment sheet with the ducted units, their models and cooling capacities",
           "caption": "Equipment work / ground floor",
           "system": "HVAC"
         },
         {
-          "src": "hosp-12.jpg",
+          "src": "hosp-12.webp",
           "alt": "Outdoor equipment sheet with the roof units, models and capacity ratios",
           "caption": "Outdoor equipment / roof",
           "system": "HVAC"
         },
         {
-          "src": "hosp-13.jpg",
+          "src": "hosp-13.webp",
           "alt": "VRF sheet for the roof system with key plan, notes and legend",
           "caption": "VRF / roof system",
           "system": "HVAC"
         },
         {
-          "src": "hosp-14.jpg",
+          "src": "hosp-14.webp",
           "alt": "Fire pumps room plan with the electric, diesel and jockey pumps, tank details and a 3D view of the pump room",
           "caption": "Fire pumps room / plan, tank and 3D",
           "system": "Firefighting"
         },
         {
-          "src": "hosp-15.jpg",
+          "src": "hosp-15.webp",
           "alt": "Pump detail sections showing the electric pump, jockey pump and diesel pump hookups with OS&Y gate valves, pressure relief valves and alarm check valves",
           "caption": "Pumps details / electric, diesel and jockey",
           "system": "Firefighting"
         },
         {
-          "src": "hosp-16.jpg",
+          "src": "hosp-16.webp",
           "alt": "Basement piping work sheet with the upright sprinkler network",
           "caption": "Basement piping / upright sprinklers",
           "system": "Firefighting"
         },
         {
-          "src": "hosp-17.jpg",
+          "src": "hosp-17.webp",
           "alt": "Ground floor piping work sheet with the pendant sprinkler network and zone control valve",
           "caption": "Ground floor piping / pendant sprinklers",
           "system": "Firefighting"
         },
         {
-          "src": "hosp-18.jpg",
+          "src": "hosp-18.webp",
           "alt": "Basement extinguisher layout with ABC dry chemical units, their capacity and distance from the floor",
           "caption": "Basement extinguishers / layout",
           "system": "Firefighting"
         },
         {
-          "src": "hosp-19.jpg",
+          "src": "hosp-19.webp",
           "alt": "Ground floor extinguisher layout, room by room, with 15.17 kg ABC dry chemical units 1.5 m from the floor",
           "caption": "Ground floor extinguishers / layout",
           "system": "Firefighting"
         },
         {
-          "src": "hosp-20.jpg",
+          "src": "hosp-20.webp",
           "alt": "Ground floor standpipe layout with Class 1 and Class 2 hose cabinet details",
           "caption": "Standpipes / hose cabinets",
           "system": "Firefighting"
         },
         {
-          "src": "hosp-21.jpg",
+          "src": "hosp-21.webp",
           "alt": "Hydraulic calculation sheet with the hose, sprinkler and overall network summaries",
           "caption": "Hydraulic calculations / hose and sprinkler",
           "system": "Firefighting"
@@ -161,25 +161,25 @@
       "cover": "cover-smart.jpg",
       "sheets": [
         {
-          "src": "smart-1.jpg",
+          "src": "smart-1.webp",
           "alt": "Firefighting pump room sheet: plan of the pump room, 3D view of the pumps and pipework, tank pipes and diesel pump hookups",
           "caption": "Firefighting pump room / 3D view, tank pipes, diesel pump hookups",
           "system": "Firefighting"
         },
         {
-          "src": "smart-2.jpg",
+          "src": "smart-2.webp",
           "alt": "Roof chiller plant sheet with the hydronic layout and chiller, AHU and pump hookup sections",
           "caption": "Roof chiller plant / layout and hookup sections",
           "system": "HVAC"
         },
         {
-          "src": "smart-3.jpg",
+          "src": "smart-3.webp",
           "alt": "Bathroom domestic water sheet: plan of the supply pipework and a 3D view of the bathroom",
           "caption": "Domestic water / bathroom plan and 3D",
           "system": "Plumbing"
         },
         {
-          "src": "smart-4.jpg",
+          "src": "smart-4.webp",
           "alt": "Bathroom drain sheet: drain pipe plan and a 3D view of the drainage",
           "caption": "Bathroom drains / plan and 3D",
           "system": "Plumbing"
@@ -202,37 +202,37 @@
       "cover": "cover-hadari.jpg",
       "sheets": [
         {
-          "src": "hadari-1.jpg",
+          "src": "hadari-1.webp",
           "alt": "Ground floor AC layout with fan coil units, duct routes and equipment schedules",
           "caption": "AC layout / ground floor",
           "system": "HVAC"
         },
         {
-          "src": "hadari-2.jpg",
+          "src": "hadari-2.webp",
           "alt": "Ground floor AC drain layout with condensate pipe routes and sizes",
           "caption": "AC drains / ground floor",
           "system": "Plumbing"
         },
         {
-          "src": "hadari-3.jpg",
+          "src": "hadari-3.webp",
           "alt": "3D view of the ductwork with duct sizes, airflow and air terminal connections",
           "caption": "AC work / 3D ductwork",
           "system": "HVAC"
         },
         {
-          "src": "hadari-4.jpg",
+          "src": "hadari-4.webp",
           "alt": "Ventilation work sheet with the extract and supply system in 3D",
           "caption": "Ventilation / 3D system",
           "system": "HVAC"
         },
         {
-          "src": "hadari-5.jpg",
+          "src": "hadari-5.webp",
           "alt": "Fresh air system sheet in 3D with fresh air ducts and grilles",
           "caption": "Fresh air / 3D system",
           "system": "HVAC"
         },
         {
-          "src": "hadari-6.jpg",
+          "src": "hadari-6.webp",
           "alt": "3D view of the AC condensate drain network with its legend",
           "caption": "AC drain work / 3D",
           "system": "Plumbing"
@@ -256,31 +256,31 @@
       "cover": "cover-lab.jpg",
       "sheets": [
         {
-          "src": "lab-1.jpg",
+          "src": "lab-1.webp",
           "alt": "Cooling load schedule for the second floor, one line per room with area, airflow and unit",
           "caption": "Cooling loads / second floor",
           "system": "HVAC"
         },
         {
-          "src": "lab-2.jpg",
+          "src": "lab-2.webp",
           "alt": "Second floor AC layout with ducted split units, duct sizes and airflow labels",
           "caption": "AC work / second floor",
           "system": "HVAC"
         },
         {
-          "src": "lab-3.jpg",
+          "src": "lab-3.webp",
           "alt": "Second floor ventilation plan with inline fans, exhaust ducts and airflow rates",
           "caption": "Ventilation / second floor",
           "system": "HVAC"
         },
         {
-          "src": "lab-4.jpg",
+          "src": "lab-4.webp",
           "alt": "Second floor refrigerant piping layout with pipe diameters and unit connections",
           "caption": "Piping work / second floor",
           "system": "HVAC"
         },
         {
-          "src": "lab-5.jpg",
+          "src": "lab-5.webp",
           "alt": "Drawing legend listing every symbol and abbreviation used on the set",
           "caption": "Legend / symbols and abbreviations",
           "system": "HVAC"

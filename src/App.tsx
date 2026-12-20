@@ -5,7 +5,7 @@ import grain from './textures/grain.png';
 
 type SystemName = 'HVAC' | 'Firefighting' | 'Plumbing';
 
-type Sheet = { src: string; alt: string; caption: string; system?: SystemName };
+type Sheet = { src: string; thumb?: string; alt: string; caption: string; system?: SystemName };
 
 type Role = {
     title: string;
@@ -63,7 +63,7 @@ import summariesData from './content/summaries.json';
 // folder is bundled here and keyed by its name, so a new project sheet or cover only needs the
 // file plus its name in the JSON.
 const images: Record<string, string> = Object.fromEntries(
-    Object.entries(import.meta.glob('./photos/*.{jpg,jpeg,png}', { eager: true, import: 'default' })).map(
+    Object.entries(import.meta.glob('./photos/*.{jpg,jpeg,png,webp}', { eager: true, import: 'default' })).map(
         ([path, url]) => [path.replace('./photos/', ''), url as string],
     ),
 );
@@ -75,7 +75,12 @@ const languages = cvData.languages as { name: string; level: string }[];
 const alsoDesigned = cvData.alsoDesigned as string[];
 const projects: Project[] = (projectsData.projects as unknown as Project[]).map((project) => ({
     ...project,
-    sheets: project.sheets.map((sheet) => ({ ...sheet, src: images[sheet.src] ?? sheet.src })),
+    sheets: project.sheets.map((sheet) => ({
+        ...sheet,
+        src: images[sheet.src] ?? sheet.src,
+        // The grid draws the small copy; the viewer asks for the full sheet only when it opens.
+        thumb: images[sheet.src.replace(/\.(jpg|webp)$/, '-t.webp')] ?? images[sheet.src] ?? sheet.src,
+    })),
 }));
 const services = servicesData as { intro: string; items: { title: string; text: string; tools: string[] }[] };
 const toolbox = toolsData as { intro: string; items: { name: string; use: string }[] };
@@ -872,7 +877,7 @@ function ProjectView({
                                     onClick={() => onOpenSheet(project.sheets.indexOf(item))}
                                     aria-label={`Open the ${item.caption} sheet full screen`}
                                 >
-                                    <img src={item.src} alt={item.alt} loading="lazy" />
+                                    <img src={item.thumb ?? item.src} alt={item.alt} loading="lazy" decoding="async" />
                                     <span>{item.caption}</span>
                                 </button>
                             ))}
