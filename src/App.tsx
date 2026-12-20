@@ -23,8 +23,12 @@ type Role = {
     tags: string[];
 };
 
-const projectSystems = (project: Project): SystemName[] =>
-    project.systems ?? Array.from(new Set(project.sheets.map((item) => item.system).filter(Boolean) as SystemName[]));
+const SYSTEM_ORDER: SystemName[] = ['HVAC', 'Firefighting', 'Plumbing'];
+
+// The trades a project can be filtered by come from its sheets, not from its description: a chip
+// only exists when at least one sheet belongs to that trade.
+const sheetSystems = (project: Project): SystemName[] =>
+    SYSTEM_ORDER.filter((system) => project.sheets.some((item) => item.system === system));
 
 const countWord = (n: number) => ['No', 'One', 'Two', 'Three', 'Four', 'Five'][n] ?? String(n);
 
@@ -771,6 +775,11 @@ function ProjectView({
     // A project with no sheets yet shows only its copy and tags: the card image never stands in.
     const kind = sheet ? sheet.caption.split(' / ')[0] : project.scope.split(' / ')[0];
     const closeRef = React.useRef<HTMLButtonElement>(null);
+    // Filtering the sheets is view state only: it never touches history, so back still closes the project.
+    const [sheetFilter, setSheetFilter] = React.useState<'All' | SystemName>('All');
+    const systems = sheetSystems(project);
+    const canFilter = systems.length > 1;
+    const shown = sheetFilter === 'All' ? project.sheets : project.sheets.filter((item) => item.system === sheetFilter);
 
     // Esc closes, and closing hands focus back to the card that opened it.
     React.useEffect(() => {
@@ -812,13 +821,35 @@ function ProjectView({
                         <span className="pview-sheets-h">
                             Sheets <i aria-hidden="true">/ {project.sheets.length}</i>
                         </span>
-                        <div className="pview-strip">
-                            {project.sheets.map((item, index) => (
+                        {canFilter && (
+                            <div className="sheet-filter" role="group" aria-label="Show only one trade">
+                                {(['All', ...systems] as const).map((option) => (
+                                    <button
+                                        key={option}
+                                        type="button"
+                                        aria-pressed={sheetFilter === option}
+                                        className={sheetFilter === option ? 'is-on' : undefined}
+                                        onClick={() => setSheetFilter(option)}
+                                    >
+                                        {option}
+                                    </button>
+                                ))}
+                            </div>
+                        )}
+                        {canFilter && (
+                            <span className="sheet-count" aria-live="polite">
+                                {sheetFilter === 'All'
+                                    ? `All ${shown.length} sheets`
+                                    : `${sheetFilter} · ${shown.length} of ${project.sheets.length} sheets`}
+                            </span>
+                        )}
+                        <div className={`pview-strip${shown.length === 1 && project.sheets.length > 1 ? ' is-single' : ''}`}>
+                            {shown.map((item) => (
                                 <button
                                     key={item.src}
                                     type="button"
                                     className="pview-thumb"
-                                    onClick={() => onOpenSheet(index)}
+                                    onClick={() => onOpenSheet(project.sheets.indexOf(item))}
                                     aria-label={`Open the ${item.caption} sheet full screen`}
                                 >
                                     <img src={item.src} alt={item.alt} loading="lazy" />
@@ -836,11 +867,13 @@ function ProjectView({
                                 <li key={point}>{point}</li>
                             ))}
                         </ul>
-                        <ul className="chips pview-sys">
-                            {projectSystems(project).map((system) => (
-                                <li key={system}>{system}</li>
-                            ))}
-                        </ul>
+                        {!canFilter && systems.length > 0 && (
+                            <ul className="chips pview-sys">
+                                {systems.map((system) => (
+                                    <li key={system}>{system}</li>
+                                ))}
+                            </ul>
+                        )}
                         <div className="pview-meta">
                             <span>{kind}</span>
                             <span>{project.year}</span>
@@ -1164,14 +1197,8 @@ export function App() {
     useSleepOffscreen();
     const [viewerProject, setViewerProject] = React.useState<Project | null>(null);
     const [openProject, setOpenProject] = React.useState<Project | null>(null);
-    // The trade filter above the cards. It only filters the list; it never touches history.
-    const [workFilter, setWorkFilter] = React.useState<'All' | SystemName>('All');
-    const visibleProjects =
-        workFilter === 'All' ? projects : projects.filter((project) => projectSystems(project).includes(workFilter));
-    const workCount =
-        workFilter === 'All'
-            ? `${countWord(visibleProjects.length)} projects`
-            : `${workFilter} · ${visibleProjects.length} of ${projects.length}`;
+    // The summaries chapter opens as three closed rows; one row opens at a time.
+    const [openSet, setOpenSet] = React.useState<string | null>(null);
     // Every layer we open pushes one history entry, so a back press (mouse, Android gesture, iOS
     // swipe) closes the topmost layer instead of leaving the site. Closing with X or Esc pops the
     // same entry through `closingRef`, so history never grows junk entries.
@@ -1528,34 +1555,14 @@ export function App() {
                         <div className="sec-head rv">
                             <span className="sec-num"><b>02</b><i aria-hidden="true">/ 06</i></span>
                             <h2>Selected work</h2>
-                            <span className="sec-meta">{workCount}</span>
+                            <span className="sec-meta">{countWord(projects.length)} projects</span>
                         </div>
                         <p className="sec-note rv">
                             Drawn in Revit and AutoCAD during MEP training and design work. Open a project to see
                             the sheets.
                         </p>
-                        <div className="work-filter rv" role="group" aria-label="Filter projects by system">
-                            {(['All', 'HVAC', 'Firefighting', 'Plumbing'] as const).map((option) => (
-                                <button
-                                    key={option}
-                                    type="button"
-                                    aria-pressed={workFilter === option}
-                                    className={workFilter === option ? 'is-on' : undefined}
-                                    onClick={() => setWorkFilter(option)}
-                                >
-                                    {option}
-                                </button>
-                            ))}
-                            <span className="work-count">{workCount}</span>
-                        </div>
-                        <span className="work-live" aria-live="polite">{workCount}</span>
-                        {visibleProjects.length === 0 ? (
-                            <p className="work-empty">
-                                Nothing in {workFilter} yet. <button type="button" onClick={() => setWorkFilter('All')}>Show all three</button>
-                            </p>
-                        ) : (
                         <div className="work-grid">
-                            {visibleProjects.map((project, index) => (
+                            {projects.map((project, index) => (
                                 <ProjectCard
                                     key={project.number}
                                     project={project}
@@ -1567,7 +1574,6 @@ export function App() {
                                 />
                             ))}
                         </div>
-                        )}
                         {openProject && (
                             <ProjectView
                                 project={openProject}
@@ -1636,9 +1642,13 @@ export function App() {
                         </div>
                         <p className="sec-note rv">{summaries.intro}</p>
                         <div className="notes">
-                            {summaries.sets.map((set, setIndex) => (
-                                <article className="note-set rv" key={set.id}>
-                                    <div className="note-head">
+                            {summaries.sets.map((set, setIndex) => {
+                                const hasFiles = set.files.length > 0;
+                                const isOpen = hasFiles && openSet === set.id;
+                                const panelId = `summary-set-${set.id}`;
+                                const headId = `summary-head-${set.id}`;
+                                const head = (
+                                    <>
                                         <span className="note-set-no">
                                             Set {String(setIndex + 1).padStart(2, '0')}
                                         </span>
@@ -1646,55 +1656,84 @@ export function App() {
                                             <h3>{set.name}</h3>
                                             <p className="note-scope">{set.scope}</p>
                                         </div>
-                                        {set.files.length > 0 && (
-                                            <span className="note-count">
-                                                {set.files.length} {set.files.length === 1 ? 'file' : 'files'}
-                                            </span>
+                                        <span className="note-count">
+                                            {hasFiles
+                                                ? `${set.files.length} ${set.files.length === 1 ? 'file' : 'files'}`
+                                                : 'No files yet'}
+                                        </span>
+                                        {hasFiles && <span className="note-chev" aria-hidden="true" />}
+                                    </>
+                                );
+                                return (
+                                    <article
+                                        className={`note-set rv${isOpen ? ' is-open' : ''}`}
+                                        key={set.id}
+                                    >
+                                        {hasFiles ? (
+                                            <button
+                                                type="button"
+                                                className="note-head"
+                                                id={headId}
+                                                aria-expanded={isOpen}
+                                                aria-controls={panelId}
+                                                onClick={() => setOpenSet(isOpen ? null : set.id)}
+                                            >
+                                                {head}
+                                            </button>
+                                        ) : (
+                                            <div className="note-head note-head--static">{head}</div>
                                         )}
-                                    </div>
-                                    {set.files.length > 0 ? (
-                                        <ul className="note-list">
-                                            {set.files.map((file, fileIndex) => {
-                                                const href = `${import.meta.env.BASE_URL}summaries/${file.file}`;
-                                                return (
-                                                    <li className="note-row" key={file.file}>
-                                                        <span className="note-no">
-                                                            {String(fileIndex + 1).padStart(2, '0')}
-                                                        </span>
-                                                        <span className="note-text">
-                                                            <span className="note-title">{file.title}</span>
-                                                            <span className="note-meta">
-                                                                PDF · {file.pages} pages
-                                                            </span>
-                                                        </span>
-                                                        <span className="note-act">
-                                                            <a
-                                                                className="btn btn-sm"
-                                                                href={href}
-                                                                target="_blank"
-                                                                rel="noopener noreferrer"
-                                                                aria-label={`Open ${file.title}`}
-                                                            >
-                                                                Open <span aria-hidden="true">↗</span>
-                                                            </a>
-                                                            <a
-                                                                className="btn btn-sm btn-ghost"
-                                                                href={href}
-                                                                download={`${file.title}.pdf`}
-                                                                aria-label={`Download ${file.title}`}
-                                                            >
-                                                                Download <span aria-hidden="true">↓</span>
-                                                            </a>
-                                                        </span>
-                                                    </li>
-                                                );
-                                            })}
-                                        </ul>
-                                    ) : (
-                                        <p className="note-empty">No summaries published in this set yet.</p>
-                                    )}
-                                </article>
-                            ))}
+                                        {hasFiles && (
+                                            <div
+                                                className="note-panel"
+                                                id={panelId}
+                                                role="region"
+                                                aria-labelledby={headId}
+                                            >
+                                                <div className="note-panel-in">
+                                                    <ul className="note-list">
+                                                        {set.files.map((file, fileIndex) => {
+                                                            const href = `${import.meta.env.BASE_URL}summaries/${file.file}`;
+                                                            return (
+                                                                <li className="note-row" key={file.file}>
+                                                                    <span className="note-no">
+                                                                        {String(fileIndex + 1).padStart(2, '0')}
+                                                                    </span>
+                                                                    <span className="note-text">
+                                                                        <span className="note-title">{file.title}</span>
+                                                                        <span className="note-meta">
+                                                                            PDF · {file.pages} pages
+                                                                        </span>
+                                                                    </span>
+                                                                    <span className="note-act">
+                                                                        <a
+                                                                            className="btn btn-sm"
+                                                                            href={href}
+                                                                            target="_blank"
+                                                                            rel="noopener noreferrer"
+                                                                            aria-label={`Open ${file.title}`}
+                                                                        >
+                                                                            Open <span aria-hidden="true">↗</span>
+                                                                        </a>
+                                                                        <a
+                                                                            className="btn btn-sm btn-ghost"
+                                                                            href={href}
+                                                                            download={`${file.title}.pdf`}
+                                                                            aria-label={`Download ${file.title}`}
+                                                                        >
+                                                                            Download <span aria-hidden="true">↓</span>
+                                                                        </a>
+                                                                    </span>
+                                                                </li>
+                                                            );
+                                                        })}
+                                                    </ul>
+                                                </div>
+                                            </div>
+                                        )}
+                                    </article>
+                                );
+                            })}
                         </div>
                     </section>
 
