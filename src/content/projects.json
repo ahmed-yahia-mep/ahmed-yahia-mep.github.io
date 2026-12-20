@@ -12,6 +12,7 @@
         "Ventilation design for critical spaces: airflow rates and pressure regimes per room",
         "Ductwork and equipment layouts issued as sheeted drawings"
       ],
+      "cover": "post3-0.jpg",
       "sheets": [
         {
           "src": "post3-0.jpg",
@@ -39,6 +40,7 @@
         "AC drain layout for the same floor, drawn separately from the supply side",
         "Revit and BIM workflow, from model to plotted sheet"
       ],
+      "cover": "post2-0.jpg",
       "sheets": [
         {
           "src": "post2-0.jpg",
@@ -66,6 +68,7 @@
         "Firefighting pump room: diesel pump, tank piping and valves",
         "Domestic water: bathroom system layout and 3D view"
       ],
+      "cover": "post5-1.jpg",
       "sheets": [
         {
           "src": "post5-1.jpg",

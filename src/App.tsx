@@ -31,6 +31,9 @@ type Project = {
     place: string;
     blurb: string;
     points: string[];
+    // Card image. A filename resolved by the `images` map below, or any path under public/.
+    // Swapping the card picture is this one line in src/content/projects.json.
+    cover?: string;
     sheets: Sheet[];
 };
 
@@ -746,204 +749,146 @@ function SheetViewer({
     );
 }
 
-function ProjectRow({
+// The project itself. The first sheet is the hero and the biggest thing on screen; the rest of the
+// sheets stay one tap away, and a sheet tap hands it to the full-screen viewer, where it gets read.
+function ProjectView({
     project,
-    open,
-    onToggle,
-    index,
+    onOpenSheet,
+    onClose,
 }: {
     project: Project;
-    open: boolean;
-    onToggle: () => void;
-    index: number;
+    onOpenSheet: (index: number) => void;
+    onClose: () => void;
 }) {
-    const [active, setActive] = React.useState(0);
-    const [viewer, setViewer] = React.useState<number | null>(null);
-    // Only the systems this project actually has drawings for are offered, in a fixed order.
-    const systems = React.useMemo(() => {
-        const order: SystemName[] = ['HVAC', 'Firefighting', 'Plumbing'];
-        const present = new Set(project.sheets.map((item) => item.system).filter(Boolean) as SystemName[]);
-        return order.filter((name) => present.has(name));
-    }, [project]);
-    const [system, setSystem] = React.useState<SystemName | null>(systems[0] ?? null);
-    const sheets = React.useMemo(
-        () => (system ? project.sheets.filter((item) => item.system === system) : project.sheets),
-        [project, system],
-    );
-    const shown = sheets.length ? sheets : project.sheets;
-    const current = Math.min(active, shown.length - 1);
-    const sheet = shown[current];
-    const panelId = `work-panel-${project.number}`;
+    const sheet = project.sheets[0];
+    const kind = sheet.caption.split(' / ')[0];
+    const closeRef = React.useRef<HTMLButtonElement>(null);
 
-    const step = React.useCallback(
-        (delta: number) => setActive((i) => Math.min(shown.length - 1, Math.max(0, i + delta))),
-        [shown.length],
-    );
+    // Esc closes, and closing hands focus back to the card that opened it.
+    React.useEffect(() => {
+        const previous = document.activeElement as HTMLElement | null;
+        const timer = window.setTimeout(() => closeRef.current?.focus(), 40);
+        const onKey = (event: KeyboardEvent) => {
+            if (event.key !== 'Escape') return;
+            event.preventDefault();
+            onClose();
+        };
+        document.addEventListener('keydown', onKey);
+        return () => {
+            window.clearTimeout(timer);
+            document.removeEventListener('keydown', onKey);
+            previous?.focus?.();
+        };
+    }, [onClose]);
 
-    // Swiping across the drawing moves to the next or previous sheet, the same as the arrows.
-    const touchStart = React.useRef<{ x: number; y: number } | null>(null);
-    const onTouchStart = (event: React.TouchEvent) => {
-        const point = event.touches[0];
-        touchStart.current = point ? { x: point.clientX, y: point.clientY } : null;
-    };
-    const onTouchEnd = (event: React.TouchEvent) => {
-        const start = touchStart.current;
-        touchStart.current = null;
-        const point = event.changedTouches[0];
-        if (!start || !point) return;
-        const dx = point.clientX - start.x;
-        const dy = point.clientY - start.y;
-        if (Math.abs(dx) < 45 || Math.abs(dx) <= Math.abs(dy)) return;
-        step(dx < 0 ? 1 : -1);
-    };
+    return createPortal(
+        <div className="pview" role="dialog" aria-modal="true" aria-label={project.name}>
+            <button type="button" className="pview-bg" aria-label="Close project" onClick={onClose} />
+            <div className="pview-panel">
+                <div className="pview-bar">
+                    <span className="pview-file">{project.number}</span>
+                    <span className="pview-title">{project.name}</span>
+                    <button
+                        ref={closeRef}
+                        type="button"
+                        className="pview-close"
+                        onClick={onClose}
+                        aria-label={`Close ${project.name}`}
+                    >
+                        <span aria-hidden="true">✕</span>
+                    </button>
+                </div>
+                <div className="pview-body">
+                    <button
+                        type="button"
+                        className="pview-hero"
+                        onClick={() => onOpenSheet(0)}
+                        aria-label={`Open the ${sheet.caption} sheet full screen`}
+                    >
+                        <img src={sheet.src} alt={sheet.alt} />
+                        <span className="pview-hero-tag">
+                            {sheet.caption}
+                            <i aria-hidden="true">⤢</i>
+                        </span>
+                    </button>
 
-    return (
-        <article className={`job rv ${open ? 'is-open' : ''}`} style={{ ['--i' as string]: index }}>
-            <h3 className="job-head">
-                <button
-                    type="button"
-                    className="job-btn"
-                    aria-expanded={open}
-                    aria-controls={panelId}
-                    onClick={onToggle}
-                >
-                    <span className="job-num">{project.number}</span>
-                    <span className="job-name">{project.name}</span>
-                    <span className="job-scope">{project.scope}</span>
-                    <span className="job-year">{project.year}</span>
-                    <span className="job-toggle" aria-hidden="true">
-                        <i />
-                        <i />
-                    </span>
-                </button>
-            </h3>
-            <div className="job-panel" id={panelId}>
-                <div className="job-grid">
-                    <div className="job-visual">
-                        <div className="sheet">
-                            {systems.length > 1 && (
-                                <div className="sys-row" role="group" aria-label={`Systems shown in ${project.name}`}>
-                                    <span className="sys-label">System</span>
-                                    {systems.map((name) => (
-                                        <button
-                                            key={name}
-                                            type="button"
-                                            className={`sys-chip ${name === system ? 'is-on' : ''}`}
-                                            aria-pressed={name === system}
-                                            onClick={() => {
-                                                setSystem(name);
-                                                setActive(0);
-                                            }}
-                                        >
-                                            {name}
-                                        </button>
-                                    ))}
-                                </div>
-                            )}
-                            <div className="sheet-bar">
-                                <span className="sheet-file">Sheet {project.number}.{current + 1}</span>
-                                <span className="sheet-no">
-                                    {current + 1} / {shown.length} sheets
-                                </span>
-                            </div>
-                            <div className="sheet-body" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
-                                <button
-                                    type="button"
-                                    className="sheet-open"
-                                    onClick={() => setViewer(current)}
-                                    aria-label={`Open sheet ${project.number}.${current + 1} full screen`}
-                                >
-                                    <img key={sheet.src} src={sheet.src} alt={sheet.alt} loading="lazy" />
-                                    <span className="sheet-zoom" aria-hidden="true">
-                                        <i>⤢</i> Enlarge
-                                    </span>
-                                </button>
-                                <span className="sheet-tag" aria-hidden="true">
-                                    <i>{project.number}</i>
-                                    <b>{project.name}</b>
-                                </span>
-                                <span className="sheet-scan" aria-hidden="true" />
-                                {project.sheets.length > 1 && (
-                                    <>
-                                        <button
-                                            type="button"
-                                            className="sheet-nav prev"
-                                            aria-label={`Previous sheet in ${project.name}`}
-                                            onClick={() => step(-1)}
-                                            disabled={current === 0}
-                                        >
-                                            <span aria-hidden="true">‹</span>
-                                        </button>
-                                        <button
-                                            type="button"
-                                            className="sheet-nav next"
-                                            aria-label={`Next sheet in ${project.name}`}
-                                            onClick={() => step(1)}
-                                            disabled={current === shown.length - 1}
-                                        >
-                                            <span aria-hidden="true">›</span>
-                                        </button>
-                                    </>
-                                )}
-                            </div>
-                            <div className="sheet-foot">
-                                <span>{sheet.caption}</span>
-                                <span>{project.place} · {project.year}</span>
-                            </div>
+                    <div className="pview-copy">
+                        <h3>What I did</h3>
+                        <ul>
+                            {project.points.map((point) => (
+                                <li key={point}>{point}</li>
+                            ))}
+                        </ul>
+                        <div className="pview-meta">
+                            <span>{kind}</span>
+                            <span>{project.year}</span>
+                            <span>{project.place}</span>
                         </div>
-                        {shown.length > 1 && (
-                            <div className="tabs" role="group" aria-label={`Sheets for ${project.name}`}>
-                                {shown.map((item, itemIndex) => (
-                                    <button
-                                        key={item.caption}
-                                        type="button"
-                                        className={`tab ${itemIndex === current ? 'is-on' : ''}`}
-                                        aria-pressed={itemIndex === current}
-                                        onClick={() => setActive(itemIndex)}
-                                    >
-                                        {project.number}.{itemIndex + 1}
-                                    </button>
-                                ))}
-                            </div>
-                        )}
                     </div>
-                    <div className="job-spec">
-                        <div className="spec-row">
-                            <span className="spec-label">Year</span>
-                            <span className="spec-value">{project.year}</span>
-                        </div>
-                        <p className="job-blurb">{project.blurb}</p>
-                        <div className="spec-row">
-                            <span className="spec-label">Deliverables</span>
-                            <ul className="deliv">
-                                {project.points.map((point, pointIndex) => (
-                                    <li key={point}>
-                                        <span className="deliv-no">
-                                            {project.number}.{pointIndex + 1}
-                                        </span>
-                                        <span>{point}</span>
-                                    </li>
-                                ))}
-                            </ul>
+
+                    <div className="pview-sheets">
+                        <span className="pview-sheets-h">
+                            Sheets <i aria-hidden="true">/ {project.sheets.length}</i>
+                        </span>
+                        <div className="pview-strip">
+                            {project.sheets.map((item, index) => (
+                                <button
+                                    key={item.src}
+                                    type="button"
+                                    className="pview-thumb"
+                                    onClick={() => onOpenSheet(index)}
+                                    aria-label={`Open the ${item.caption} sheet full screen`}
+                                >
+                                    <img src={item.src} alt="" loading="lazy" />
+                                    <span>{item.caption}</span>
+                                </button>
+                            ))}
                         </div>
                     </div>
                 </div>
             </div>
-            {viewer !== null && (
-                <SheetViewer
-                    project={{ ...project, sheets: shown }}
-                    index={viewer}
-                    onIndex={(next) => {
-                        setViewer(next);
-                        setActive(next);
-                    }}
-                    onClose={() => setViewer(null)}
-                />
-            )}
-        </article>
+        </div>,
+        document.body,
     );
 }
 
+function ProjectCard({
+    project,
+    index,
+    onOpen,
+}: {
+    project: Project;
+    index: number;
+    onOpen: (project: Project) => void;
+}) {
+    const sheet = project.sheets[0];
+    const coverSrc = project.cover ? images[project.cover] ?? project.cover : sheet.src;
+    const kind = sheet.caption.split(' / ')[0];
+    return (
+        <button
+            type="button"
+            className="work-card rv"
+            style={{ ['--i' as string]: index }}
+            onClick={() => onOpen(project)}
+            aria-label={`${project.name}: open the drawings`}
+        >
+            <img src={coverSrc} alt={sheet.alt} loading="lazy" />
+            <span className="work-card-scrim" aria-hidden="true" />
+            <span className="work-card-txt">
+                <span className="work-card-num">
+                    {project.number} <i aria-hidden="true">/ {project.sheets.length} sheets</i>
+                </span>
+                <span className="work-card-name">{project.name}</span>
+                <span className="work-card-line">
+                    {kind} · {project.year}
+                </span>
+            </span>
+            <span className="work-card-open" aria-hidden="true">
+                ⤢
+            </span>
+        </button>
+    );
+}
 function ContactPanel({ open, onClose }: { open: boolean; onClose: () => void }) {
     const panelRef = React.useRef<HTMLDivElement | null>(null);
     const closeRef = React.useRef<HTMLButtonElement | null>(null);
@@ -1215,7 +1160,9 @@ export function App() {
     useScrollGlow();
     useScrollStage();
     useSleepOffscreen();
-    const [openProject, setOpenProject] = React.useState('01');
+    const [viewerProject, setViewerProject] = React.useState<Project | null>(null);
+    const [openProject, setOpenProject] = React.useState<Project | null>(null);
+    const [viewerIndex, setViewerIndex] = React.useState(0);
     const [menu, setMenu] = React.useState(false);
     const [contact, setContact] = React.useState(false);
     const closeContact = React.useCallback(() => setContact(false), []);
@@ -1553,19 +1500,34 @@ export function App() {
                             Drawn in Revit and AutoCAD during MEP training and design work. Open a project to see
                             the sheets.
                         </p>
-                        <div className="jobs">
+                        <div className="work-grid">
                             {projects.map((project, index) => (
-                                <ProjectRow
+                                <ProjectCard
                                     key={project.number}
                                     project={project}
                                     index={index}
-                                    open={openProject === project.number}
-                                    onToggle={() =>
-                                        setOpenProject(openProject === project.number ? '' : project.number)
-                                    }
+                                    onOpen={(chosen) => setOpenProject(chosen)}
                                 />
                             ))}
                         </div>
+                        {openProject && (
+                            <ProjectView
+                                project={openProject}
+                                onOpenSheet={(index) => {
+                                    setViewerIndex(index);
+                                    setViewerProject(openProject);
+                                }}
+                                onClose={() => setOpenProject(null)}
+                            />
+                        )}
+                        {viewerProject && (
+                            <SheetViewer
+                                project={viewerProject}
+                                index={viewerIndex}
+                                onIndex={setViewerIndex}
+                                onClose={() => setViewerProject(null)}
+                            />
+                        )}
                     </section>
 
                     <section className="sec" id="services">
