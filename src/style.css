@@ -125,7 +125,11 @@ main.file-card {
 
 .bg-grid {
     position: absolute;
-    inset: 0;
+    /* A page-sized layer. It used to drift by animating background-position, which
+       repaints the whole document layer on every frame; it now drifts on a transform,
+       which the compositor moves without touching a pixel. The extra 72px of bleed
+       keeps the grid covering the edges while it moves. */
+    inset: -72px;
     z-index: 0;
     pointer-events: none;
     background-image:
@@ -134,6 +138,7 @@ main.file-card {
     background-size: 72px 72px;
     -webkit-mask-image: radial-gradient(ellipse 110% 75% at 50% 0%, #000 25%, transparent 82%);
     mask-image: radial-gradient(ellipse 110% 75% at 50% 0%, #000 25%, transparent 82%);
+    will-change: transform;
     animation: gridShift 60s linear infinite;
 }
 
@@ -167,6 +172,7 @@ main,
     transform: translate3d(-50%, -50%, 0);
     background: radial-gradient(circle, rgba(70, 130, 255, 0.18), rgba(40, 90, 220, 0.07) 45%, transparent 68%);
     filter: blur(18px);
+    will-change: transform, opacity;
     transition: opacity 0.6s var(--ease);
 }
 
@@ -181,6 +187,7 @@ main,
     z-index: -1;
     background: radial-gradient(circle, rgba(61, 123, 255, 0.28), transparent 66%);
     filter: blur(80px);
+    will-change: transform;
     animation: drift 20s ease-in-out infinite;
 }
 
@@ -615,6 +622,7 @@ button.hero-cta {
     pointer-events: none;
     filter: blur(70px);
     z-index: -1;
+    will-change: transform;
 }
 
 .glow.g1 {
@@ -738,6 +746,7 @@ button.hero-cta {
     z-index: 0;
     background: conic-gradient(from 0deg, rgba(61, 123, 255, 0) 0deg, rgba(61, 123, 255, 0.5) 90deg, rgba(61, 123, 255, 0) 200deg, rgba(122, 167, 255, 0.35) 300deg, rgba(61, 123, 255, 0) 360deg);
     filter: blur(26px);
+    will-change: transform;
     animation: spin 24s linear infinite;
     opacity: 0.75;
 }
@@ -934,6 +943,7 @@ button.hero-cta {
     position: absolute;
     inset: -12%;
     background: radial-gradient(36% 38% at 62% 46%, rgba(61, 123, 255, 0.17), transparent 72%);
+    will-change: transform;
     animation: glow-drift 20s ease-in-out infinite alternate;
 }
 
@@ -1471,6 +1481,7 @@ html[data-theme='light'] .sys-chip.is-on {
     height: 34%;
     top: -34%;
     background: linear-gradient(180deg, transparent, rgba(122, 167, 255, 0.16), transparent);
+    will-change: transform;
     animation: scan 5.5s linear infinite;
     pointer-events: none;
 }
@@ -1853,10 +1864,10 @@ html[data-theme='light'] .sys-chip.is-on {
 
 @keyframes scan {
     0% {
-        top: -34%;
+        transform: translateY(0);
     }
     100% {
-        top: 100%;
+        transform: translateY(394%);
     }
 }
 
@@ -1873,7 +1884,7 @@ html[data-theme='light'] .sys-chip.is-on {
 
 @keyframes gridShift {
     to {
-        background-position: 72px 72px, 72px 72px;
+        transform: translate3d(72px, 72px, 0);
     }
 }
 
@@ -4550,6 +4561,13 @@ html[data-theme='light'] .cta-bar {
     }
 }
 
+
+/* A chapter that is off screen has its endless loops paused: paused animations do not
+   tick, so they stop costing a style recalc and a repaint on every frame. */
+[data-asleep] *,
+[data-asleep] {
+    animation-play-state: paused !important;
+}
 
 /* ---------- floating call to action (desktop) ----------
    One pill in the bottom-right corner, neon rather than flat: a bright rim, a blue halo

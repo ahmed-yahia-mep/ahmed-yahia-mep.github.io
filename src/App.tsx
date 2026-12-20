@@ -1065,27 +1065,64 @@ function StickyCta({ open, onOpen }: { open: boolean; onOpen: () => void }) {
 // Desktop only: one floating pill in the bottom-right corner. It arrives once the reader
 // has left the hero and steps out of the way for the footer, so it never covers the last
 // thing on the page. Phones keep the full-width bar instead of this.
+// The endless decorative loops (drifting glows, the spinning halo, the sheet scan) keep
+// re-styling and re-rastering their layers on every frame, on every chapter, whether or
+// not anyone can see them. A chapter that is off screen has its animations paused: the
+// motion is identical where it is watched, and the frames it used to cost are gone.
+function useSleepOffscreen() {
+    React.useEffect(() => {
+        const nodes = Array.from(document.querySelectorAll<HTMLElement>('.hero, .sec, .ft'));
+        if (!nodes.length || !('IntersectionObserver' in window)) return;
+        const io = new IntersectionObserver(
+            (entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) entry.target.removeAttribute('data-asleep');
+                    else entry.target.setAttribute('data-asleep', '');
+                });
+            },
+            { rootMargin: '300px 0px' }
+        );
+        nodes.forEach((node) => io.observe(node));
+        return () => io.disconnect();
+    }, []);
+}
+
 function FloatingCta({ open, onOpen }: { open: boolean; onOpen: () => void }) {
     const [live, setLive] = React.useState(false);
 
     React.useEffect(() => {
         const foot = document.querySelector('.ft');
         let frame = 0;
+        let settle = 0;
+        // The footer's position is measured once and re-measured when the page settles,
+        // not on every scroll frame: a rect read inside a scroll frame forces a fresh
+        // layout of the whole page, which is exactly what makes scrolling stutter.
+        let footTopDoc = Number.POSITIVE_INFINITY;
+        const cache = () => {
+            footTopDoc = foot
+                ? foot.getBoundingClientRect().top + (window.scrollY || 0)
+                : Number.POSITIVE_INFINITY;
+        };
         const measure = () => {
             frame = 0;
             const y = window.scrollY || document.documentElement.scrollTop || 0;
-            const footTop = foot ? foot.getBoundingClientRect().top : Number.POSITIVE_INFINITY;
-            setLive(y > 120 && footTop > window.innerHeight - 150);
+            setLive(y > 120 && footTopDoc - y > window.innerHeight - 150);
         };
         const onScroll = () => {
             if (!frame) frame = window.requestAnimationFrame(measure);
+            window.clearTimeout(settle);
+            settle = window.setTimeout(cache, 200);
         };
+        cache();
         measure();
         window.addEventListener('scroll', onScroll, { passive: true });
         window.addEventListener('resize', onScroll);
+        window.addEventListener('load', cache);
         return () => {
             window.removeEventListener('scroll', onScroll);
             window.removeEventListener('resize', onScroll);
+            window.removeEventListener('load', cache);
+            window.clearTimeout(settle);
             if (frame) window.cancelAnimationFrame(frame);
         };
     }, []);
@@ -1114,6 +1151,7 @@ export function App() {
     useReveal();
     useScrollGlow();
     useScrollStage();
+    useSleepOffscreen();
     const [openProject, setOpenProject] = React.useState('01');
     const [menu, setMenu] = React.useState(false);
     const [contact, setContact] = React.useState(false);
