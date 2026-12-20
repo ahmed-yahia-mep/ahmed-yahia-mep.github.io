@@ -40,6 +40,9 @@ type Project = {
     // Card image. A filename resolved by the `images` map below, or any path under public/.
     // Swapping the card picture is this one line in src/content/projects.json.
     cover?: string;
+    // What the cover crop actually shows, printed under the name on the card. Falls back to the
+    // first sheet's caption when a project leaves it out.
+    coverCaption?: string;
     sheets: Sheet[];
 };
 
@@ -898,7 +901,7 @@ function ProjectCard({
 }) {
     const sheet = project.sheets[0];
     const coverSrc = project.cover ? images[project.cover] ?? project.cover : sheet.src;
-    const kind = sheet.caption.split(' / ')[0];
+    const kind = project.coverCaption ?? sheet.caption.split(' / ')[0];
     return (
         <button
             type="button"
