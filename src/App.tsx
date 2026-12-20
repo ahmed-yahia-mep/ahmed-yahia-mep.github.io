@@ -1168,6 +1168,10 @@ export function App() {
     const [workFilter, setWorkFilter] = React.useState<'All' | SystemName>('All');
     const visibleProjects =
         workFilter === 'All' ? projects : projects.filter((project) => projectSystems(project).includes(workFilter));
+    const workCount =
+        workFilter === 'All'
+            ? `${countWord(visibleProjects.length)} projects`
+            : `${workFilter} · ${visibleProjects.length} of ${projects.length}`;
     // Every layer we open pushes one history entry, so a back press (mouse, Android gesture, iOS
     // swipe) closes the topmost layer instead of leaving the site. Closing with X or Esc pops the
     // same entry through `closingRef`, so history never grows junk entries.
@@ -1524,11 +1528,7 @@ export function App() {
                         <div className="sec-head rv">
                             <span className="sec-num"><b>02</b><i aria-hidden="true">/ 06</i></span>
                             <h2>Selected work</h2>
-                            <span className="sec-meta">
-                                {workFilter === 'All'
-                                    ? `${countWord(visibleProjects.length)} projects`
-                                    : `${workFilter} · ${visibleProjects.length} of ${projects.length}`}
-                            </span>
+                            <span className="sec-meta">{workCount}</span>
                         </div>
                         <p className="sec-note rv">
                             Drawn in Revit and AutoCAD during MEP training and design work. Open a project to see
@@ -1546,7 +1546,9 @@ export function App() {
                                     {option}
                                 </button>
                             ))}
+                            <span className="work-count">{workCount}</span>
                         </div>
+                        <span className="work-live" aria-live="polite">{workCount}</span>
                         {visibleProjects.length === 0 ? (
                             <p className="work-empty">
                                 Nothing in {workFilter} yet. <button type="button" onClick={() => setWorkFilter('All')}>Show all three</button>

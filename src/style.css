@@ -5700,6 +5700,23 @@ html[data-theme='light'] .work-card-sys i {
     box-shadow: 0 0 24px -10px var(--glow);
 }
 
+.work-count {
+    display: none;
+}
+
+.work-live {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+
 .work-empty {
     margin-top: 22px;
     font-size: 14px;
@@ -5715,6 +5732,19 @@ html[data-theme='light'] .work-card-sys i {
     color: var(--blue-2);
     text-decoration: underline;
     cursor: pointer;
+}
+
+@media (max-width: 760px) {
+    .work-count {
+        display: block;
+        flex: 1 0 100%;
+        margin-top: 2px;
+        font-family: var(--mono);
+        font-size: 10px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--muted);
+    }
 }
 
 @media (max-width: 560px) {
