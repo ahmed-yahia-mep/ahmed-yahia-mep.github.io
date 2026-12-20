@@ -2,158 +2,18 @@
   "projects": [
     {
       "number": "01",
-      "name": "SMART OFFICE",
-      "scope": "Firefighting, HVAC and plumbing / ENG.X MEP training",
-      "year": "2026",
-      "place": "",
-      "blurb": "An office building's plant room and wet services drawn as one set: the firefighting pump room with its diesel and jockey pumps and tank piping, the roof chiller plant with chiller, AHU and pump hookup sections, and the bathroom domestic water and drain systems in plan and 3D.",
-      "points": [
-        "Firefighting pump room: 3D view, tank pipes and diesel pump hookups",
-        "Roof chiller plant: layout with chiller, AHU and pump hookup sections",
-        "Bathroom domestic water and drain systems, in plan and 3D"
-      ],
-      "cover": "cover-smart.jpg",
-      "sheets": [
-        {
-          "src": "smart-1.jpg",
-          "alt": "Firefighting pump room sheet: plan of the pump room, 3D view of the pumps and pipework, tank pipes and diesel pump hookups",
-          "caption": "Firefighting pump room / 3D view, tank pipes, diesel pump hookups",
-          "system": "Firefighting"
-        },
-        {
-          "src": "smart-2.jpg",
-          "alt": "Roof chiller plant sheet with the hydronic layout and chiller, AHU and pump hookup sections",
-          "caption": "Roof chiller plant / layout and hookup sections",
-          "system": "HVAC"
-        },
-        {
-          "src": "smart-3.jpg",
-          "alt": "Bathroom domestic water sheet: plan of the supply pipework and a 3D view of the bathroom",
-          "caption": "Domestic water / bathroom plan and 3D",
-          "system": "Plumbing"
-        },
-        {
-          "src": "smart-4.jpg",
-          "alt": "Bathroom drain sheet: drain pipe plan and a 3D view of the drainage",
-          "caption": "Bathroom drains / plan and 3D",
-          "system": "Plumbing"
-        }
-      ],
-      "coverCaption": "Firefighting pump room"
-    },
-    {
-      "number": "02",
-      "name": "Cultural Center",
-      "scope": "HVAC, ventilation and drains / MEP course work",
-      "year": "2026",
-      "place": "",
-      "blurb": "A cultural centre's ground floor taken through air conditioning and drainage: the AC layout with its fan coil units and duct routes, the condensate drain layout that follows it, and 3D views of the ductwork, the ventilation and fresh air systems and the drain network.",
-      "points": [
-        "Ground floor AC layout and the AC drain layout that follows it",
-        "3D ductwork with air terminal connections",
-        "Ventilation, fresh air and AC drain work in 3D"
-      ],
-      "cover": "cover-hadari.jpg",
-      "sheets": [
-        {
-          "src": "hadari-1.jpg",
-          "alt": "Ground floor AC layout with fan coil units, duct routes and equipment schedules",
-          "caption": "AC layout / ground floor",
-          "system": "HVAC"
-        },
-        {
-          "src": "hadari-2.jpg",
-          "alt": "Ground floor AC drain layout with condensate pipe routes and sizes",
-          "caption": "AC drains / ground floor",
-          "system": "Plumbing"
-        },
-        {
-          "src": "hadari-3.jpg",
-          "alt": "3D view of the ductwork with duct sizes, airflow and air terminal connections",
-          "caption": "AC work / 3D ductwork",
-          "system": "HVAC"
-        },
-        {
-          "src": "hadari-4.jpg",
-          "alt": "Ventilation work sheet with the extract and supply system in 3D",
-          "caption": "Ventilation / 3D system",
-          "system": "HVAC"
-        },
-        {
-          "src": "hadari-5.jpg",
-          "alt": "Fresh air system sheet in 3D with fresh air ducts and grilles",
-          "caption": "Fresh air / 3D system",
-          "system": "HVAC"
-        },
-        {
-          "src": "hadari-6.jpg",
-          "alt": "3D view of the AC condensate drain network with its legend",
-          "caption": "AC drain work / 3D",
-          "system": "Plumbing"
-        }
-      ],
-      "coverCaption": "AC work"
-    },
-    {
-      "number": "03",
-      "name": "Libya Industrial Laboratory",
-      "scope": "Cooling loads, AC and ventilation / HVAC design",
-      "year": "2026",
-      "place": "Libya",
-      "blurb": "A second floor for an industrial laboratory, cooled by ducted split units: the cooling load schedule room by room, the AC layout with its units, duct sizes and airflow, the ventilation and exhaust fans, the refrigerant piping runs and the legend that names every symbol.",
-      "points": [
-        "Second floor cooling loads, room by room",
-        "AC layout with ducted units, duct sizes and airflow rates",
-        "Ventilation, exhaust and refrigerant piping runs",
-        "Drawing legend: every symbol and abbreviation used"
-      ],
-      "cover": "cover-lab.jpg",
-      "sheets": [
-        {
-          "src": "lab-1.jpg",
-          "alt": "Cooling load schedule for the second floor, one line per room with area, airflow and unit",
-          "caption": "Cooling loads / second floor",
-          "system": "HVAC"
-        },
-        {
-          "src": "lab-2.jpg",
-          "alt": "Second floor AC layout with ducted split units, duct sizes and airflow labels",
-          "caption": "AC work / second floor",
-          "system": "HVAC"
-        },
-        {
-          "src": "lab-3.jpg",
-          "alt": "Second floor ventilation plan with inline fans, exhaust ducts and airflow rates",
-          "caption": "Ventilation / second floor",
-          "system": "HVAC"
-        },
-        {
-          "src": "lab-4.jpg",
-          "alt": "Second floor refrigerant piping layout with pipe diameters and unit connections",
-          "caption": "Piping work / second floor",
-          "system": "HVAC"
-        },
-        {
-          "src": "lab-5.jpg",
-          "alt": "Drawing legend listing every symbol and abbreviation used on the set",
-          "caption": "Legend / symbols and abbreviations",
-          "system": "HVAC"
-        }
-      ],
-      "coverCaption": "Duct axonometric"
-    },
-    {
-      "number": "04",
       "name": "Mounofiah Hospital",
-      "scope": "HVAC design and coordination / hospital",
+      "scope": "HVAC and firefighting design and coordination / hospital",
       "year": "2026",
       "place": "Egypt",
-      "blurb": "A hospital ground floor and roof designed and coordinated in Revit: the coordination model with ducts and chilled water routed around the structure, the critical-space ventilation with a pressure regime for every room, the exhaust and basement ventilation, the cooling loads compared for VRF and chilled water, and the duct, piping, equipment and roof plant layouts.",
+      "blurb": "A hospital ground floor and roof designed and coordinated in Revit: the coordination model with ducts and chilled water routed around the structure, the critical-space ventilation with a pressure regime for every room, the exhaust and basement ventilation, the cooling loads compared for VRF and chilled water, the duct, piping, equipment and roof plant layouts, and the firefighting set from the pump room through the sprinkler and standpipe networks, the extinguisher layouts and the hydraulic calculations.",
       "points": [
         "Coordination model of the ground floor and roof",
         "Critical ventilation: airflow and pressure per space, ICU to operating theatres",
         "Cooling loads: 491.5 kW / 140 TR, VRF and chilled water compared",
-        "Duct work, piping, equipment and roof plant layouts"
+        "Duct work, piping, equipment and roof plant layouts",
+        "Fire pumps room: electric, diesel and jockey pumps, tank and pump details",
+        "Sprinkler and standpipe networks, extinguisher layouts and hydraulic calculations"
       ],
       "cover": "cover-hosp.jpg",
       "sheets": [
@@ -234,9 +94,199 @@
           "alt": "VRF sheet for the roof system with key plan, notes and legend",
           "caption": "VRF / roof system",
           "system": "HVAC"
+        },
+        {
+          "src": "hosp-14.jpg",
+          "alt": "Fire pumps room plan with the electric, diesel and jockey pumps, tank details and a 3D view of the pump room",
+          "caption": "Fire pumps room / plan, tank and 3D",
+          "system": "Firefighting"
+        },
+        {
+          "src": "hosp-15.jpg",
+          "alt": "Pump detail sections showing the electric pump, jockey pump and diesel pump hookups with OS&Y gate valves, pressure relief valves and alarm check valves",
+          "caption": "Pumps details / electric, diesel and jockey",
+          "system": "Firefighting"
+        },
+        {
+          "src": "hosp-16.jpg",
+          "alt": "Basement piping work sheet with the upright sprinkler network",
+          "caption": "Basement piping / upright sprinklers",
+          "system": "Firefighting"
+        },
+        {
+          "src": "hosp-17.jpg",
+          "alt": "Ground floor piping work sheet with the pendant sprinkler network and zone control valve",
+          "caption": "Ground floor piping / pendant sprinklers",
+          "system": "Firefighting"
+        },
+        {
+          "src": "hosp-18.jpg",
+          "alt": "Basement extinguisher layout with ABC dry chemical units, their capacity and distance from the floor",
+          "caption": "Basement extinguishers / layout",
+          "system": "Firefighting"
+        },
+        {
+          "src": "hosp-19.jpg",
+          "alt": "Ground floor extinguisher layout, room by room, with 15.17 kg ABC dry chemical units 1.5 m from the floor",
+          "caption": "Ground floor extinguishers / layout",
+          "system": "Firefighting"
+        },
+        {
+          "src": "hosp-20.jpg",
+          "alt": "Ground floor standpipe layout with Class 1 and Class 2 hose cabinet details",
+          "caption": "Standpipes / hose cabinets",
+          "system": "Firefighting"
+        },
+        {
+          "src": "hosp-21.jpg",
+          "alt": "Hydraulic calculation sheet with the hose, sprinkler and overall network summaries",
+          "caption": "Hydraulic calculations / hose and sprinkler",
+          "system": "Firefighting"
         }
       ],
       "coverCaption": "Coordination"
+    },
+    {
+      "number": "02",
+      "name": "SMART OFFICE",
+      "scope": "Firefighting, HVAC and plumbing / ENG.X MEP training",
+      "year": "2026",
+      "place": "",
+      "blurb": "An office building's plant room and wet services drawn as one set: the firefighting pump room with its diesel and jockey pumps and tank piping, the roof chiller plant with chiller, AHU and pump hookup sections, and the bathroom domestic water and drain systems in plan and 3D.",
+      "points": [
+        "Firefighting pump room: 3D view, tank pipes and diesel pump hookups",
+        "Roof chiller plant: layout with chiller, AHU and pump hookup sections",
+        "Bathroom domestic water and drain systems, in plan and 3D"
+      ],
+      "cover": "cover-smart.jpg",
+      "sheets": [
+        {
+          "src": "smart-1.jpg",
+          "alt": "Firefighting pump room sheet: plan of the pump room, 3D view of the pumps and pipework, tank pipes and diesel pump hookups",
+          "caption": "Firefighting pump room / 3D view, tank pipes, diesel pump hookups",
+          "system": "Firefighting"
+        },
+        {
+          "src": "smart-2.jpg",
+          "alt": "Roof chiller plant sheet with the hydronic layout and chiller, AHU and pump hookup sections",
+          "caption": "Roof chiller plant / layout and hookup sections",
+          "system": "HVAC"
+        },
+        {
+          "src": "smart-3.jpg",
+          "alt": "Bathroom domestic water sheet: plan of the supply pipework and a 3D view of the bathroom",
+          "caption": "Domestic water / bathroom plan and 3D",
+          "system": "Plumbing"
+        },
+        {
+          "src": "smart-4.jpg",
+          "alt": "Bathroom drain sheet: drain pipe plan and a 3D view of the drainage",
+          "caption": "Bathroom drains / plan and 3D",
+          "system": "Plumbing"
+        }
+      ],
+      "coverCaption": "Firefighting pump room"
+    },
+    {
+      "number": "03",
+      "name": "Cultural Center",
+      "scope": "HVAC, ventilation and drains / MEP course work",
+      "year": "2026",
+      "place": "",
+      "blurb": "A cultural centre's ground floor taken through air conditioning and drainage: the AC layout with its fan coil units and duct routes, the condensate drain layout that follows it, and 3D views of the ductwork, the ventilation and fresh air systems and the drain network.",
+      "points": [
+        "Ground floor AC layout and the AC drain layout that follows it",
+        "3D ductwork with air terminal connections",
+        "Ventilation, fresh air and AC drain work in 3D"
+      ],
+      "cover": "cover-hadari.jpg",
+      "sheets": [
+        {
+          "src": "hadari-1.jpg",
+          "alt": "Ground floor AC layout with fan coil units, duct routes and equipment schedules",
+          "caption": "AC layout / ground floor",
+          "system": "HVAC"
+        },
+        {
+          "src": "hadari-2.jpg",
+          "alt": "Ground floor AC drain layout with condensate pipe routes and sizes",
+          "caption": "AC drains / ground floor",
+          "system": "Plumbing"
+        },
+        {
+          "src": "hadari-3.jpg",
+          "alt": "3D view of the ductwork with duct sizes, airflow and air terminal connections",
+          "caption": "AC work / 3D ductwork",
+          "system": "HVAC"
+        },
+        {
+          "src": "hadari-4.jpg",
+          "alt": "Ventilation work sheet with the extract and supply system in 3D",
+          "caption": "Ventilation / 3D system",
+          "system": "HVAC"
+        },
+        {
+          "src": "hadari-5.jpg",
+          "alt": "Fresh air system sheet in 3D with fresh air ducts and grilles",
+          "caption": "Fresh air / 3D system",
+          "system": "HVAC"
+        },
+        {
+          "src": "hadari-6.jpg",
+          "alt": "3D view of the AC condensate drain network with its legend",
+          "caption": "AC drain work / 3D",
+          "system": "Plumbing"
+        }
+      ],
+      "coverCaption": "AC work"
+    },
+    {
+      "number": "04",
+      "name": "Libya Industrial Laboratory",
+      "scope": "Cooling loads, AC and ventilation / HVAC design",
+      "year": "2026",
+      "place": "Libya",
+      "blurb": "A second floor for an industrial laboratory, cooled by ducted split units: the cooling load schedule room by room, the AC layout with its units, duct sizes and airflow, the ventilation and exhaust fans, the refrigerant piping runs and the legend that names every symbol.",
+      "points": [
+        "Second floor cooling loads, room by room",
+        "AC layout with ducted units, duct sizes and airflow rates",
+        "Ventilation, exhaust and refrigerant piping runs",
+        "Drawing legend: every symbol and abbreviation used"
+      ],
+      "cover": "cover-lab.jpg",
+      "sheets": [
+        {
+          "src": "lab-1.jpg",
+          "alt": "Cooling load schedule for the second floor, one line per room with area, airflow and unit",
+          "caption": "Cooling loads / second floor",
+          "system": "HVAC"
+        },
+        {
+          "src": "lab-2.jpg",
+          "alt": "Second floor AC layout with ducted split units, duct sizes and airflow labels",
+          "caption": "AC work / second floor",
+          "system": "HVAC"
+        },
+        {
+          "src": "lab-3.jpg",
+          "alt": "Second floor ventilation plan with inline fans, exhaust ducts and airflow rates",
+          "caption": "Ventilation / second floor",
+          "system": "HVAC"
+        },
+        {
+          "src": "lab-4.jpg",
+          "alt": "Second floor refrigerant piping layout with pipe diameters and unit connections",
+          "caption": "Piping work / second floor",
+          "system": "HVAC"
+        },
+        {
+          "src": "lab-5.jpg",
+          "alt": "Drawing legend listing every symbol and abbreviation used on the set",
+          "caption": "Legend / symbols and abbreviations",
+          "system": "HVAC"
+        }
+      ],
+      "coverCaption": "Duct axonometric"
     }
   ]
 }
