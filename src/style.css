@@ -3033,8 +3033,12 @@ section[id],
     position: relative;
     flex: 1;
     min-height: 0;
-    display: grid;
-    place-items: center;
+    /* flex, not grid: a grid row is auto-sized, so max-height on the sheet had nothing to
+       resolve against and the drawing ran past the stage, cut off top and bottom. As a flex
+       item it fits inside the stage, whole sheet visible at zoom 1. */
+    display: flex;
+    align-items: center;
+    justify-content: center;
     padding: clamp(10px, 2vw, 22px);
     overflow: hidden;
     background:
@@ -3049,6 +3053,9 @@ section[id],
     max-height: 100%;
     width: auto;
     height: auto;
+    object-fit: contain;
+    flex: 0 1 auto;
+    min-height: 0;
     border-radius: 4px;
     background: #fff;
     box-shadow: 0 30px 80px -40px rgba(0, 0, 0, 0.95);

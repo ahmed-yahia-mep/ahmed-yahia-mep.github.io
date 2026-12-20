@@ -524,14 +524,17 @@ function SheetViewer({
     const [pos, setPos] = React.useState({ x: 0, y: 0 });
     const [dragging, setDragging] = React.useState(false);
     const stageRef = React.useRef<HTMLDivElement>(null);
+    const imgRef = React.useRef<HTMLImageElement>(null);
     const closeRef = React.useRef<HTMLButtonElement>(null);
     const dragRef = React.useRef<{ x: number; y: number; px: number; py: number } | null>(null);
 
     const clampPos = React.useCallback((scale: number, next: { x: number; y: number }) => {
         const stage = stageRef.current;
         if (!stage) return next;
-        const maxX = (stage.clientWidth * (scale - 1)) / 2;
-        const maxY = (stage.clientHeight * (scale - 1)) / 2;
+        // The sheet fits inside the stage, so pan limits come from the sheet itself, not the stage.
+        const sheet = imgRef.current;
+        const maxX = ((sheet?.offsetWidth || stage.clientWidth) * (scale - 1)) / 2;
+        const maxY = ((sheet?.offsetHeight || stage.clientHeight) * (scale - 1)) / 2;
         return {
             x: Math.max(-maxX, Math.min(maxX, next.x)),
             y: Math.max(-maxY, Math.min(maxY, next.y)),
@@ -722,6 +725,7 @@ function SheetViewer({
                 >
                     <img
                         key={sheet.src}
+                        ref={imgRef}
                         src={sheet.src}
                         alt={sheet.alt}
                         draggable={false}
