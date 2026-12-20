@@ -777,11 +777,7 @@ function ProjectRow({
     };
 
     return (
-        <article
-            className={`job rv ${open ? 'is-open' : ''}`}
-            id={`work-${project.number}`}
-            style={{ ['--i' as string]: index }}
-        >
+        <article className={`job rv ${open ? 'is-open' : ''}`} style={{ ['--i' as string]: index }}>
             <h3 className="job-head">
                 <button
                     type="button"
@@ -1359,18 +1355,51 @@ export function App() {
                                     </span>
                                 </h1>
                                 <p className="lead">{site.lead}</p>
-                                <button
-                                    type="button"
-                                    className="hero-cta"
-                                    aria-haspopup="dialog"
-                                    onClick={() => setContact(true)}
-                                >
-                                    <span className="hero-cta-txt">
+                                <div className="hero-cta">
+                                    <div className="hero-cta-txt">
                                         <span className="hero-cta-label">Get in touch</span>
-                                        <span className="hero-cta-mail">WhatsApp or email</span>
-                                    </span>
-                                    <span className="hero-cta-go" aria-hidden="true">↗</span>
-                                </button>
+                                        <span className="hero-cta-mail">WhatsApp, LinkedIn or email</span>
+                                    </div>
+                                    <div className="hero-cta-ways">
+                                        <a
+                                            className="hero-way"
+                                            href={`https://wa.me/${site.contact.phone.replace(/[^0-9]/g, '')}`}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            aria-label={`WhatsApp ${site.contact.phoneLabel}`}
+                                        >
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+                                                <path d="M21 11.6a8.6 8.6 0 0 1-12.7 7.6L3 20.9l1.8-5.1A8.6 8.6 0 1 1 21 11.6Z" strokeLinejoin="round" />
+                                                <path d="M8.6 8.4c.3-.6.6-.6.9-.6h.5c.2 0 .4.1.5.4l.6 1.4c.1.2 0 .4-.1.5l-.5.5c-.1.1-.2.3-.1.5.4.8 1.1 1.5 2 1.9.2.1.4 0 .5-.1l.5-.5c.1-.2.3-.2.5-.1l1.4.6c.3.1.4.3.4.5v.5c0 .3 0 .6-.6.9-.6.3-1.4.4-2.2.1-1.9-.6-3.6-2.3-4.3-4.2-.3-.8-.2-1.6.1-2.2Z" />
+                                            </svg>
+                                        </a>
+                                        <a
+                                            className="hero-way"
+                                            href="https://www.linkedin.com/in/ahmed-yahia-10y6y"
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            aria-label="LinkedIn profile"
+                                        >
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+                                                <rect x="3.6" y="3.6" width="16.8" height="16.8" rx="3.2" strokeLinejoin="round" />
+                                                <circle cx="7.8" cy="8" r="1.05" />
+                                                <path d="M7.8 10.7v5.9" strokeLinecap="round" />
+                                                <path d="M11.7 16.6v-5.9" strokeLinecap="round" />
+                                                <path d="M11.7 13.3c0-1.5 1-2.6 2.6-2.6s2.5 1.1 2.5 2.9v3" strokeLinecap="round" strokeLinejoin="round" />
+                                            </svg>
+                                        </a>
+                                        <a
+                                            className="hero-way"
+                                            href={`mailto:${site.contact.email}`}
+                                            aria-label={`Email ${site.contact.email}`}
+                                        >
+                                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+                                                <rect x="3" y="5" width="18" height="14" rx="2.5" />
+                                                <path d="m3.8 7.2 8.2 5.8 8.2-5.8" strokeLinecap="round" />
+                                            </svg>
+                                        </a>
+                                    </div>
+                                </div>
                                 <div className="hero-actions">
                                     <div className="hero-row">
                                         <a className="btn" href="#work">
@@ -1379,6 +1408,10 @@ export function App() {
                                         </a>
                                         <a className="btn btn-ghost" href="#summaries">
                                             My summaries
+                                            <span aria-hidden="true">↓</span>
+                                        </a>
+                                        <a className="btn btn-ghost hero-cv" href={cvHref} download>
+                                            CV
                                             <span aria-hidden="true">↓</span>
                                         </a>
                                     </div>
@@ -1393,34 +1426,6 @@ export function App() {
                                             LinkedIn <span aria-hidden="true">↗</span>
                                         </a>
                                     </div>
-                                </div>
-                                <div className="hero-strip" aria-label="Selected projects">
-                                    {projects.map((project) => (
-                                        <button
-                                            key={project.number}
-                                            type="button"
-                                            className="strip-card"
-                                            aria-label={`${project.name}: open the project`}
-                                            onClick={() => {
-                                                setOpenProject(project.number);
-                                                // the panel that was open closes above this card, so scroll after
-                                                // the layout settles or the page lands past the project
-                                                requestAnimationFrame(() =>
-                                                    requestAnimationFrame(() => {
-                                                        const target = document.getElementById(`work-${project.number}`);
-                                                        const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-                                                        target?.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'start' });
-                                                    })
-                                                );
-                                            }}
-                                        >
-                                            <img src={project.sheets[0].src} alt="" loading="lazy" />
-                                            <span className="strip-meta">
-                                                <span className="strip-num">{project.number}</span>
-                                                <span className="strip-name">{project.name}</span>
-                                            </span>
-                                        </button>
-                                    ))}
                                 </div>
                             </div>
                             <div className="hero-side" data-depth="0.13">
