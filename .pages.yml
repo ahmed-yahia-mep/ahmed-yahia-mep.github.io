@@ -21,17 +21,6 @@ content:
       - name: lead
         label: Intro paragraph
         type: text
-      - name: stats
-        label: Numbers row
-        type: object
-        list: true
-        fields:
-          - name: value
-            label: Number
-            type: string
-          - name: label
-            label: Caption
-            type: string
       - name: marquee
         label: Scrolling software strip
         type: string

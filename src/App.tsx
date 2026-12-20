@@ -23,7 +23,11 @@ const SYSTEM_ORDER: SystemName[] = ['HVAC', 'Firefighting', 'Plumbing'];
 const sheetSystems = (project: Project): SystemName[] =>
     SYSTEM_ORDER.filter((system) => project.sheets.some((item) => item.system === system));
 
-const countWord = (n: number) => ['No', 'One', 'Two', 'Three', 'Four', 'Five'][n] ?? String(n);
+const COUNT_WORDS = [
+    'No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten',
+    'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen', 'Twenty',
+];
+const countWord = (n: number) => COUNT_WORDS[n] ?? String(n);
 
 type Project = {
     number: string;
@@ -74,12 +78,21 @@ const services = servicesData as { intro: string; items: { title: string; text: 
 const toolbox = toolsData as { intro: string; items: { name: string; use: string }[] };
 const summaries = summariesData as { intro: string; sets: SummarySet[] };
 const summaryTotal = summaries.sets.reduce((total, set) => total + set.files.length, 0);
-const summaryWords = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten'];
 const summaryLabel = summaryTotal
-    ? `${summaryWords[summaryTotal] ?? String(summaryTotal)} ${summaryTotal === 1 ? 'summary' : 'summaries'}`
-    : 'Three sets';
+    ? `${countWord(summaryTotal)} ${summaryTotal === 1 ? 'summary' : 'summaries'}`
+    : `${countWord(summaries.sets.length)} ${summaries.sets.length === 1 ? 'set' : 'sets'}`;
 const cvHref = `${import.meta.env.BASE_URL}ahmed-yahia-cv.pdf`;
-const stats = site.stats as { value: string; label: string }[];
+// Every number the page shows is counted from the content files: add a project, a role or a
+// tool and the figure moves by itself, nothing to retype.
+const pad2 = (n: number) => String(n).padStart(2, '0');
+const SECTIONS = ['practice', 'work', 'services', 'summaries', 'education', 'cv'];
+const secNum = (id: string) => pad2(SECTIONS.indexOf(id) + 1);
+const secTotal = pad2(SECTIONS.length);
+const stats: { value: string; label: string }[] = [
+    { value: pad2(practiceData.roles.length), label: 'Practice entries' },
+    { value: pad2(projects.length), label: 'Selected projects' },
+    { value: pad2(toolbox.items.length), label: 'Tools in use' },
+];
 const marquee = site.marquee as string[];
 
 // Scroll reveals. Inside the Instinct viewer the page has no scroll of its own, so the
@@ -1562,9 +1575,9 @@ export function App() {
                         <div className="sec-glow sec-glow--a" data-depth="0.03" aria-hidden="true" />
                         <span className="sec-ghost" aria-hidden="true" data-depth="0.06">01</span>
                         <div className="sec-head rv">
-                            <span className="sec-num"><b>01</b><i aria-hidden="true">/ 06</i></span>
+                            <span className="sec-num"><b>{secNum('practice')}</b><i aria-hidden="true">/ {secTotal}</i></span>
                             <h2>Practice</h2>
-                            <span className="sec-meta">Six entries</span>
+                            <span className="sec-meta">{countWord(practiceData.roles.length)} entries</span>
                         </div>
                         <div className="tl">
                             <span className="tl-spine" aria-hidden="true" />
@@ -1594,7 +1607,7 @@ export function App() {
                         <div className="sec-glow sec-glow--b" data-depth="0.03" aria-hidden="true" />
                         <span className="sec-ghost" aria-hidden="true" data-depth="0.06">02</span>
                         <div className="sec-head rv">
-                            <span className="sec-num"><b>02</b><i aria-hidden="true">/ 06</i></span>
+                            <span className="sec-num"><b>{secNum('work')}</b><i aria-hidden="true">/ {secTotal}</i></span>
                             <h2>Selected work</h2>
                             <span className="sec-meta">{countWord(projects.length)} projects</span>
                         </div>
@@ -1648,7 +1661,7 @@ export function App() {
                         <div className="sec-glow sec-glow--a" data-depth="0.03" aria-hidden="true" />
                         <span className="sec-ghost" aria-hidden="true" data-depth="0.06">03</span>
                         <div className="sec-head rv">
-                            <span className="sec-num"><b>03</b><i aria-hidden="true">/ 06</i></span>
+                            <span className="sec-num"><b>{secNum('services')}</b><i aria-hidden="true">/ {secTotal}</i></span>
                             <h2>Services</h2>
                             <span className="sec-meta">What I do</span>
                         </div>
@@ -1677,7 +1690,7 @@ export function App() {
                         <div className="sec-glow sec-glow--b" data-depth="0.03" aria-hidden="true" />
                         <span className="sec-ghost" aria-hidden="true" data-depth="0.06">04</span>
                         <div className="sec-head rv">
-                            <span className="sec-num"><b>04</b><i aria-hidden="true">/ 06</i></span>
+                            <span className="sec-num"><b>{secNum('summaries')}</b><i aria-hidden="true">/ {secTotal}</i></span>
                             <h2>Summaries</h2>
                             <span className="sec-meta">{summaryLabel}</span>
                         </div>
@@ -1765,7 +1778,7 @@ export function App() {
                         <div className="sec-glow sec-glow--a" data-depth="0.03" aria-hidden="true" />
                         <span className="sec-ghost" aria-hidden="true" data-depth="0.06">05</span>
                         <div className="sec-head rv">
-                            <span className="sec-num"><b>05</b><i aria-hidden="true">/ 06</i></span>
+                            <span className="sec-num"><b>{secNum('education')}</b><i aria-hidden="true">/ {secTotal}</i></span>
                             <h2>Education</h2>
                             <span className="sec-meta">In progress</span>
                         </div>
@@ -1791,7 +1804,7 @@ export function App() {
                         <div className="sec-glow sec-glow--b" data-depth="0.03" aria-hidden="true" />
                         <span className="sec-ghost" aria-hidden="true" data-depth="0.06">06</span>
                         <div className="sec-head rv">
-                            <span className="sec-num"><b>06</b><i aria-hidden="true">/ 06</i></span>
+                            <span className="sec-num"><b>{secNum('cv')}</b><i aria-hidden="true">/ {secTotal}</i></span>
                             <h2>CV</h2>
                             <span className="sec-meta">Full record</span>
                         </div>

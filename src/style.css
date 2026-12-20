@@ -5278,16 +5278,10 @@ html[data-theme='light'] .sheet-tag i {
 }
 
 @media (min-width: 981px) {
+    /* four covers cut to the same 4:3 frame, so they sit as a set: two rows of two */
     .work-grid {
-        grid-template-columns: 1.3fr 1fr 1fr;
-        grid-auto-rows: 340px;
+        grid-template-columns: 1fr 1fr;
         gap: 16px;
-    }
-
-    /* one height for the row, so the three drawings line up whatever their width */
-    .work-card {
-        height: 100%;
-        aspect-ratio: auto;
     }
 }
 

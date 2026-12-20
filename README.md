@@ -30,6 +30,9 @@ so nothing needs code to change.
 4. New project photo: upload it in the editor (it lands in `src/photos`), then add its file name to
    the sheet or the cover you are editing. Every file in `src/photos` is picked up by name, so
    `smart-1.jpg` in the JSON is enough; the card cover is the project's `cover` field.
+3. The counts on the page are not written anywhere: the three numbers in the hero, the
+   "Four projects" line and the "Six entries" line are all counted from these JSON files when the
+   page builds, so adding or removing a project, a role or a tool updates them by itself.
 
 ## Add a summary
 
