@@ -525,6 +525,7 @@ function SheetViewer({
     const [dragging, setDragging] = React.useState(false);
     const stageRef = React.useRef<HTMLDivElement>(null);
     const imgRef = React.useRef<HTMLImageElement>(null);
+    const panelRef = React.useRef<HTMLDivElement>(null);
     const closeRef = React.useRef<HTMLButtonElement>(null);
     const dragRef = React.useRef<{ x: number; y: number; px: number; py: number } | null>(null);
 
@@ -547,12 +548,15 @@ function SheetViewer({
     }, [index]);
 
     // The page behind stays put while the viewer is open, and focus comes back to the sheet after.
+    // The project dialog behind also pulls focus to its own close button shortly after it mounts,
+    // so the viewer takes focus a beat later and keeps it.
     React.useEffect(() => {
         const previous = document.activeElement as HTMLElement | null;
         const overflow = document.body.style.overflow;
         document.body.style.overflow = 'hidden';
-        closeRef.current?.focus();
+        const timer = window.setTimeout(() => closeRef.current?.focus(), 120);
         return () => {
+            window.clearTimeout(timer);
             document.body.style.overflow = overflow;
             previous?.focus?.();
         };
@@ -564,10 +568,11 @@ function SheetViewer({
         setPos((current) => (scale === 1 ? { x: 0, y: 0 } : clampPos(scale, current)));
     };
 
-    const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+    // The keys are read on the document, not on the dialog: the dialog is opened from a button in
+    // the page behind and nothing inside it is guaranteed to hold focus yet. Escape stays with the
+    // project dialog, which closes both.
+    const onKeyDown = (event: KeyboardEvent) => {
         if (event.key === 'Escape') {
-            event.preventDefault();
-            onClose();
             return;
         }
         if (event.key === 'ArrowRight' && total > 1) {
@@ -596,8 +601,10 @@ function SheetViewer({
             return;
         }
         if (event.key === 'Tab') {
+            const panel = panelRef.current;
+            if (!panel) return;
             const nodes = Array.from(
-                event.currentTarget.querySelectorAll<HTMLElement>('button:not(:disabled)'),
+                panel.querySelectorAll<HTMLElement>('button:not(:disabled)'),
             ).filter((node) => node.offsetParent !== null);
             if (!nodes.length) return;
             const first = nodes[0];
@@ -611,6 +618,11 @@ function SheetViewer({
             }
         }
     };
+
+    React.useEffect(() => {
+        document.addEventListener('keydown', onKeyDown);
+        return () => document.removeEventListener('keydown', onKeyDown);
+    });
 
     const startDrag = (event: React.PointerEvent<HTMLDivElement>) => {
         if (zoom <= 1) return;
@@ -662,10 +674,9 @@ function SheetViewer({
             role="dialog"
             aria-modal="true"
             aria-label={`${project.name}: drawing sheets`}
-            onKeyDown={onKeyDown}
         >
             <button type="button" className="viewer-bg" aria-label="Close viewer" tabIndex={-1} onClick={onClose} />
-            <div className="viewer-panel">
+            <div className="viewer-panel" ref={panelRef}>
                 <div className="viewer-bar">
                     <span className="viewer-file">
                         Sheet {project.number}.{index + 1}
