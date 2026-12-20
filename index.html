@@ -58,22 +58,15 @@
             })();
         </script>
         <script>
-            // Applies the saved theme and language before the first paint, so a light-mode or Arabic
-            // visit never flashes the other one first.
+            // Applies the saved theme before the first paint, so a light-mode visit never flashes dark.
             (function () {
                 try {
                     var saved = localStorage.getItem('theme');
                     if (saved === 'light' || saved === 'dark') {
                         document.documentElement.setAttribute('data-theme', saved);
                     }
-                    var lang = localStorage.getItem('lang');
-                    if (lang === 'ar') {
-                        document.documentElement.setAttribute('data-lang', 'ar');
-                        document.documentElement.setAttribute('lang', 'ar');
-                        document.documentElement.setAttribute('dir', 'rtl');
-                    }
                 } catch (error) {
-                    /* storage blocked: the dark, English default stands */
+                    /* storage blocked: the dark default stands */
                 }
             })();
         </script>
