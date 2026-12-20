@@ -2,106 +2,236 @@
   "projects": [
     {
       "number": "01",
-      "name": "Menoufia Hospital",
-      "scope": "HVAC and coordination / ENGX MEP training",
+      "name": "SMART OFFICE",
+      "scope": "Firefighting, HVAC and plumbing / ENG.X MEP training",
       "year": "2026",
-      "place": "Cairo",
-      "blurb": "A hospital floor modelled and coordinated in Revit: ductwork and chilled water routed around the structure and the other services, with the critical spaces laid out room by room. The ventilation sheet sizes supply and extract air for the ICU, isolation, recovery, procedure and sterilisation rooms, and sets the pressure relationship each one needs.",
+      "place": "",
+      "blurb": "An office building's plant room and wet services drawn as one set: the firefighting pump room with its diesel and jockey pumps and tank piping, the roof chiller plant with chiller, AHU and pump hookup sections, and the bathroom domestic water and drain systems in plan and 3D.",
       "points": [
-        "Revit model and coordination views for a hospital floor",
-        "Ventilation design for critical spaces: airflow rates and pressure regimes per room",
-        "Ductwork and equipment layouts issued as sheeted drawings"
+        "Firefighting pump room: 3D view, tank pipes and diesel pump hookups",
+        "Roof chiller plant: layout with chiller, AHU and pump hookup sections",
+        "Bathroom domestic water and drain systems, in plan and 3D"
       ],
-      "cover": "post3-0.jpg",
+      "cover": "cover-smart.jpg",
       "sheets": [
         {
-          "src": "post3-0.jpg",
-          "alt": "Revit coordination view of a hospital floor, with ductwork and chilled water pipes routed through the rooms",
-          "caption": "Coordination view / hospital floor",
+          "src": "smart-1.jpg",
+          "alt": "Firefighting pump room sheet: plan of the pump room, 3D view of the pumps and pipework, tank pipes and diesel pump hookups",
+          "caption": "Firefighting pump room / 3D view, tank pipes, diesel pump hookups",
+          "system": "Firefighting"
+        },
+        {
+          "src": "smart-2.jpg",
+          "alt": "Roof chiller plant sheet with the hydronic layout and chiller, AHU and pump hookup sections",
+          "caption": "Roof chiller plant / layout and hookup sections",
           "system": "HVAC"
         },
         {
-          "src": "post3-1.jpg",
-          "alt": "Ventilation plan of the hospital critical spaces, with a table of supply and extract airflow for each room",
-          "caption": "Ventilation plan / critical spaces",
-          "system": "HVAC"
+          "src": "smart-3.jpg",
+          "alt": "Bathroom domestic water sheet: plan of the supply pipework and a 3D view of the bathroom",
+          "caption": "Domestic water / bathroom plan and 3D",
+          "system": "Plumbing"
+        },
+        {
+          "src": "smart-4.jpg",
+          "alt": "Bathroom drain sheet: drain pipe plan and a 3D view of the drainage",
+          "caption": "Bathroom drains / plan and 3D",
+          "system": "Plumbing"
         }
-      ],
-      "systems": [
-        "HVAC",
-        "Firefighting",
-        "Plumbing"
       ]
     },
     {
       "number": "02",
-      "name": "Ground floor AC and drains",
-      "scope": "Final project / ENGX MEP course",
+      "name": "المركز الحضاري",
+      "scope": "HVAC, ventilation and drains / MEP course work",
       "year": "2026",
-      "place": "Cairo",
-      "blurb": "One ground floor served end to end: the air conditioning layout with equipment, duct routes and legend, and the condensate drain layout that follows it, each drawn as its own discipline sheet.",
+      "place": "",
+      "blurb": "A cultural centre's ground floor taken through air conditioning and drainage: the AC layout with its fan coil units and duct routes, the condensate drain layout that follows it, and 3D views of the ductwork, the ventilation and fresh air systems and the drain network.",
       "points": [
-        "AC layout: equipment, duct routes, legend and notes",
-        "AC drain layout for the same floor, drawn separately from the supply side",
-        "Revit and BIM workflow, from model to plotted sheet"
+        "Ground floor AC layout and the AC drain layout that follows it",
+        "3D ductwork with air terminal connections",
+        "Ventilation, fresh air and AC drain work in 3D"
       ],
-      "cover": "post2-0.jpg",
+      "cover": "cover-hadari.jpg",
       "sheets": [
         {
-          "src": "post2-0.jpg",
-          "alt": "Ground floor AC layout sheet with duct routes, equipment symbols and a colour legend",
+          "src": "hadari-1.jpg",
+          "alt": "Ground floor AC layout with fan coil units, duct routes and equipment schedules",
           "caption": "AC layout / ground floor",
           "system": "HVAC"
         },
         {
-          "src": "post2-1.jpg",
-          "alt": "Ground floor AC drain layout sheet showing condensate pipe routes and sizes",
-          "caption": "AC condensate drains / ground floor",
+          "src": "hadari-2.jpg",
+          "alt": "Ground floor AC drain layout with condensate pipe routes and sizes",
+          "caption": "AC drains / ground floor",
+          "system": "Plumbing"
+        },
+        {
+          "src": "hadari-3.jpg",
+          "alt": "3D view of the ductwork with duct sizes, airflow and air terminal connections",
+          "caption": "AC work / 3D ductwork",
+          "system": "HVAC"
+        },
+        {
+          "src": "hadari-4.jpg",
+          "alt": "Ventilation work sheet with the extract and supply system in 3D",
+          "caption": "Ventilation / 3D system",
+          "system": "HVAC"
+        },
+        {
+          "src": "hadari-5.jpg",
+          "alt": "Fresh air system sheet in 3D with fresh air ducts and grilles",
+          "caption": "Fresh air / 3D system",
+          "system": "HVAC"
+        },
+        {
+          "src": "hadari-6.jpg",
+          "alt": "3D view of the AC condensate drain network with its legend",
+          "caption": "AC drain work / 3D",
           "system": "Plumbing"
         }
-      ],
-      "systems": [
-        "HVAC",
-        "Plumbing"
       ]
     },
     {
       "number": "03",
-      "name": "Smart Office",
-      "scope": "Plant rooms and services / MEP project",
+      "name": "Libya Industrial Laboratory",
+      "scope": "Cooling loads, AC and ventilation / HVAC design",
       "year": "2026",
-      "place": "Cairo",
-      "blurb": "A small office building taken through the plant side: the roof chiller plant with chiller, AHU and pump hookup sections, the firefighting pump room with its diesel pump and tank connections, and the domestic water system for the bathrooms.",
+      "place": "Libya",
+      "blurb": "A second floor for an industrial laboratory, cooled by ducted split units: the cooling load schedule room by room, the AC layout with its units, duct sizes and airflow, the ventilation and exhaust fans, the refrigerant piping runs and the legend that names every symbol.",
       "points": [
-        "Roof chiller plant, with chiller, AHU and pump hookup sections",
-        "Firefighting pump room: diesel pump, tank piping and valves",
-        "Domestic water: bathroom system layout and 3D view"
+        "Second floor cooling loads, room by room",
+        "AC layout with ducted units, duct sizes and airflow rates",
+        "Ventilation, exhaust and refrigerant piping runs",
+        "Drawing legend: every symbol and abbreviation used"
       ],
-      "cover": "post5-1.jpg",
+      "cover": "cover-lab.jpg",
       "sheets": [
         {
-          "src": "post5-1.jpg",
-          "alt": "Roof chiller plant sheet with layout and chiller, AHU and pump hookup sections",
-          "caption": "Roof chiller plant / layout and sections",
+          "src": "lab-1.jpg",
+          "alt": "Cooling load schedule for the second floor, one line per room with area, airflow and unit",
+          "caption": "Cooling loads / second floor",
           "system": "HVAC"
         },
         {
-          "src": "post5-0.jpg",
-          "alt": "Firefighting pump room drawings: 3D view, tank piping and diesel pump hookup details",
-          "caption": "Firefighting pump room / details",
-          "system": "Firefighting"
+          "src": "lab-2.jpg",
+          "alt": "Second floor AC layout with ducted split units, duct sizes and airflow labels",
+          "caption": "AC work / second floor",
+          "system": "HVAC"
         },
         {
-          "src": "post5-2.jpg",
-          "alt": "Domestic water layout for a bathroom with a 3D view of the pipework",
-          "caption": "Domestic water / bathroom layout",
-          "system": "Plumbing"
+          "src": "lab-3.jpg",
+          "alt": "Second floor ventilation plan with inline fans, exhaust ducts and airflow rates",
+          "caption": "Ventilation / second floor",
+          "system": "HVAC"
+        },
+        {
+          "src": "lab-4.jpg",
+          "alt": "Second floor refrigerant piping layout with pipe diameters and unit connections",
+          "caption": "Piping work / second floor",
+          "system": "HVAC"
+        },
+        {
+          "src": "lab-5.jpg",
+          "alt": "Drawing legend listing every symbol and abbreviation used on the set",
+          "caption": "Legend / symbols and abbreviations",
+          "system": "HVAC"
         }
+      ]
+    },
+    {
+      "number": "04",
+      "name": "Mounofiah Hospital",
+      "scope": "HVAC design and coordination / hospital",
+      "year": "2026",
+      "place": "Egypt",
+      "blurb": "A hospital ground floor and roof designed and coordinated in Revit: the coordination model with ducts and chilled water routed around the structure, the critical-space ventilation with a pressure regime for every room, the exhaust and basement ventilation, the cooling loads compared for VRF and chilled water, and the duct, piping, equipment and roof plant layouts.",
+      "points": [
+        "Coordination model of the ground floor and roof",
+        "Critical ventilation: airflow and pressure per space, ICU to operating theatres",
+        "Cooling loads: 491.5 kW / 140 TR, VRF and chilled water compared",
+        "Duct work, piping, equipment and roof plant layouts"
       ],
-      "systems": [
-        "HVAC",
-        "Firefighting",
-        "Plumbing"
+      "cover": "cover-hosp.jpg",
+      "sheets": [
+        {
+          "src": "hosp-01.jpg",
+          "alt": "Coordination model of the hospital ground floor and roof with ducts and chilled water routed through the spaces",
+          "caption": "Coordination / ground floor and roof",
+          "system": "HVAC"
+        },
+        {
+          "src": "hosp-02.jpg",
+          "alt": "Critical ventilation sheet with supply, extract and pressure relationship for the ICU, isolation, recovery, procedure and sterilisation rooms",
+          "caption": "Critical ventilation / ground floor",
+          "system": "HVAC"
+        },
+        {
+          "src": "hosp-03.jpg",
+          "alt": "Exhaust plan for toilets, pantries and storage, with airflow per space",
+          "caption": "Exhaust spaces / ground floor",
+          "system": "HVAC"
+        },
+        {
+          "src": "hosp-04.jpg",
+          "alt": "Basement ventilation sheet covering the garage, pump room and gases room",
+          "caption": "Basement ventilation / garage and plant rooms",
+          "system": "HVAC"
+        },
+        {
+          "src": "hosp-05.jpg",
+          "alt": "Cooling loads sheet comparing a VRF system with a chilled water plant at 491.5 kW, 140 TR",
+          "caption": "Cooling loads / VRF and chilled water",
+          "system": "HVAC"
+        },
+        {
+          "src": "hosp-06.jpg",
+          "alt": "Air terminal distribution plan with diffuser sizes, airflow and neck dimensions",
+          "caption": "Air terminal distribution / ground floor",
+          "system": "HVAC"
+        },
+        {
+          "src": "hosp-07.jpg",
+          "alt": "Ground floor duct work layout with duct sizes and airflow labels",
+          "caption": "Duct work / ground floor",
+          "system": "HVAC"
+        },
+        {
+          "src": "hosp-08.jpg",
+          "alt": "Ground floor chilled water piping layout with pipe sizes and flow rates",
+          "caption": "Piping work / ground floor",
+          "system": "HVAC"
+        },
+        {
+          "src": "hosp-09.jpg",
+          "alt": "Roof work sheet with the plant layout and its valves and fittings",
+          "caption": "Roof work / plant layout",
+          "system": "HVAC"
+        },
+        {
+          "src": "hosp-10.jpg",
+          "alt": "Roof work sheet showing the pumps, chillers and air handling units in 3D",
+          "caption": "Roof work / pumps, chiller and AHU",
+          "system": "HVAC"
+        },
+        {
+          "src": "hosp-11.jpg",
+          "alt": "Ground floor equipment sheet with the ducted units, their models and cooling capacities",
+          "caption": "Equipment work / ground floor",
+          "system": "HVAC"
+        },
+        {
+          "src": "hosp-12.jpg",
+          "alt": "Outdoor equipment sheet with the roof units, models and capacity ratios",
+          "caption": "Outdoor equipment / roof",
+          "system": "HVAC"
+        },
+        {
+          "src": "hosp-13.jpg",
+          "alt": "VRF sheet for the roof system with key plan, notes and legend",
+          "caption": "VRF / roof system",
+          "system": "HVAC"
+        }
       ]
     }
   ]

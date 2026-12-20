@@ -28,7 +28,8 @@ so nothing needs code to change.
 3. Change what you want and save. That writes a commit; the site rebuilds and the change is live
    in about a minute.
 4. New project photo: upload it in the editor (it lands in `src/photos`), then add its file name to
-   the sheet you are editing. Sheet image names follow `post3-0.jpg` style.
+   the sheet or the cover you are editing. Every file in `src/photos` is picked up by name, so
+   `smart-1.jpg` in the JSON is enough; the card cover is the project's `cover` field.
 
 ## Add a summary
 

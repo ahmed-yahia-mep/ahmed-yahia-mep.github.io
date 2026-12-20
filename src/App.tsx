@@ -1,13 +1,6 @@
 import React from 'react';
 import { createPortal } from 'react-dom';
 import profile from './photos/profile.jpg';
-import hospitalModel from './photos/post3-0.jpg';
-import hospitalVent from './photos/post3-1.jpg';
-import acLayout from './photos/post2-0.jpg';
-import acDrain from './photos/post2-1.jpg';
-import chillerPlant from './photos/post5-1.jpg';
-import pumpRoom from './photos/post5-0.jpg';
-import domesticWater from './photos/post5-2.jpg';
 import grain from './textures/grain.png';
 
 type SystemName = 'HVAC' | 'Firefighting' | 'Plumbing';
@@ -43,8 +36,6 @@ type Project = {
     // Card image. A filename resolved by the `images` map below, or any path under public/.
     // Swapping the card picture is this one line in src/content/projects.json.
     cover?: string;
-    // The trades the project covers. Falls back to the systems named on its sheets.
-    systems?: SystemName[];
     sheets: Sheet[];
 };
 
@@ -61,18 +52,14 @@ import servicesData from './content/services.json';
 import toolsData from './content/tools.json';
 import summariesData from './content/summaries.json';
 
-// Photo files live in src/photos. The content files store the filename; the map below turns it
-// into the bundled asset, so a new project photo only needs the file plus its name in the JSON.
-const images: Record<string, string> = {
-    'profile.jpg': profile,
-    'post3-0.jpg': hospitalModel,
-    'post3-1.jpg': hospitalVent,
-    'post2-0.jpg': acLayout,
-    'post2-1.jpg': acDrain,
-    'post5-1.jpg': chillerPlant,
-    'post5-0.jpg': pumpRoom,
-    'post5-2.jpg': domesticWater,
-};
+// Photo files live in src/photos. The content files store the filename; every file in that
+// folder is bundled here and keyed by its name, so a new project sheet or cover only needs the
+// file plus its name in the JSON.
+const images: Record<string, string> = Object.fromEntries(
+    Object.entries(import.meta.glob('./photos/*.{jpg,jpeg,png}', { eager: true, import: 'default' })).map(
+        ([path, url]) => [path.replace('./photos/', ''), url as string],
+    ),
+);
 
 const roles = practiceData.roles as unknown as Role[];
 const courses = cvData.courses as { name: string; meta: string }[];
@@ -877,7 +864,7 @@ function ProjectView({
                         <div className="pview-meta">
                             <span>{kind}</span>
                             <span>{project.year}</span>
-                            <span>{project.place}</span>
+                            {project.place && <span>{project.place}</span>}
                         </div>
                     </div>
                 </div>

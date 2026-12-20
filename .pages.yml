@@ -129,13 +129,16 @@ content:
             label: Deliverables
             type: string
             list: true
+          - name: cover
+            label: Card image file name (for example cover-smart.jpg)
+            type: string
           - name: sheets
             label: Drawing sheets
             type: object
             list: true
             fields:
               - name: src
-                label: Image file name (for example post3-0.jpg)
+                label: Image file name (for example smart-1.jpg)
                 type: string
               - name: alt
                 label: Image description for screen readers
