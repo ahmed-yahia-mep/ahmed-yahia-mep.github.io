@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.ahmedyahia.mepdaily",
+    "sha256_cert_fingerprints": ["14:6B:2B:87:87:18:4A:F6:8E:68:F2:D8:15:E9:E5:6E:DD:ED:CD:25:22:4B:10:71:E0:F5:96:EC:76:08:F8:86"]
+  }
+}]
