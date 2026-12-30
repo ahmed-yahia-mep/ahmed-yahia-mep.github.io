@@ -463,10 +463,10 @@ details.pr summary b{color:var(--accent-2)}
 </nav>
 <div id="actbar"></div>
 <button id="eqback" onclick="backToEq()">رجوع للمعادلة</button>
-<script src="data.js?v=38"></script>
+<script src="data.js?v=39"></script>
 <script src="quiz.js?v=19"></script>
-<script src="sheet1.js?v=38"></script>
-<script src="sim.js?v=38"></script>
+<script src="sheet1.js?v=39"></script>
+<script src="sim.js?v=39"></script>
 <script>
 /* ================= store ================= */
 var D = window.HYD, Q = window.QUIZ || {};
@@ -751,7 +751,7 @@ function sectionInnerHTML(n){
 }
 
 /* ---------- قراءة متصلة: تنزل من جزئية للجزئية بالسكرول ---------- */
-var FEED={first:0, last:0, io:null, onScroll:null, cur:0};
+var FEED={first:0, last:0, io:null, onScroll:null, cur:0, busy:false};
 function feedBlock(n){
   var s=SEC[n];
   var d=document.createElement('section');
@@ -783,25 +783,41 @@ function feedAdd(n){
 function feedMore(){
   if(FEED.last < D.sections.length) feedAdd(FEED.last+1);
 }
-/* تحميل جزئية فوق من غير ما الصفحة تنط من تحت الإيد */
+/* تحميل جزئية فوق من غير ما الصفحة تنط من تحت الإيد:
+   بنمسك الجزئية اللي على الشاشة ونرجّعها لمكانها بعد الإضافة */
 function feedAddBefore(n){
   var host=document.getElementById('feed'); if(!host) return;
   if(document.getElementById('pblk-'+n)) return;
-  var h0=document.documentElement.scrollHeight, y0=window.scrollY;
+  var anchor=document.querySelector('.pblk[data-n="'+FEED.cur+'"]') || host.firstElementChild;
+  var beforeTop = anchor ? anchor.getBoundingClientRect().top : null;
   var blk=feedBlock(n);
   host.insertBefore(blk, host.firstChild);
   FEED.first=n;
   tidyEq(); fitEqs();
   var sh=blk.querySelector('.simhost');
   if(sh && window.buildSims) window.buildSims(n, sh);
-  requestAnimationFrame(function(){
-    var h1=document.documentElement.scrollHeight;
-    window.scrollTo(0, y0 + (h1 - h0));
-    feedPos();
-  });
+  var fix=function(){
+    if(!anchor || beforeTop===null) return;
+    var d=anchor.getBoundingClientRect().top - beforeTop;
+    if(Math.abs(d)>0.5) window.scrollBy(0, d);
+  };
+  requestAnimationFrame(fix);
+  setTimeout(fix, 120); setTimeout(fix, 420);
 }
 function feedPrev(){
   if(FEED.first > 1) feedAddBefore(FEED.first-1);
+}
+/* تحميل عند الحاجة، مرة واحدة كل شوية، والسكرول هو اللي بيقرر */
+function feedMaybe(){
+  if(FEED.busy) return;
+  var y=window.scrollY, max=document.documentElement.scrollHeight-window.innerHeight;
+  if(y < 140 && FEED.first > 1){
+    FEED.busy=true; feedPrev();
+    setTimeout(function(){ FEED.busy=false; }, 420);
+  } else if(y > max-1000 && FEED.last < D.sections.length){
+    FEED.busy=true; feedMore();
+    setTimeout(function(){ FEED.busy=false; }, 320);
+  }
 }
 function feedPos(){
   var blocks=document.querySelectorAll('#feed .pblk'), cur=FEED.last, y=window.scrollY+140;
@@ -814,6 +830,7 @@ function feedPos(){
   var bar=document.getElementById('railBar');
   if(bar){ var max=document.documentElement.scrollHeight-window.innerHeight;
     bar.style.height=(max>0?Math.max(2,Math.min(100,100*window.scrollY/max)):2)+'%'; }
+  feedMaybe();
 }
 function viewFeed(n){
   var s=SEC[n]; if(!s){ go('#/'); return; }
@@ -821,24 +838,13 @@ function viewFeed(n){
   setTitle('جزئية '+n+' من '+D.sections.length);
   setProgress(pct(doneCount(), D.sections.length));
   S.last=n; save();
-  FEED={first:0, last:0, io:null, onScroll:null, cur:n};
+  FEED={first:0, last:0, io:null, onScroll:null, cur:n, busy:false};
   app.innerHTML='<div class="crumb"><a href="#/">الرئيسية</a> › <a href="#/p/'+s.part+'">الجزء '+s.part+'</a> › جزئية '+n+'</div>'+
     '<div id="feedTop" class="feedtop"></div>'+
     '<div id="feed"></div><div id="feedEnd" class="feedend"></div>'+
     '<div class="posrail"><i id="railBar"></i></div>';
   feedAdd(n);
-  if(FEED.io) FEED.io.disconnect();
-  if('IntersectionObserver' in window){
-    FEED.io=new IntersectionObserver(function(es){
-      es.forEach(function(e){
-        if(!e.isIntersecting) return;
-        if(e.target.id==='feedEnd') feedMore(); else if(e.target.id==='feedTop') feedPrev();
-      });
-    },{rootMargin:'700px 0px'});
-    var end=document.getElementById('feedEnd'), top=document.getElementById('feedTop');
-    if(end) FEED.io.observe(end);
-    if(top) FEED.io.observe(top);
-  }
+  setTimeout(function(){ feedPos(); feedMaybe(); }, 120);
   if(FEED.onScroll) window.removeEventListener('scroll', FEED.onScroll);
   FEED.onScroll=function(){ feedPos(); };
   window.addEventListener('scroll', FEED.onScroll, {passive:true});
