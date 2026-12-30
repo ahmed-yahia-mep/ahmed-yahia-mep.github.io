@@ -1,6 +1,6 @@
 /* خدمة العمل بدون إنترنت — الآلات الهيدرولوكية
    النطاق: /hydraulics/ — الأصول كلها precache، والنسخة بتتغير مع ?v= */
-var VER = '47';
+var VER = '49';
 var CACHE = 'hyd-v' + VER;
 var ASSETS = [
   "./",
