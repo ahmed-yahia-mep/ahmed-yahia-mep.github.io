@@ -559,10 +559,10 @@ details.pr summary b{color:var(--accent-2)}
 </nav>
 <div id="actbar"></div>
 <button id="eqback" onclick="backToEq()">رجوع للمعادلة</button>
-<script src="data.js?v=55"></script>
+<script src="data.js?v=56"></script>
 <script src="quiz.js?v=19"></script>
-<script src="sheet1.js?v=55"></script>
-<script src="sim.js?v=55"></script>
+<script src="sheet1.js?v=56"></script>
+<script src="sim.js?v=56"></script>
 <script>
 /* ================= store ================= */
 var D = window.HYD, Q = window.QUIZ || {};
@@ -1218,7 +1218,7 @@ function viewCards(){
 <script>
 if('serviceWorker' in navigator){
   window.addEventListener('load', function(){
-    navigator.serviceWorker.register('sw.js').catch(function(){});
+    navigator.serviceWorker.register('sw.js', {updateViaCache:'none'}).catch(function(){});
   });
 }
 </script>
