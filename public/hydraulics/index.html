@@ -120,7 +120,7 @@ header.top{position:sticky; top:0; z-index:40;
 .card ul.b ul.b{padding-right:14px; margin-top:6px}
 b.k{color:#ffb3a8} b.n{color:var(--accent-2)}
 mark{background:rgba(232,198,92,.22); color:#ffe9a8; padding:0 3px; border-radius:4px}
-.en{white-space:nowrap; font-family:inherit}
+.en{white-space:normal; max-width:100%; overflow-wrap:break-word; font-family:inherit}
 .box{min-width:0; max-width:100%;border-radius:13px; padding:11px 13px; margin:12px 0; border:1px solid var(--line)}
 .box .lbl{font-weight:600}
 .box.rule{background:rgba(95,211,155,.07); border-color:rgba(95,211,155,.26); border-right:4px solid var(--ok)}
@@ -344,9 +344,9 @@ body.hasbar .wrap{padding-bottom:96px}
 </nav>
 <div id="actbar"></div>
 <button id="eqback" onclick="backToEq()">رجوع للمعادلة</button>
-<script src="data.js?v=17"></script>
-<script src="quiz.js?v=17"></script>
-<script src="sim.js?v=17"></script>
+<script src="data.js?v=18"></script>
+<script src="quiz.js?v=18"></script>
+<script src="sim.js?v=18"></script>
 <script>
 /* ================= store ================= */
 var D = window.HYD, Q = window.QUIZ || {};
