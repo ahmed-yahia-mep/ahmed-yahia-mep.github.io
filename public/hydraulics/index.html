@@ -180,9 +180,9 @@ ul.syms li b{color:var(--ink); font-weight:600; margin-left:5px}
 ul.syms li .u{color:var(--accent-2); font-size:12px; direction:ltr; unicode-bidi:embed; white-space:nowrap}
 
 .tw{overflow:visible; margin:12px 0}
-table.sum{width:100%; border-collapse:collapse; font-size:13.5px; min-width:420px}
-table.sum th{background:var(--panel-3); color:var(--ink); font-weight:600; padding:8px; border:1px solid var(--line-2)}
-table.sum td{border:1px solid var(--line); padding:7px 8px; text-align:center; color:#dbe6f7}
+table.sum{width:100%; border-collapse:collapse; font-size:12.5px; min-width:0; table-layout:fixed}
+table.sum th{background:var(--panel-3); color:var(--ink); font-weight:600; padding:8px 6px; border:1px solid var(--line-2); overflow-wrap:anywhere}
+table.sum td{border:1px solid var(--line); padding:7px 6px; text-align:center; color:#dbe6f7; overflow-wrap:anywhere}
 table.sum tr:nth-child(even) td{background:rgba(150,190,255,.04)}
 table.sum td.rt{text-align:right}
 .flow{display:flex; align-items:center; justify-content:center; gap:0; margin:12px 0; direction:ltr; font-size:13px; flex-wrap:wrap}
@@ -342,9 +342,9 @@ body.hasbar .wrap{padding-bottom:96px}
 </nav>
 <div id="actbar"></div>
 <button id="eqback" onclick="backToEq()">رجوع للمعادلة</button>
-<script src="data.js?v=14"></script>
-<script src="quiz.js?v=14"></script>
-<script src="sim.js?v=14"></script>
+<script src="data.js?v=15"></script>
+<script src="quiz.js?v=15"></script>
+<script src="sim.js?v=15"></script>
 <script>
 /* ================= store ================= */
 var D = window.HYD, Q = window.QUIZ || {};
