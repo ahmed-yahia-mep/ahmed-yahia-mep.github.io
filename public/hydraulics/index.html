@@ -131,7 +131,7 @@ mark{background:rgba(232,198,92,.22); color:#ffe9a8; padding:0 3px; border-radiu
 .box.note .lbl{color:var(--accent-2)}
 .eq{direction:ltr; text-align:center; font-size:16.5px; font-weight:500; color:#e7f0ff;
   background:rgba(8,20,40,.7); border:1px dashed var(--line-2); border-radius:11px; padding:10px 12px;
-  margin:12px 0; letter-spacing:.2px; overflow-x:auto}
+  margin:12px 0; letter-spacing:.2px; overflow:visible}
 .eq.small{font-size:14.5px}
 /* real fraction bars: numerator over a rule over denominator */
 .fr{display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle;
@@ -149,7 +149,7 @@ mark{background:rgba(232,198,92,.22); color:#ffe9a8; padding:0 3px; border-radiu
 
 /* equation sheet: no boxes, big equations, aligned symbol lists */
 .eqx{direction:ltr; text-align:center; font-size:19px; line-height:1.5; margin:18px 0 8px;
-  color:#eaf2ff; font-weight:500; white-space:nowrap; overflow-x:auto; overflow-y:hidden; -webkit-overflow-scrolling:touch}
+  color:#eaf2ff; font-weight:500; white-space:nowrap; overflow:visible}
 .eqx .fr{font-size:1em}
 ul.syms{list-style:none; margin:0 0 24px; padding:0; display:grid; gap:4px; font-size:12.5px; border:0}
 ul.syms li{display:flex; gap:8px; align-items:baseline; direction:ltr; text-align:left; color:var(--ink-2); line-height:1.45}
@@ -179,7 +179,7 @@ ul.syms li{color:var(--ink-2); line-height:1.5}
 ul.syms li b{color:var(--ink); font-weight:600; margin-left:5px}
 ul.syms li .u{color:var(--accent-2); font-size:12px; direction:ltr; unicode-bidi:embed; white-space:nowrap}
 
-.tw{overflow-x:auto; margin:12px 0}
+.tw{overflow:visible; margin:12px 0}
 table.sum{width:100%; border-collapse:collapse; font-size:13.5px; min-width:420px}
 table.sum th{background:var(--panel-3); color:var(--ink); font-weight:600; padding:8px; border:1px solid var(--line-2)}
 table.sum td{border:1px solid var(--line); padding:7px 8px; text-align:center; color:#dbe6f7}
@@ -342,9 +342,9 @@ body.hasbar .wrap{padding-bottom:96px}
 </nav>
 <div id="actbar"></div>
 <button id="eqback" onclick="backToEq()">رجوع للمعادلة</button>
-<script src="data.js?v=13"></script>
-<script src="quiz.js?v=13"></script>
-<script src="sim.js?v=13"></script>
+<script src="data.js?v=14"></script>
+<script src="quiz.js?v=14"></script>
+<script src="sim.js?v=14"></script>
 <script>
 /* ================= store ================= */
 var D = window.HYD, Q = window.QUIZ || {};
@@ -396,6 +396,13 @@ function markTab(){
   document.querySelectorAll('#tabbar a').forEach(function(a){ a.classList.toggle('on', a.getAttribute('data-t')===key); });
   document.body.classList.toggle('hasbar', !!document.getElementById('actbar').innerHTML.trim());
 }
+function fitEqs(){
+  document.querySelectorAll('.eq,.eqx').forEach(function(e){
+    e.style.fontSize='';
+    var size=parseFloat(getComputedStyle(e).fontSize)||17, guard=0;
+    while(e.scrollWidth>e.clientWidth+1 && size>11 && guard<40){ size-=0.5; e.style.fontSize=size+'px'; guard++; }
+  });
+}
 function setTitle(t){ document.getElementById('ttl').textContent=t; }
 function setProgress(p){ document.getElementById('pb').style.width=p+'%'; }
 document.getElementById('back').onclick=function(){ history.length>1? history.back() : go('#/'); };
@@ -444,7 +451,7 @@ function viewHome(){
     h+='</div>';
   });
   h+='<div class="note-soft">الموقع ده نفس ملف الشرح بالكامل: ٢٥ جزئية و٧١ رسمة بنفس ترتيبها وشرحها، مقسومة جزئيات تقدر تذاكر كل واحدة لوحدها. كل جزئية آخرها أسئلة تتأكد بيها إنك فهمت.</div>';
-  app.innerHTML=h;
+  app.innerHTML=h; fitEqs();
 }
 
 
@@ -492,7 +499,7 @@ function viewPart(p){
     h+='<div class="srow '+(done?'done':'')+'" onclick="go(\'#/s/'+n+'\')"><div class="snum">'+(done?'✓':n)+'</div><div class="body"><div class="t">'+esc(s.title)+'</div>'+
       '<div class="m"><span>'+figsOf(n).length+' رسمة</span><span>'+qOf(n).length+' سؤال</span>'+((window.SIMS&&window.SIMS[n])?'<span class="chip g">محاكاة</span>':'')+(q?'<span class="chip '+(q.best>=q.total*0.7?'g':'a')+'">'+q.best+'/'+q.total+'</span>':'')+'</div></div><div class="tick">'+(done?'✓':'›')+'</div></div>';
   });
-  document.getElementById('app').innerHTML=h+'</div>';
+  document.getElementById('app').innerHTML=h+'</div>'; fitEqs();
 }
 
 /* ================= section ================= */
@@ -531,7 +538,7 @@ function viewSection(n){
      '<div class="mini" style="margin-bottom:12px">'+qOf(n).length+' سؤال يتأكدوا إنك فهمت، والإجابة الصحيحة بتيجي بشرحها.</div>'+
      '<div class="btns" style="flex-direction:column"><button class="btn wide" onclick="go(\'#/q/'+n+'\')">اختبر نفسك</button>'+
      '<button class="btn g wide" onclick="finishAndNext('+n+')">'+(nt?('خلّصت الجزئية — افتح '+(nt.crosses?'الجزء '+nt.part+': ':'')+'جزئية '+nt.n):'خلّصت الجزئية — رجوع لقايمة الأجزاء')+'</button></div></div>';
-  document.getElementById('app').innerHTML=h;
+  document.getElementById('app').innerHTML=h; fitEqs();
   var sh=document.getElementById('simhost'); if(sh && window.buildSims) window.buildSims(n, sh);
   var nx=nextSec(n), pv=prevSec(n);
   document.getElementById('actbar').innerHTML='<div class="in">'+
@@ -750,7 +757,7 @@ function viewCards(){
       });
     });
   }
-  c.innerHTML=html;
+  c.innerHTML=html; fitEqs();
 }
 </script>
 </body>
