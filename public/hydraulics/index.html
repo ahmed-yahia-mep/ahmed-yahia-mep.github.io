@@ -558,10 +558,10 @@ details.pr summary b{color:var(--accent-2)}
 </nav>
 <div id="actbar"></div>
 <button id="eqback" onclick="backToEq()">رجوع للمعادلة</button>
-<script src="data.js?v=49"></script>
+<script src="data.js?v=50"></script>
 <script src="quiz.js?v=19"></script>
-<script src="sheet1.js?v=49"></script>
-<script src="sim.js?v=49"></script>
+<script src="sheet1.js?v=50"></script>
+<script src="sim.js?v=50"></script>
 <script>
 /* ================= store ================= */
 var D = window.HYD, Q = window.QUIZ || {};
@@ -710,6 +710,7 @@ function viewHome(){
        '<button class="btn g" onclick="go(\'#/s/'+s.n+'\')">افتح</button></div>';
   }
 
+  h+='<div class="partgrid">';
   D.parts.forEach(function(p){
     var secs=p.sections, d=secs.filter(function(n){return S.done[n];}).length;
     h+='<div class="partcard"><h2>'+partHTML(p.title)+'</h2><div class="meta">'+secs.length+' جزئية · خلصت '+d+'</div>'+
@@ -717,6 +718,7 @@ function viewHome(){
        '<div class="btns" style="justify-content:flex-start"><button class="btn ghost" onclick="go(\'#/p/'+p.n+'\')">افتح الجزء</button>'+
        '<button class="btn" onclick="go(\'#/pe/'+p.n+'\')">اختبار الجزء ('+Math.min(12,secs.reduce(function(a,n){return a+qOf(n).length;},0))+' سؤال)</button></div></div>';
   });
+  h+='</div>';
 
   var nEq=0; if(SEC[25]) SEC[25].blocks.forEach(function(b){ if(b.t==='eq'||b.t==='eqx') nEq++; });
   h+='<div class="peer2">'+
