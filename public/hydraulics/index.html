@@ -139,6 +139,14 @@ mark{background:rgba(232,198,92,.22); color:#ffe9a8; padding:0 3px; border-radiu
 .fr .fn{padding:0 .3em}
 .fr .fd{padding:0 .3em; border-top:1.4px solid currentColor; margin-top:.08em}
 .eq .fr{font-size:.99em}
+.eqjump{display:flex; justify-content:flex-end; margin:-2px 0 10px}
+.eqjump button{background:rgba(91,150,255,.12); color:var(--accent-2); border:1px solid rgba(91,150,255,.35);
+  border-radius:10px; padding:6px 12px; font-family:inherit; font-size:12.5px}
+.eqhit{outline:2px solid var(--accent-2); outline-offset:4px; border-radius:10px}
+#eqback{display:none; position:fixed; inset-inline-start:14px; bottom:78px; z-index:60;
+  background:var(--accent); color:#04101f; border:0; border-radius:14px; padding:11px 16px;
+  font-family:inherit; font-size:13.5px; font-weight:700; box-shadow:0 8px 22px rgba(0,0,0,.45)}
+
 /* equation sheet: no boxes, big equations, aligned symbol lists */
 .eqx{direction:ltr; text-align:center; font-size:19px; line-height:1.5; margin:18px 0 8px;
   color:#eaf2ff; font-weight:500; white-space:nowrap; overflow-x:auto; overflow-y:hidden; -webkit-overflow-scrolling:touch}
@@ -333,9 +341,10 @@ body.hasbar .wrap{padding-bottom:96px}
   <a href="#/cards" data-t="cards"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="6" width="13" height="14" rx="2.5"/><path d="M8 3.5h10.5A2 2 0 0 1 20.5 5.5V16"/></svg>الكروت</a>
 </nav>
 <div id="actbar"></div>
-<script src="data.js?v=12"></script>
-<script src="quiz.js?v=12"></script>
-<script src="sim.js?v=12"></script>
+<button id="eqback" onclick="backToEq()">رجوع للمعادلة</button>
+<script src="data.js?v=13"></script>
+<script src="quiz.js?v=13"></script>
+<script src="sim.js?v=13"></script>
 <script>
 /* ================= store ================= */
 var D = window.HYD, Q = window.QUIZ || {};
@@ -694,6 +703,27 @@ function viewSims(){
 
 function stripTags(s){ var d=document.createElement('div'); d.innerHTML=s; return d.textContent||''; }
 
+/* ================= equation sheet: jump to the theory and back ================= */
+var eqBack=null;
+function jumpEq(sec,ord,sheetIdx){
+  eqBack={sec:sec,ord:ord,sheet:sheetIdx};
+  go('#/s/'+sec);
+  setTimeout(function(){
+    var el=document.querySelectorAll('.eq')[ord];
+    if(el){ el.scrollIntoView({block:'center'}); el.classList.add('eqhit'); setTimeout(function(){el.classList.remove('eqhit');},1600); }
+    var b=document.getElementById('eqback');
+    if(b){ b.style.display='block'; }
+  },160);
+}
+function backToEq(){
+  if(!eqBack) return;
+  var sheet=eqBack.sheet; go('#/s/25');
+  setTimeout(function(){
+    var el=document.querySelectorAll('.eqx')[sheet];
+    if(el) el.scrollIntoView({block:'center'});
+    var b=document.getElementById('eqback'); if(b) b.style.display='none';
+  },160);
+}
 /* ================= cards ================= */
 var cardMode='figs';
 function viewCards(){
