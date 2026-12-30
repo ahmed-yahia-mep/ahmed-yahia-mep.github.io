@@ -53,6 +53,12 @@ function chart(cv, series, o){
     c.stroke(); c.setLineDash([]);
     if(s.fill){ c.fillStyle=s.fill; c.lineTo(X(s.pts[s.pts.length-1][0]),Y(ys)); c.lineTo(X(s.pts[0][0]),Y(ys)); c.closePath(); c.fill(); }
   });
+  if(o.dot){ var dx=X(o.dot[0]), dy=Y(o.dot[1]);
+    c.strokeStyle='rgba(255,212,121,.6)'; c.lineWidth=1; c.setLineDash([3,3]);
+    c.beginPath(); c.moveTo(dx,padT); c.lineTo(dx,H-padB); c.stroke(); c.setLineDash([]);
+    c.beginPath(); c.arc(dx,dy,6.5,0,Math.PI*2); c.fillStyle=o.dotColor||'#ffd479'; c.fill();
+    c.strokeStyle='#081428'; c.lineWidth=2.5; c.stroke();
+  }
   // axis labels
   c.fillStyle='#8fa3c0'; c.font='11px Cairo,sans-serif'; c.textAlign='center';
   if(o.xlabel) c.fillText(o.xlabel, (padL+W-padR)/2, H-4);
@@ -60,10 +66,14 @@ function chart(cv, series, o){
 }
 
 function slider(id,label,min,max,step,val,unit){
-  return '<div class="simrow"><label for="'+id+'">'+label+'</label>'+
+  return '<div class="simrow"><label for="'+id+'">'+label+'<b class="sres" id="'+id+'r" dir="ltr"></b></label>'+
    '<input type="range" id="'+id+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+val+'">'+
    '<output id="'+id+'o">'+val+'</output><span class="u">'+unit+'</span></div>';
 }
+
+function sres(id,txt){ var e=document.getElementById(id+'r'); if(e) e.textContent=txt; }
+function live(arr){ return arr.map(function(a){ return '<div class="lv"><span class="lk">'+a[0]+
+  '</span><span class="lvv">'+a[1]+'<i>'+(a[2]||'')+'</i></span></div>'; }).join(''); }
 
 /* ============================================================
    1) مضخة ترددية: N, S, D, H  →  Q, slip, ΔP, T, P
@@ -71,6 +81,7 @@ function slider(id,label,min,max,step,val,unit){
 function simPump(el){
   el.innerHTML=
    '<div class="simhead">محاكاة المضخة — غيّر السرعة أو الشوط أو القطر وشوف التصرف والانزلاق والقدرة</div>'+
+   '<div class="simlive" id="pLive"></div>'+
    slider('pN','سرعة المضخة N',120,1200,20,600,'rpm')+
    slider('pS','طول الشوط S',20,200,5,100,'mm')+
    slider('pD','قطر البستم D',40,200,5,100,'mm')+
@@ -94,12 +105,18 @@ function simPump(el){
     var N=+S('pN').value, Sm=+S('pS').value/1000, D=+S('pD').value/1000, H=+S('pH').value;
     ['pN','pS','pD','pH'].forEach(function(k){ S(k+'o').textContent=S(k).value; });
     var r=calc(N,Sm,D,H);
+    sres('pN','→ Qact '+fmt(r.Qa*1000,2)+' L/s');
+    sres('pS','→ Vg '+fmt(r.Vg*1e6,1)+' cm³');
+    sres('pD','→ A '+fmt(r.A*1e4,1)+' cm²');
+    sres('pH','→ ΔP '+fmt(r.dP/1e5,1)+' bar');
+    S('pLive').innerHTML=live([['التصرف الفعلي Qact',fmt(r.Qa*1000,2),'L/s'],
+      ['الانزلاق',fmt(100*(1-r.ev),1),'%'],['قدرة الدخل Pin',fmt(r.Pin/1000,2),'kW']]);
     var pts=[], p2=[];
     for(var n=100;n<=1200;n+=20){
       var x=calc(n,Sm,D,H); pts.push([n,x.Qa*1000]); p2.push([n,x.Qth*1000]);
     }
     chart(S('pCv'),[{pts:p2,color:'#7e93b4',dash:[5,4],w:1.6},{pts:pts,color:'#5b96ff',w:2.4}],
-      {xlabel:'N (rpm)',ylabel:'Q (L/s)',xmin:100,xmax:1200,h:200});
+      {xlabel:'N (rpm)',ylabel:'Q (L/s)',xmin:100,xmax:1200,h:200,dot:[N,r.Qa*1000]});
     S('pOut').innerHTML=
       out('التصرف النظري Qth', fmt(r.Qth*1000,2),'L/s')+
       out('التصرف الفعلي Qact', fmt(r.Qa*1000,2),'L/s','g')+
@@ -138,6 +155,7 @@ function simPump(el){
 function simCyl(el){
   el.innerHTML=
    '<div class="simhead">محاكاة عدد الأسطوانات — شوف منحنى التصرف بيتغير إزاي</div>'+
+   '<div class="simlive" id="cLive"></div>'+
    slider('cN','عدد الأسطوانات',1,4,1,1,'')+
    slider('cRpm','السرعة N',100,900,20,300,'rpm')+
    '<div class="simtog"><label><input type="checkbox" id="cDbl"> مزدوجة الفعل</label></div>'+
@@ -163,9 +181,14 @@ function simCyl(el){
     var n=+S('cN').value, rpm=+S('cRpm').value, dbl=S('cDbl').checked;
     S('cNo').textContent=n; S('cRpmo').textContent=rpm;
     var r=calc(n,dbl,rpm);
+    sres('cN','→ Qmax '+fmt(r.Qmax,2)+' L/s');
+    sres('cRpm','→ Qmean '+fmt(r.Qmean,2)+' L/s');
+    S('cLive').innerHTML=live([['Qmax',fmt(r.Qmax,2),'L/s'],['Qmin',fmt(r.Qmin,2),'L/s'],
+      ['عدم الانتظام δ',fmt(100*r.delta,1),'%']]);
+    var pk=r.pts.reduce(function(a,b){return b[1]>a[1]?b:a;},r.pts[0]);
     chart(S('cCv'),[{pts:r.pts,color:'#5b96ff',w:2.4,fill:'rgba(91,150,255,.14)'}],
       {xlabel:'زاوية الكرنك θ (°)',ylabel:'Q (L/s)',xmin:0,xmax:360,h:210,
-       hlines:[{y:r.Qmean,color:'#5fd39b',label:'Qmean'}]});
+       hlines:[{y:r.Qmean,color:'#5fd39b',label:'Qmean'}],dot:pk});
     S('cOut').innerHTML=
       out('Qmax', fmt(r.Qmax,2),'L/s')+out('Qmin', fmt(r.Qmin,2),'L/s')+
       out('Qmean', fmt(r.Qmean,2),'L/s')+out('δ = (Qmax−Qmin)/Qmean', fmt(100*r.delta,1),'%','r')+
@@ -189,6 +212,7 @@ function simCyl(el){
 function simInd(el){
   el.innerHTML=
    '<div class="simhead">محاكاة الرسم البياني — زوّد السرعة وشوف المستطيل بيتكسّر إزاي</div>'+
+   '<div class="simlive" id="iLive"></div>'+
    slider('iN','سرعة المضخة N',30,600,10,60,'rpm')+
    slider('iLs','طول ماسورة السحب Ls',1,12,0.5,2,'m')+
    slider('iDs','قطر ماسورة السحب ds',50,200,10,150,'mm')+
@@ -215,6 +239,11 @@ function simInd(el){
     var N=+S('iN').value, Ls=+S('iLs').value, ds=+S('iDs').value/1000;
     S('iNo').textContent=N; S('iLso').textContent=Ls; S('iDso').textContent=+S('iDs').value;
     var r=calc(N,Ls,ds);
+    sres('iN','→ His,max '+fmt(r.kIn,2)+' m');
+    sres('iLs','→ His,max '+fmt(r.kIn,2)+' m');
+    sres('iDs','→ hfs,max '+fmt(r.kFr,2)+' m');
+    S('iLive').innerHTML=live([['His,max',fmt(r.kIn,2),'m'],['أقل ضغط مطلق',fmt(r.pmin,2),'m'],
+      ['حالة السحب', r.pmin>=HVAP?'سليم':'خطر انفصال','']]);
     var ideal=[[0,Hss],[180,Hss],[180,Hsd],[360,Hsd]];
     chart(S('iCv'),[
         {pts:[[0,Hss],[360,Hss]],color:'#7e93b4',dash:[5,4],w:1.4},
@@ -223,7 +252,8 @@ function simInd(el){
         {pts:r.sup,color:'#ff8b8b',w:2.4},
         {pts:r.del,color:'#5fd39b',w:2.4}
       ],{xlabel:'زاوية الكرنك θ (°)',ylabel:'الهيد (m)',xmin:0,xmax:360,h:230,
-         hlines:[{y:Hss,color:'#8fa3c0',label:'Hss'},{y:Hsd,color:'#8fa3c0',label:'Hsd'}]});
+         hlines:[{y:Hss,color:'#8fa3c0',label:'Hss'},{y:Hsd,color:'#8fa3c0',label:'Hsd'}],
+         dot:[0,r.sup[0][1]]});
     S('iOut').innerHTML=
       out('هيد العجلة His,max', fmt(r.kIn,2),'m','r')+
       out('أقصى احتكاك hfs,max', fmt(r.kFr,2),'m')+
@@ -245,6 +275,7 @@ function simInd(el){
 function simVessel(el){
   el.innerHTML=
    '<div class="simhead">محاكاة وعاء الهواء — شوف الاحتكاك بيرجع ثابت إزاي</div>'+
+   '<div class="simlive" id="vLive"></div>'+
    slider('vN','السرعة N',100,900,20,300,'rpm')+
    slider('vL','طول الماسورة L',5,100,5,30,'m')+
    slider('vD','قطر الماسورة d',40,150,5,80,'mm')+
@@ -273,10 +304,15 @@ function simVessel(el){
     var N=+S('vN').value, L=+S('vL').value, d=+S('vD').value/1000, dbl=S('vDbl').checked;
     S('vNo').textContent=N; S('vLo').textContent=L; S('vDo').textContent=+S('vD').value;
     var r=calc(N,L,d,dbl);
+    sres('vN','→ Vmax '+fmt(r.Vmax,2)+' m/s');
+    sres('vL','→ hf '+fmt(r.hfMax,2)+' m');
+    sres('vD','→ hf مع الوعاء '+fmt(r.hfVes,2)+' m');
+    S('vLive').innerHTML=live([['Vmax',fmt(r.Vmax,2),'m/s'],['بدون وعاء',fmt(r.hfMax,2),'m'],
+      ['مع الوعاء',fmt(r.hfVes,2),'m']]);
     chart(S('vCv'),[
         {pts:r.pts,color:'#ff8b8b',w:2.2,fill:'rgba(255,139,139,.10)'},
         {pts:r.pts2,color:'#5fd39b',w:2.4,dash:[6,3]}
-      ],{xlabel:'زاوية الكرنك θ (°)',ylabel:'hف (m)',xmin:0,xmax:360,h:215,
+      ],{xlabel:'زاوية الكرنك θ (°)',ylabel:'hف (m)',xmin:0,xmax:360,h:215,dot:[90,r.pts[45][1]],
          hlines:[{y:r.hfVes,color:'#5fd39b',label:'مع الوعاء'},{y:r.hfMax,color:'#ff8b8b',label:'أقصى بدون وعاء'}]});
     S('vOut').innerHTML=
       out('أقصى سرعة في الماسورة Vmax', fmt(r.Vmax,2),'m/s')+
