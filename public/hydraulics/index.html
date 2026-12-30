@@ -67,7 +67,8 @@ header.top{position:sticky; top:0; z-index:40;
   box-shadow:0 10px 26px rgba(4,10,22,.4), inset 0 0 0 1px rgba(91,150,255,.06)}
 .cont .txt{flex:1; min-width:0}
 .cont .k{font-size:11.5px; color:var(--ink-3)}
-.cont .t{font-weight:600; font-size:14.5px; color:var(--ink); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.cont .t{font-weight:600; font-size:14.5px; color:var(--ink); line-height:1.6; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+.cont .tlat{font-size:12px; color:var(--ink-3); direction:ltr; unicode-bidi:isolate; text-align:right; margin-top:1px}
 .btn{display:inline-flex; align-items:center; justify-content:center; gap:6px; background:var(--accent); color:#04122a;
   border:none; border-radius:12px; padding:11px 16px; font-weight:600; font-size:14px;
   transition:transform .12s var(--ease),box-shadow .18s var(--ease),background .18s var(--ease)}
@@ -371,7 +372,7 @@ function viewHome(){
 
   if(S.last && SEC[S.last]){
     var s=SEC[S.last];
-    h+='<div class="cont"><div class="txt"><div class="k">كمّل من حيث وقفت</div><div class="t">'+s.n+'. '+esc(s.title)+'</div></div>'+
+    h+='<div class="cont"><div class="txt"><div class="k">كمّل من حيث وقفت</div><div class="t">'+s.n+'. '+titleHTML(s.title)+'</div></div>'+
        '<button class="btn g" onclick="go(\'#/s/'+s.n+'\')">افتح</button></div>';
   }
   h+='<div class="searchbox"><input id="qsearch" placeholder="دوّر على حاجة في الشرح… (مثال: كهفية)" onkeydown="if(event.key===\'Enter\'){doSearch(this.value)}"><button class="btn" onclick="doSearch(document.getElementById(\'qsearch\').value)">بحث</button></div>';
@@ -393,7 +394,7 @@ function viewHome(){
       var s=SEC[n], done=!!S.done[n], q=S.quiz[n];
       var fg=figsOf(n).length, nq=qOf(n).length;
       h+='<div class="srow '+(done?'done':'')+'" onclick="go(\'#/s/'+n+'\')"><div class="snum">'+(done?'✓':n)+'</div><div class="body">'+
-         '<div class="t">'+esc(s.title)+'</div><div class="m">'+
+         '<div class="t">'+titleHTML(s.title)+'</div><div class="m">'+
          (fg?'<span>'+fg+' رسمة</span>':'<span>بدون رسومات</span>')+
          (nq?'<span>'+nq+' سؤال</span>':'')+((window.SIMS&&window.SIMS[n])?'<span class="chip g">محاكاة</span>':'')+
          (q? '<span class="chip '+(q.best>=q.total*0.7?'g':'a')+'">أحسن نتيجة '+q.best+'/'+q.total+'</span>':'')+
@@ -405,6 +406,22 @@ function viewHome(){
   app.innerHTML=h;
 }
 
+
+
+/* titles mix Arabic with a Latin parenthetical; splitting keeps RTL reading clean */
+function splitTitle(t){
+  var str=String(t);
+  var m=str.match(/^(.*?)\(([^)]*[A-Za-z][^)]*)\)(.*)$/);
+  if(m){
+    var ar=(m[1]+' '+m[3]).replace(/\s*([:،.])\s*/g,'$1 ').replace(/\s{2,}/g,' ').trim();
+    if(ar) return {ar:ar, lat:m[2].trim()};
+  }
+  return {ar:str, lat:''};
+}
+function titleHTML(t){
+  var x=splitTitle(t);
+  return esc(x.ar)+(x.lat?'<div class="tlat" dir="ltr">'+esc(x.lat)+'</div>':'');
+}
 
 /* next unit after a section: crosses into the next half, or ends the course */
 function nextTarget(n){
@@ -443,7 +460,7 @@ function viewSection(n){
   setTitle('جزئية '+n); setProgress(pct(doneCount(), D.sections.length));
   S.last=n; save();
   var h='<div class="crumb"><a href="#/">الرئيسية</a> › <a href="#/p/'+s.part+'">الجزء '+s.part+'</a> › جزئية '+n+'</div>'+
-    '<div class="sec-h1"><span class="no">'+n+'.</span> '+esc(s.title)+'</div>';
+    '<div class="sec-h1"><span class="no">'+n+'.</span> '+titleHTML(s.title)+'</div>';
   if(figsOf(n).length) h+='<div class="mini" style="margin:-6px 0 12px">'+figsOf(n).length+' رسمة في الجزئية دي · '+qOf(n).length+' سؤال في آخرها</div>';
   h+='<div class="card">';
   s.blocks.forEach(function(b,i){
