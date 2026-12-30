@@ -338,7 +338,7 @@ function viewSection(n){
 function figHTML(it){
   var plain=it.capplain||'';
   return '<figure class="fig"><div class="imwrap"><span class="fno">شكل '+it.n+'</span>'+
-    '<img loading="lazy" src="figs/'+it.src+'?v='+(window.FIGV||1)+'" alt="شكل '+it.n+'" onclick="zoom(\''+it.src+'\','+it.n+')"></div>'+
+    '<img loading="lazy" src="'+it.src+'?v='+(window.FIGV||1)+'" alt="شكل '+it.n+'" onclick="zoom(\''+it.src+'\','+it.n+')"></div>'+
     '<figcaption>'+it.cap+'</figcaption></figure>';
 }
 function nextSec(n){ var i=D.sections.findIndex(function(s){return s.n===n;}); return (i>=0 && i+1<D.sections.length)? D.sections[i+1].n : null; }
@@ -347,8 +347,8 @@ function markDone(n){ S.done[n]=true; save(); toast('تم ✓'); render(); }
 function toast(t){ var d=el('<div style="position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#123a63;color:#fff;padding:9px 16px;border-radius:99px;font-size:14px;z-index:200">'+t+'</div>'); document.body.appendChild(d); setTimeout(function(){d.remove();},1400); }
 
 /* lightbox */
-function zoom(src,n){ var lb=document.getElementById('lb'); document.getElementById('lbimg').src='figs/'+src+'?v='+(window.FIGV||1);
-  document.getElementById('lbcap').textContent='شكل '+n; document.getElementById('lbopen').onclick=function(){ window.open('figs/'+src+'?v='+(window.FIGV||1),'_blank'); };
+function zoom(src,n){ var lb=document.getElementById('lb'); document.getElementById('lbimg').src=''+src+'?v='+(window.FIGV||1);
+  document.getElementById('lbcap').textContent='شكل '+n; document.getElementById('lbopen').onclick=function(){ window.open(''+src+'?v='+(window.FIGV||1),'_blank'); };
   lb.classList.add('on'); document.body.classList.add('lock'); }
 document.getElementById('lbclose').onclick=function(){ document.getElementById('lb').classList.remove('on'); document.body.classList.remove('lock'); };
 document.getElementById('lb').onclick=function(e){ if(e.target.id==='lb'){ this.classList.remove('on'); document.body.classList.remove('lock'); } };
@@ -490,7 +490,7 @@ function viewCards(){
     html+='<div class="mini" style="margin-bottom:10px">اضغط على الكارت تشوف شرح الرسمة. راجعها بالترتيب أو ابدأ من أي واحدة.</div>';
     D.sections.forEach(function(s){
       s.blocks.forEach(function(b){ if(b.t==='figs') b.items.forEach(function(it){
-        html+='<div class="flip" onclick="this.classList.toggle(\'on\')"><div class="inner"><div class="face"><div><img loading="lazy" src="figs/'+it.src+'" alt=""><div class="hint">شكل '+it.n+' · اضغط للشرح</div></div></div>'+
+        html+='<div class="flip" onclick="this.classList.toggle(\'on\')"><div class="inner"><div class="face"><div><img loading="lazy" src="'+it.src+'" alt=""><div class="hint">شكل '+it.n+' · اضغط للشرح</div></div></div>'+
           '<div class="face back"><div><div style="font-weight:700;color:var(--navy);margin-bottom:6px">شكل '+it.n+' — '+esc(s.title)+'</div><div>'+it.cap+'</div></div></div></div></div>';
       });});
     });
