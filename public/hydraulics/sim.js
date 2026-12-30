@@ -70,7 +70,7 @@ function slider(id,label,min,max,step,val,unit){
    ============================================================ */
 function simPump(el){
   el.innerHTML=
-   '<div class="simhead">🎛 محاكاة المضخة — غيّر السرعة أو الشوط أو القطر وشوف التصرف والانزلاق والقدرة</div>'+
+   '<div class="simhead">محاكاة المضخة — غيّر السرعة أو الشوط أو القطر وشوف التصرف والانزلاق والقدرة</div>'+
    slider('pN','سرعة المضخة N',120,1200,20,600,'rpm')+
    slider('pS','طول الشوط S',20,200,5,100,'mm')+
    slider('pD','قطر البستم D',40,200,5,100,'mm')+
@@ -128,7 +128,7 @@ function simPump(el){
   draw();
   // تحقق من مثال الملف
   var ex=calc(1200,0.100,0.02523,1019.4);
-  var chk='<div class="simchk">✅ تحقق من مثال الشرح: Vg = '+fmt(ex.Vg*1e6,1)+' cm³/rev و n = 20 لفة/ث ← Qth = '+fmt(ex.Qth*1000,2)+' L/s (المطلوب 1.00) — و ΔP = '+fmt(ex.dP/1e5,0)+' bar ← Tt = '+fmt(ex.Tt,1)+' N·m (المطلوب 79.6)</div>';
+  var chk='<div class="simchk">تحقق من مثال الشرح: Vg = '+fmt(ex.Vg*1e6,1)+' cm³/rev و n = 20 لفة/ث ← Qth = '+fmt(ex.Qth*1000,2)+' L/s (المطلوب 1.00) — و ΔP = '+fmt(ex.dP/1e5,0)+' bar ← Tt = '+fmt(ex.Tt,1)+' N·m (المطلوب 79.6)</div>';
   el.insertAdjacentHTML('beforeend',chk);
 }
 
@@ -137,7 +137,7 @@ function simPump(el){
    ============================================================ */
 function simCyl(el){
   el.innerHTML=
-   '<div class="simhead">🎛 محاكاة عدد الأسطوانات — شوف منحنى التصرف بيتغير إزاي</div>'+
+   '<div class="simhead">محاكاة عدد الأسطوانات — شوف منحنى التصرف بيتغير إزاي</div>'+
    slider('cN','عدد الأسطوانات',1,4,1,1,'')+
    slider('cRpm','السرعة N',100,900,20,300,'rpm')+
    '<div class="simtog"><label><input type="checkbox" id="cDbl"> مزدوجة الفعل</label></div>'+
@@ -177,7 +177,7 @@ function simCyl(el){
       eq2('Qmean = '+(dbl?'2':'1')+' n Aωr/π','= '+fmt(r.Qmean,2)+' L/s')+
       eq2('δ = (Qmax − Qmin)/Qmean','('+fmt(r.Qmax,2)+' − '+fmt(r.Qmin,2)+') / '+fmt(r.Qmean,2)+' = '+fmt(100*r.delta,1)+'%')+
       '<div class="mnote">D = 100 mm و S = 100 mm ثابتين. النسبة Qmean/Qmax المحسوبة = '+fmt(r.Qmean/r.Qmax,3)+
-      (pdf!=='—' ? ' والمطلوب في جدول الشرح '+pdf+' → '+(Math.abs(r.Qmean/r.Qmax-parseFloat(pdf))<0.006?'✅ مطابق':'⚠️ راجع') : '')+
+      (pdf!=='—' ? ' والمطلوب في جدول الشرح '+pdf+' → '+(Math.abs(r.Qmean/r.Qmax-parseFloat(pdf))<0.006?'مطابق':'راجع') : '')+
       '</div>';
   }
   bind(el,draw); draw();
@@ -188,7 +188,7 @@ function simCyl(el){
    ============================================================ */
 function simInd(el){
   el.innerHTML=
-   '<div class="simhead">🎛 محاكاة الرسم البياني — زوّد السرعة وشوف المستطيل بيتكسّر إزاي</div>'+
+   '<div class="simhead">محاكاة الرسم البياني — زوّد السرعة وشوف المستطيل بيتكسّر إزاي</div>'+
    slider('iN','سرعة المضخة N',30,600,10,60,'rpm')+
    slider('iLs','طول ماسورة السحب Ls',1,12,0.5,2,'m')+
    slider('iDs','قطر ماسورة السحب ds',50,200,10,150,'mm')+
@@ -228,7 +228,7 @@ function simInd(el){
       out('هيد العجلة His,max', fmt(r.kIn,2),'m','r')+
       out('أقصى احتكاك hfs,max', fmt(r.kFr,2),'m')+
       out('الضغط المطلق الأدنى', fmt(r.pmin,2),'m')+
-      out('حالة السحب', r.pmin>=HVAP?'سليم ✅':'خطر انفصال ⚠️', '', r.pmin>=HVAP?'g':'r');
+      out('حالة السحب', r.pmin>=HVAP?'سليم':'خطر انفصال', '', r.pmin>=HVAP?'g':'r');
     S('iMath').innerHTML=
       '<div class="mt">المعادلات بالتعويض (عند θ = 0 و 90 و 180):</div>'+
       eq2('His = (Ls/g)(A/as)rω²cosθ','('+fmt(Ls,1)+'/9.81)×(A/as)×'+fmt(ST/2,2)+'×ω²×cosθ = أقصاه '+fmt(r.kIn,2)+' m')+
@@ -244,7 +244,7 @@ function simInd(el){
    ============================================================ */
 function simVessel(el){
   el.innerHTML=
-   '<div class="simhead">🎛 محاكاة وعاء الهواء — شوف الاحتكاك بيرجع ثابت إزاي</div>'+
+   '<div class="simhead">محاكاة وعاء الهواء — شوف الاحتكاك بيرجع ثابت إزاي</div>'+
    slider('vN','السرعة N',100,900,20,300,'rpm')+
    slider('vL','طول الماسورة L',5,100,5,30,'m')+
    slider('vD','قطر الماسورة d',40,150,5,80,'mm')+
@@ -292,7 +292,7 @@ function simVessel(el){
       eq2('hf = f(L/d)V²/2g','بدون وعاء: '+fmt(r.hfMax,2)+' m — مع الوعاء: '+fmt(r.hfVes,2)+' m')+
       eq2('% الوفر = 1 − (Vm²/Vmax²)/(⅔)','1 − '+fmt(r.Vm*r.Vm/(r.Vmax*r.Vmax),3)+'/0.667 = '+fmt(100*r.saved,1)+'%')+
       '<div class="mnote">D = 100 mm، S = 100 mm، f = 0.02. النسبة المحسوبة '+fmt(100*r.saved,1)+'% والمطلوب في الشرح '+
-      (dbl?'39.2% للمزدوجة':'84.8% للمفردة')+' → '+(Math.abs(100*r.saved-pdfNum)<0.5?'✅ مطابق':'⚠️ راجع')+'</div>';
+      (dbl?'39.2% للمزدوجة':'84.8% للمفردة')+' → '+(Math.abs(100*r.saved-pdfNum)<0.5?'مطابق':'راجع')+'</div>';
   }
   bind(el,draw); draw();
 }
