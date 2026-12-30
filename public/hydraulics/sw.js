@@ -1,6 +1,6 @@
 /* خدمة العمل بدون إنترنت — الآلات الهيدرولوكية
    النطاق: /hydraulics/ — الأصول كلها precache، والنسخة بتتغير مع ?v= */
-var VER = '55';
+var VER = '56';
 var CACHE = 'hyd-v' + VER;
 var ASSETS = [
   "./",
@@ -111,7 +111,7 @@ self.addEventListener('fetch', function(e){
   if(url.origin !== location.origin) return;
   if(req.mode === 'navigate'){
     // online: هات أحدث نسخة، ولو النت قطع ارجع للكاش
-    e.respondWith(fetch(req).then(function(res){
+    e.respondWith(fetch(req, {cache:'no-store'}).then(function(res){
       if(res && res.status===200){
         var cp=res.clone();
         caches.open(CACHE).then(function(c){ c.put('index.html', cp); });
