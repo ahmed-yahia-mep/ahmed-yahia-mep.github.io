@@ -141,8 +141,6 @@ mark{background:rgba(232,198,92,.22); color:#ffe9a8; padding:0 3px; border-radiu
 .box.rule .lbl{color:var(--ok)}
 .box.why{background:rgba(232,198,92,.07); border-color:rgba(232,198,92,.26); border-right:4px solid var(--warn)}
 .box.why .lbl{color:var(--warn)}
-.box.exam{background:rgba(255,139,139,.08); border-color:rgba(255,139,139,.28); border-right:4px solid var(--bad)}
-.box.exam .lbl{color:var(--bad)}
 .box.note{background:rgba(91,150,255,.09); border-color:rgba(91,150,255,.28); border-right:4px solid var(--accent)}
 .box.note .lbl{color:var(--accent-2)}
 .eq{direction:ltr; text-align:center; font-size:16.5px; font-weight:500; color:#e7f0ff; max-width:100%; min-width:0; overflow:hidden;
@@ -520,10 +518,10 @@ details.pr summary b{color:var(--accent-2)}
 </nav>
 <div id="actbar"></div>
 <button id="eqback" onclick="backToEq()">رجوع للمعادلة</button>
-<script src="data.js?v=45"></script>
+<script src="data.js?v=46"></script>
 <script src="quiz.js?v=19"></script>
-<script src="sheet1.js?v=45"></script>
-<script src="sim.js?v=45"></script>
+<script src="sheet1.js?v=46"></script>
+<script src="sim.js?v=46"></script>
 <script>
 /* ================= store ================= */
 var D = window.HYD, Q = window.QUIZ || {};
@@ -768,7 +766,7 @@ function viewEq(){
     else if(b.t==='eqx') h+='<div class="eqx">'+b.h+'</div>';
     else if(b.t==='flow') h+='<div class="flow">'+b.h+'</div>';
     else if(b.t==='table') h+='<div class="tw"><table class="sum">'+b.h+'</table></div>';
-    else if(b.t==='rule'||b.t==='why'||b.t==='exam'||b.t==='note') h+='<div class="box '+b.t+'">'+b.h+'</div>';
+    else if(b.t==='rule'||b.t==='why'||b.t==='note') h+='<div class="box '+b.t+'">'+b.h+'</div>';
     else if(b.t==='figs'){ b.items.forEach(function(it){ if(it.n) h+=figHTML(it); }); }
   });
   h+='</div><div style="height:14px"></div>';
@@ -809,7 +807,7 @@ function sectionInnerHTML(n){
     else if(b.t==='eqx') h+='<div class="eqx">'+b.h+'</div>';
     else if(b.t==='flow') h+='<div class="flow">'+b.h+'</div>';
     else if(b.t==='table') h+='<div class="tw"><table class="sum">'+b.h+'</table></div>';
-    else if(b.t==='rule'||b.t==='why'||b.t==='exam'||b.t==='note') h+='<div class="box '+b.t+'">'+b.h+'</div>';
+    else if(b.t==='rule'||b.t==='why'||b.t==='note') h+='<div class="box '+b.t+'">'+b.h+'</div>';
     else if(b.t==='figs'){
       var items=b.items.filter(function(x){return x.n;});
       var pair = items.length>1;
