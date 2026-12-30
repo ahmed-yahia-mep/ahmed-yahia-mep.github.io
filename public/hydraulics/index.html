@@ -559,10 +559,10 @@ details.pr summary b{color:var(--accent-2)}
 </nav>
 <div id="actbar"></div>
 <button id="eqback" onclick="backToEq()">رجوع للمعادلة</button>
-<script src="data.js?v=51"></script>
+<script src="data.js?v=52"></script>
 <script src="quiz.js?v=19"></script>
-<script src="sheet1.js?v=51"></script>
-<script src="sim.js?v=51"></script>
+<script src="sheet1.js?v=52"></script>
+<script src="sim.js?v=52"></script>
 <script>
 /* ================= store ================= */
 var D = window.HYD, Q = window.QUIZ || {};
@@ -708,7 +708,7 @@ function viewHome(){
   if(S.last && SEC[S.last]){
     var s=SEC[S.last];
     h+='<div class="cont"><div class="txt"><div class="k">كمّل من حيث وقفت</div><div class="t">'+s.n+'. '+titleHTML(s.title)+'</div></div>'+
-       '<button class="btn g" onclick="go(\'#/s/'+s.n+'\')">افتح</button></div>';
+       '<button class="btn" onclick="go(\'#/s/'+s.n+'\')">افتح</button></div>';
   }
 
   h+='<div class="partgrid">';
@@ -736,7 +736,7 @@ function viewHome(){
       h+='<div class="srow '+(done?'done':'')+'" onclick="go(\'#/s/'+n+'\')"><div class="snum">'+(done?'✓':n)+'</div><div class="body">'+
          '<div class="t">'+titleHTML(s.title)+'</div><div class="m">'+
          (fg?'<span>'+fg+' رسمة</span>':'<span>بدون رسومات</span>')+
-         (nq?'<span>'+nq+' سؤال</span>':'')+((window.SIMS&&window.SIMS[n])?'<span class="chip g">محاكاة</span>':'')+
+         (nq?'<span>'+nq+' سؤال</span>':'')+((window.SIMS&&window.SIMS[n])?'<span class="chip">محاكاة</span>':'')+
          (q? '<span class="chip '+(q.best>=q.total*0.7?'g':'a')+'">أحسن نتيجة '+q.best+'/'+q.total+'</span>':'')+
          '</div></div><div class="tick">'+(done?'✓':'›')+'</div></div>';
     });
@@ -797,7 +797,7 @@ function viewPart(p){
   secs.forEach(function(n){
     var s=SEC[n], done=!!S.done[n], q=S.quiz[n];
     h+='<div class="srow '+(done?'done':'')+'" onclick="go(\'#/s/'+n+'\')"><div class="snum">'+(done?'✓':n)+'</div><div class="body"><div class="t">'+esc(s.title)+'</div>'+
-      '<div class="m"><span>'+figsOf(n).length+' رسمة</span><span>'+qOf(n).length+' سؤال</span>'+((window.SIMS&&window.SIMS[n])?'<span class="chip g">محاكاة</span>':'')+(q?'<span class="chip '+(q.best>=q.total*0.7?'g':'a')+'">'+q.best+'/'+q.total+'</span>':'')+'</div></div><div class="tick">'+(done?'✓':'›')+'</div></div>';
+      '<div class="m"><span>'+figsOf(n).length+' رسمة</span><span>'+qOf(n).length+' سؤال</span>'+((window.SIMS&&window.SIMS[n])?'<span class="chip">محاكاة</span>':'')+(q?'<span class="chip '+(q.best>=q.total*0.7?'g':'a')+'">'+q.best+'/'+q.total+'</span>':'')+'</div></div><div class="tick">'+(done?'✓':'›')+'</div></div>';
   });
   document.getElementById('app').innerHTML=h+'</div>'; fitEqs();
 }
