@@ -255,9 +255,9 @@ sub{bottom:-.28em} sup{top:-.5em}
 .tabbar{position:fixed; left:0; right:0; bottom:0; z-index:46; display:flex; gap:2px;
   background:rgba(8,20,40,.97); backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
   border-top:1px solid var(--line); padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
-.tabbar a{flex:1; display:flex; flex-direction:column; align-items:center; gap:1px; font-size:10.5px;
+.tabbar a{flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; gap:1px; font-size:10px; white-space:nowrap; letter-spacing:-.1px;
   color:var(--ink-3); padding:6px 2px; border-radius:12px; transition:color .18s var(--ease),background .18s var(--ease)}
-.tabbar a svg{width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round}
+.tabbar a svg{width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round}
 .tabbar a.on{color:var(--accent-2); background:rgba(91,150,255,.10)}
 body.hasbar .tabbar{display:none}
 body.hasbar .wrap{padding-bottom:96px}
@@ -353,6 +353,8 @@ details.pr summary b{color:var(--accent-2)}
 .pnote.g{background:rgba(95,211,155,.07); border:1px solid rgba(95,211,155,.22); color:#bfe8d3}
 .pnote.a{background:rgba(232,198,92,.07); border:1px solid rgba(232,198,92,.24); color:#ecdcac}
 .pnote.r{background:rgba(255,139,139,.07); border:1px solid rgba(255,139,139,.24); color:#f3c3c3}
+.plab{display:block; font-size:11.5px; color:var(--ink-3); font-weight:500; line-height:1.6; margin-bottom:2px}
+.pttl{display:block; font-size:15px; font-weight:600; color:#fff; line-height:1.55}
 .peer2{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:0 0 14px}
 .peerc{display:flex; flex-direction:column; gap:2px; align-items:flex-start; text-align:right;
   background:linear-gradient(160deg,#14335e,#0f2342 60%,#0c1c37); border:1px solid var(--line-2);
@@ -402,15 +404,17 @@ details.pr summary b{color:var(--accent-2)}
 <div class="lb" id="lb"><div class="lbimg"><img id="lbimg" alt=""></div><div class="lbbar"><button id="lbclose">إغلاق ✕</button><span id="lbcap"></span><button id="lbopen">الحجم الكامل</button></div></div>
 <nav class="tabbar" id="tabbar">
   <a href="#/" data-t="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V21h13V9.5"/></svg>الرئيسية</a>
+  <a href="#/cards" data-t="cards"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="6" width="13" height="14" rx="2.5"/><path d="M8 3.5h10.5A2 2 0 0 1 20.5 5.5V16"/></svg>الرسومات</a>
+  <a href="#/eq" data-t="eq"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 5H6.5l5.5 7-5.5 7h11"/></svg>المعادلات</a>
+  <a href="#/sheet1" data-t="sheet1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h7.5L18 8v12.5H6z"/><path d="M13.5 3.5V8H18"/><path d="M9 12.5h6M9 16h4"/></svg>الشيت</a>
   <a href="#/sims" data-t="sims"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2.2"/><circle cx="15" cy="12" r="2.2"/><circle cx="8" cy="17" r="2.2"/></svg>المحاكاة</a>
-  <a href="#/cards" data-t="cards"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="6" width="13" height="14" rx="2.5"/><path d="M8 3.5h10.5A2 2 0 0 1 20.5 5.5V16"/></svg>الكروت</a>
 </nav>
 <div id="actbar"></div>
 <button id="eqback" onclick="backToEq()">رجوع للمعادلة</button>
-<script src="data.js?v=24"></script>
+<script src="data.js?v=25"></script>
 <script src="quiz.js?v=19"></script>
-<script src="sheet1.js?v=24"></script>
-<script src="sim.js?v=24"></script>
+<script src="sheet1.js?v=25"></script>
+<script src="sim.js?v=25"></script>
 <script>
 /* ================= store ================= */
 var D = window.HYD, Q = window.QUIZ || {};
@@ -462,7 +466,12 @@ function render(){
 }
 function markTab(){
   var h=location.hash.replace(/^#\/?/,'').split('?')[0];
-  var key = (h===''||h==='eq'||h==='sheet1'||/^(s|q|p|pe)\//.test(h)) ? 'home' : (h.indexOf('cards')===0 ? 'cards' : (h.indexOf('sim')===0 ? 'sims' : ''));
+  var key = h==='' ? 'home'
+    : (/^(s|q|p|pe)\//.test(h) ? 'home'
+    : (h.indexOf('cards')===0 ? 'cards'
+    : (h==='eq' ? 'eq'
+    : (h.indexOf('sheet1')===0 ? 'sheet1'
+    : (h.indexOf('sim')===0 ? 'sims' : 'home')))));
   document.querySelectorAll('#tabbar a').forEach(function(a){ a.classList.toggle('on', a.getAttribute('data-t')===key); });
   document.body.classList.toggle('hasbar', !!document.getElementById('actbar').innerHTML.trim());
 }
@@ -512,7 +521,7 @@ function viewHome(){
 
   D.parts.forEach(function(p){
     var secs=p.sections, d=secs.filter(function(n){return S.done[n];}).length;
-    h+='<div class="partcard"><h2>'+esc(p.title)+'</h2><div class="meta">'+secs.length+' جزئية · خلصت '+d+'</div>'+
+    h+='<div class="partcard"><h2>'+partHTML(p.title)+'</h2><div class="meta">'+secs.length+' جزئية · خلصت '+d+'</div>'+
        '<div class="bar"><i style="width:'+pct(d,secs.length)+'%"></i></div>'+
        '<div class="btns" style="justify-content:flex-start"><button class="btn ghost" onclick="go(\'#/p/'+p.n+'\')">افتح الجزء</button>'+
        '<button class="btn" onclick="go(\'#/pe/'+p.n+'\')">اختبار الجزء ('+Math.min(12,secs.reduce(function(a,n){return a+qOf(n).length;},0))+' سؤال)</button></div></div>';
@@ -526,7 +535,7 @@ function viewHome(){
      '<button class="btn ghost wide" style="margin:0 0 14px" onclick="go(\'#/sheet1\')">شيت 1 — الحلول الكاملة (21 مسألة)</button>';
 
   D.parts.forEach(function(p){
-    h+='<h2 style="font-size:16px;color:var(--navy);margin:18px 0 8px">'+esc(p.title)+'</h2><div class="slist">';
+    h+='<h2 style="font-size:16px;color:var(--navy);margin:18px 0 8px">'+partHTML(p.title)+'</h2><div class="slist">';
     p.sections.forEach(function(n){
       var s=SEC[n], done=!!S.done[n], q=S.quiz[n];
       var fg=figsOf(n).length, nq=qOf(n).length;
@@ -548,6 +557,7 @@ function viewHome(){
 /* titles mix Arabic with a Latin parenthetical; splitting keeps RTL reading clean */
 function splitTitle(t){
   var str=String(t);
+  if(!/[\u0600-\u06FF]/.test(str)) return {ar:str, lat:''};
   var m=str.match(/^(.*?)\(([^)]*[A-Za-z][^)]*)\)(.*)$/);
   if(m){
     var ar=(m[1]+' '+m[3]).replace(/\s*([:،.])\s*/g,'$1 ').replace(/\s{2,}/g,' ').trim();
@@ -557,7 +567,14 @@ function splitTitle(t){
 }
 function titleHTML(t){
   var x=splitTitle(t);
-  return esc(x.ar)+(x.lat?'<div class="tlat" dir="ltr">'+esc(x.lat)+'</div>':'');
+  var ar=x.ar.replace(/ (\S+)$/, '\u00a0$1');
+  return esc(ar)+(x.lat?'<div class="tlat" dir="ltr">'+esc(x.lat)+'</div>':'');
+}
+/* part title: Arabic label on its own line, English title on the next */
+function partHTML(t){
+  var s=String(t), i=s.indexOf('\u2014');
+  if(i>0) return '<span class="plab">'+esc(s.slice(0,i).trim())+'</span><span class="pttl" dir="ltr">'+esc(s.slice(i+1).trim())+'</span>';
+  return '<span class="pttl" dir="ltr">'+esc(s)+'</span>';
 }
 
 /* next unit after a section: crosses into the next half, or ends the course */
