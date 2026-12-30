@@ -164,14 +164,18 @@ mark{background:rgba(232,198,92,.22); color:#ffe9a8; padding:0 3px; border-radiu
   font-family:inherit; font-size:13.5px; font-weight:700; box-shadow:0 8px 22px rgba(0,0,0,.45)}
 
 /* equation sheet: no boxes, big equations, aligned symbol lists */
-.eqx{direction:ltr; text-align:center; font-size:19px; line-height:1.5; margin:16px 0 6px;
-  color:#eaf2ff; font-weight:500; white-space:nowrap; overflow:hidden; max-width:100%; min-width:0;
-  background:var(--panel-2); border:1px solid var(--line); border-radius:12px; padding:11px 12px;
-  cursor:default; box-shadow:none}
-.eqx + ul.b, .eqx + ul.syms{margin:0 0 18px; padding:9px 12px 11px 0; list-style:none;
-  border-bottom:1px solid rgba(150,190,255,.16)}
+.eqx{direction:ltr; text-align:center; font-size:20px; line-height:1.45; margin:20px 0 10px;
+  color:#eef4ff; font-weight:500; white-space:nowrap; overflow:hidden; max-width:100%; min-width:0;
+  background:rgba(12,28,55,.72); border:1px solid rgba(150,190,255,.11); border-radius:14px;
+  padding:19px 14px; cursor:default; box-shadow:none}
+.eqx + ul.b, .eqx + ul.syms{margin:0 0 26px; padding:0; list-style:none; border:0}
 .eqx + ul.b > ul.syms{margin:0; padding:0}
 .eqx + ul.b > li:before{content:none}
+/* the jump link sits under the box, quiet, outside the frame */
+.eqjump{text-align:start; margin:0 0 14px}
+.eqjump button{background:none; border:0; padding:0; color:var(--ink-3); font-size:12.5px; font-weight:500;
+  text-decoration:underline; text-underline-offset:3px; text-decoration-color:rgba(150,190,255,.32)}
+.eqjump button:active{color:var(--accent-2)}
 .eqx .fr{font-size:1em}
 ul.syms{list-style:none; margin:0 0 24px; padding:0; display:grid; gap:4px; font-size:12.5px; border:0}
 ul.syms li{display:flex; gap:8px; align-items:baseline; direction:ltr; text-align:left; color:var(--ink-2); line-height:1.45}
@@ -195,11 +199,12 @@ p .fr, li .fr, td .fr{font-size:.9em; margin:0 .14em}
 
 .fr sub,.fr sup{font-size:.62em}
 /* symbol list under each equation in the equation sheet */
-ul.syms{list-style:none; margin:2px 0 18px; padding:0 12px 0 0; display:grid; gap:6px;
-  font-size:13px; border-right:2px solid rgba(91,150,255,.25)}
+ul.syms{list-style:none; margin:2px 0 22px; padding:0; display:grid; gap:9px;
+  font-size:13px; line-height:1.85; border:0}
+ul.syms li{display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:10px; align-items:baseline}
 ul.syms li{color:var(--ink-2); line-height:1.5}
 ul.syms li b{color:var(--ink); font-weight:600; margin-left:5px}
-ul.syms li .u{color:var(--accent-2); font-size:12px; direction:ltr; unicode-bidi:embed; white-space:nowrap}
+ul.syms li .u{color:var(--accent-2); font-size:12px; direction:ltr; unicode-bidi:embed; white-space:nowrap; text-align:right; min-width:42px}
 
 .tw{overflow:visible; margin:12px 0}
 table.sum{width:100%; border-collapse:collapse; font-size:12.5px; min-width:0; table-layout:fixed}
@@ -434,10 +439,10 @@ details.pr summary b{color:var(--accent-2)}
 </nav>
 <div id="actbar"></div>
 <button id="eqback" onclick="backToEq()">رجوع للمعادلة</button>
-<script src="data.js?v=30"></script>
+<script src="data.js?v=31"></script>
 <script src="quiz.js?v=19"></script>
-<script src="sheet1.js?v=30"></script>
-<script src="sim.js?v=30"></script>
+<script src="sheet1.js?v=31"></script>
+<script src="sim.js?v=31"></script>
 <script>
 /* ================= store ================= */
 var D = window.HYD, Q = window.QUIZ || {};
@@ -497,6 +502,12 @@ function markTab(){
     : (h.indexOf('sim')===0 ? 'sims' : 'home')))));
   document.querySelectorAll('#tabbar a').forEach(function(a){ a.classList.toggle('on', a.getAttribute('data-t')===key); });
   document.body.classList.toggle('hasbar', !!document.getElementById('actbar').innerHTML.trim());
+}
+function tidyEq(){
+  document.querySelectorAll('.eqx').forEach(function(b){
+    var j=b.querySelector('.eqjump');
+    if(j) b.parentNode.insertBefore(j, b.nextSibling);
+  });
 }
 function fitEqs(){
   document.querySelectorAll('.eq,.eqx').forEach(function(e){
@@ -656,7 +667,7 @@ function viewEq(){
     else if(b.t==='figs'){ b.items.forEach(function(it){ if(it.n) h+=figHTML(it); }); }
   });
   h+='</div><div style="height:14px"></div>';
-  app.innerHTML=h; fitEqs(); markTab(); window.scrollTo(0,0);
+  app.innerHTML=h; tidyEq(); fitEqs(); markTab(); window.scrollTo(0,0);
 }
 function viewSheet1(){
   var D1=window.SHEET1, app=document.getElementById('app');
@@ -678,7 +689,7 @@ function viewSheet1(){
     h+='<details class="pr" id="pr'+p.n+'"><summary><b>مسألة '+p.n+'</b> — '+p.title+'</summary><div class="prbody">'+p.body+'</div></details>';
   });
   h+='<div style="height:16px"></div>';
-  app.innerHTML=h; fitEqs(); markTab(); window.scrollTo(0,0);
+  app.innerHTML=h; tidyEq(); fitEqs(); markTab(); window.scrollTo(0,0);
 }
 function viewSection(n){
   var s=SEC[n]; if(!s){ go('#/'); return; }
@@ -715,7 +726,7 @@ function viewSection(n){
      '<div class="mini" style="margin-bottom:12px">'+qOf(n).length+' سؤال يتأكدوا إنك فهمت، والإجابة الصحيحة بتيجي بشرحها.</div>'+
      '<div class="btns" style="flex-direction:column"><button class="btn wide" onclick="go(\'#/q/'+n+'\')">اختبر نفسك</button>'+
      '<button class="btn green wide" onclick="finishAndNext('+n+')">'+(nt?('خلّصت الجزئية — افتح '+(nt.crosses?'الجزء '+nt.part+': ':'')+'جزئية '+nt.n):'خلّصت الجزئية — رجوع لقايمة الأجزاء')+'</button></div></div>';
-  document.getElementById('app').innerHTML=h; fitEqs();
+  document.getElementById('app').innerHTML=h; tidyEq(); fitEqs();
   var sh=document.getElementById('simhost'); if(sh && window.buildSims) window.buildSims(n, sh);
   var nx=nextSec(n), pv=prevSec(n);
   document.getElementById('actbar').innerHTML='<div class="in">'+
