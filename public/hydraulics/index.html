@@ -520,10 +520,10 @@ details.pr summary b{color:var(--accent-2)}
 </nav>
 <div id="actbar"></div>
 <button id="eqback" onclick="backToEq()">رجوع للمعادلة</button>
-<script src="data.js?v=44"></script>
+<script src="data.js?v=45"></script>
 <script src="quiz.js?v=19"></script>
-<script src="sheet1.js?v=44"></script>
-<script src="sim.js?v=44"></script>
+<script src="sheet1.js?v=45"></script>
+<script src="sim.js?v=45"></script>
 <script>
 /* ================= store ================= */
 var D = window.HYD, Q = window.QUIZ || {};
@@ -924,6 +924,13 @@ function viewFeed(n){
   if(FEED.onScroll) window.removeEventListener('scroll', FEED.onScroll);
   FEED.onScroll=function(){ FEED.scrolled=true; feedPos(); };
   window.addEventListener('scroll', FEED.onScroll, {passive:true});
+  if(FEED.onTouch){
+    window.removeEventListener('touchstart', FEED.onTouch);
+    window.removeEventListener('wheel', FEED.onTouch);
+  }
+  FEED.onTouch=function(){ FEED.scrolled=true; feedMaybe(); };
+  window.addEventListener('touchstart', FEED.onTouch, {passive:true});
+  window.addEventListener('wheel', FEED.onTouch, {passive:true});
   window.scrollTo(0,0);
   setTimeout(feedPos, 60);
 }
