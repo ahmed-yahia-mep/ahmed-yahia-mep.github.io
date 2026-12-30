@@ -75,7 +75,20 @@ header.top{position:sticky; top:0; z-index:40;
   border:none; border-radius:12px; padding:11px 16px; font-weight:600; font-size:14px;
   transition:transform .12s var(--ease),box-shadow .18s var(--ease),background .18s var(--ease)}
 .btn:active{transform:scale(.97)}
-.btn.g{background:var(--ok); color:#04231a}
+.btn.g, .btn.green{background:var(--ok); color:#04231a}
+.btn.amber{background:#e8c65c; color:#241c00}
+.btn.red{background:#ff6b6b; color:#2b0000}
+.chipbtn{display:inline-flex; align-items:center; gap:6px; background:rgba(232,198,92,.14); color:#f0d68a;
+  border:1px solid rgba(232,198,92,.42); border-radius:999px; padding:7px 13px; font-size:12.5px; font-weight:600}
+.chipbtn:active{transform:scale(.97)}
+.modal{position:fixed; inset:0; z-index:300; display:grid; place-items:center; padding:20px;
+  background:rgba(4,10,22,.74); -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px)}
+.mbox{background:var(--panel); border:1px solid var(--line-2); border-radius:18px; padding:18px; max-width:360px; width:100%;
+  box-shadow:0 22px 50px rgba(0,0,0,.6)}
+.mtitle{font-weight:700; font-size:16px; color:#fff; margin-bottom:6px}
+.mtext{font-size:13px; color:var(--ink-2); line-height:1.9; margin-bottom:14px}
+.mbtns{display:flex; gap:8px}
+.mbtns .btn{flex:1}
 .btn.ghost{background:rgba(150,190,255,.08); color:var(--ink); border:1px solid var(--line-2)}
 .btn.wide{width:100%}
 .btn.sm{padding:8px 12px; font-size:13px; border-radius:11px}
@@ -90,6 +103,7 @@ header.top{position:sticky; top:0; z-index:40;
 .srow{display:flex; align-items:center; gap:11px; background:var(--panel-2); border:1px solid var(--line);
   border-radius:14px; padding:12px; transition:transform .12s var(--ease),background .18s var(--ease),border-color .18s var(--ease)}
 .srow:active{transform:scale(.985); background:var(--panel-3); border-color:var(--line-2)}
+.srow.done .snum{background:rgba(95,211,155,.18); color:var(--ok)}
 .snum{flex:0 0 auto; width:36px; height:36px; border-radius:11px; background:rgba(91,150,255,.14); color:var(--accent-2);
   display:grid; place-items:center; font-weight:600; font-size:14px}
 .srow.done .snum{background:rgba(95,211,155,.16); color:var(--ok)}
@@ -417,10 +431,10 @@ details.pr summary b{color:var(--accent-2)}
 </nav>
 <div id="actbar"></div>
 <button id="eqback" onclick="backToEq()">رجوع للمعادلة</button>
-<script src="data.js?v=28"></script>
+<script src="data.js?v=29"></script>
 <script src="quiz.js?v=19"></script>
-<script src="sheet1.js?v=28"></script>
-<script src="sim.js?v=28"></script>
+<script src="sheet1.js?v=29"></script>
+<script src="sim.js?v=29"></script>
 <script>
 /* ================= store ================= */
 var D = window.HYD, Q = window.QUIZ || {};
@@ -518,6 +532,9 @@ function viewHome(){
     '<div class="stat"><b>'+allFigNums().length+'</b>رسمة</div>'+
     '<div class="stat"><b>'+totalQ()+'</b>سؤال</div>'+
     '<div class="stat"><b>'+done+'</b>خلصتها</div></div></div>';
+
+  h+='<div style="display:flex; justify-content:flex-start; margin:-4px 0 14px">'+
+     '<button class="chipbtn" onclick="confirmReset()">صفّر التقدم</button></div>';
 
   if(S.last && SEC[S.last]){
     var s=SEC[S.last];
@@ -694,7 +711,7 @@ function viewSection(n){
      '<div style="font-weight:600;color:#fff;margin-bottom:6px">خلصت الجزئية دي؟</div>'+
      '<div class="mini" style="margin-bottom:12px">'+qOf(n).length+' سؤال يتأكدوا إنك فهمت، والإجابة الصحيحة بتيجي بشرحها.</div>'+
      '<div class="btns" style="flex-direction:column"><button class="btn wide" onclick="go(\'#/q/'+n+'\')">اختبر نفسك</button>'+
-     '<button class="btn g wide" onclick="finishAndNext('+n+')">'+(nt?('خلّصت الجزئية — افتح '+(nt.crosses?'الجزء '+nt.part+': ':'')+'جزئية '+nt.n):'خلّصت الجزئية — رجوع لقايمة الأجزاء')+'</button></div></div>';
+     '<button class="btn green wide" onclick="finishAndNext('+n+')">'+(nt?('خلّصت الجزئية — افتح '+(nt.crosses?'الجزء '+nt.part+': ':'')+'جزئية '+nt.n):'خلّصت الجزئية — رجوع لقايمة الأجزاء')+'</button></div></div>';
   document.getElementById('app').innerHTML=h; fitEqs();
   var sh=document.getElementById('simhost'); if(sh && window.buildSims) window.buildSims(n, sh);
   var nx=nextSec(n), pv=prevSec(n);
@@ -712,6 +729,15 @@ function figHTML(it){
 }
 function nextSec(n){ var i=D.sections.findIndex(function(s){return s.n===n;}); return (i>=0 && i+1<D.sections.length)? D.sections[i+1].n : null; }
 function prevSec(n){ var i=D.sections.findIndex(function(s){return s.n===n;}); return (i>0)? D.sections[i-1].n : null; }
+function confirmReset(){
+  if(document.querySelector('.modal')) return;
+  var o=el('<div class="modal"><div class="mbox"><div class="mtitle">تصفير التقدم</div>'+
+    '<div class="mtext">هيمسح علامة «خلصت» من كل الجزئيات الـ25، والعداد يرجع صفر. إجابات الأسئلة ومكان وقوفك مش هيتأثروا.</div>'+
+    '<div class="mbtns"><button class="btn ghost" id="mNo">إلغاء</button><button class="btn red" id="mYes">امسح التقدم</button></div></div></div>');
+  document.body.appendChild(o);
+  o.querySelector('#mNo').onclick=function(){ o.remove(); };
+  o.querySelector('#mYes').onclick=function(){ S.done={}; save(); o.remove(); toast('تم تصفير التقدم'); render(); };
+}
 function markDone(n){ S.done[n]=true; save(); toast('تم ✓'); render(); }
 function toast(t){ var d=el('<div style="position:fixed;bottom:120px;left:50%;transform:translateX(-50%);background:#123a63;color:#fff;padding:9px 16px;border-radius:99px;font-size:14px;z-index:200">'+t+'</div>'); document.body.appendChild(d); setTimeout(function(){d.remove();},1400); }
 
@@ -893,6 +919,7 @@ var cardMode='figs';
 function viewCards(){
   setTitle('كروت المراجعة'); setProgress(pct(doneCount(), D.sections.length));
   var h='<div class="crumb"><a href="#/">الرئيسية</a> › كروت المراجعة</div><div class="sec-h1">كروت المراجعة</div>'+
+    '<div style="display:flex; justify-content:flex-start; margin:-4px 0 12px"><button class="chipbtn" onclick="confirmReset()">صفّر التقدم</button></div>'+
     '<div class="mini" style="margin-bottom:10px">كل الرسومات، اضغط الكارت تشوف شرحها.</div><div id="cards"></div>';
   document.getElementById('app').innerHTML=h;
   var c=document.getElementById('cards'), html='';
