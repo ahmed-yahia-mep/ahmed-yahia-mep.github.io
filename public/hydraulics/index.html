@@ -463,10 +463,10 @@ details.pr summary b{color:var(--accent-2)}
 </nav>
 <div id="actbar"></div>
 <button id="eqback" onclick="backToEq()">رجوع للمعادلة</button>
-<script src="data.js?v=39"></script>
+<script src="data.js?v=40"></script>
 <script src="quiz.js?v=19"></script>
-<script src="sheet1.js?v=39"></script>
-<script src="sim.js?v=39"></script>
+<script src="sheet1.js?v=40"></script>
+<script src="sim.js?v=40"></script>
 <script>
 /* ================= store ================= */
 var D = window.HYD, Q = window.QUIZ || {};
@@ -751,7 +751,7 @@ function sectionInnerHTML(n){
 }
 
 /* ---------- قراءة متصلة: تنزل من جزئية للجزئية بالسكرول ---------- */
-var FEED={first:0, last:0, io:null, onScroll:null, cur:0, busy:false};
+var FEED={first:0, last:0, io:null, onScroll:null, cur:0, busy:false, scrolled:false};
 function feedBlock(n){
   var s=SEC[n];
   var d=document.createElement('section');
@@ -811,7 +811,7 @@ function feedPrev(){
 function feedMaybe(){
   if(FEED.busy) return;
   var y=window.scrollY, max=document.documentElement.scrollHeight-window.innerHeight;
-  if(y < 140 && FEED.first > 1){
+  if(y < 140 && FEED.first > 1 && FEED.scrolled){
     FEED.busy=true; feedPrev();
     setTimeout(function(){ FEED.busy=false; }, 420);
   } else if(y > max-1000 && FEED.last < D.sections.length){
@@ -838,7 +838,7 @@ function viewFeed(n){
   setTitle('جزئية '+n+' من '+D.sections.length);
   setProgress(pct(doneCount(), D.sections.length));
   S.last=n; save();
-  FEED={first:0, last:0, io:null, onScroll:null, cur:n, busy:false};
+  FEED={first:0, last:0, io:null, onScroll:null, cur:n, busy:false, scrolled:false};
   app.innerHTML='<div class="crumb"><a href="#/">الرئيسية</a> › <a href="#/p/'+s.part+'">الجزء '+s.part+'</a> › جزئية '+n+'</div>'+
     '<div id="feedTop" class="feedtop"></div>'+
     '<div id="feed"></div><div id="feedEnd" class="feedend"></div>'+
@@ -846,7 +846,7 @@ function viewFeed(n){
   feedAdd(n);
   setTimeout(function(){ feedPos(); feedMaybe(); }, 120);
   if(FEED.onScroll) window.removeEventListener('scroll', FEED.onScroll);
-  FEED.onScroll=function(){ feedPos(); };
+  FEED.onScroll=function(){ FEED.scrolled=true; feedPos(); };
   window.addEventListener('scroll', FEED.onScroll, {passive:true});
   window.scrollTo(0,0);
   setTimeout(feedPos, 60);
