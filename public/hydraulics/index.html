@@ -405,6 +405,22 @@ function viewHome(){
   app.innerHTML=h;
 }
 
+
+/* next unit after a section: crosses into the next half, or ends the course */
+function nextTarget(n){
+  var i=D.sections.findIndex(function(s){return s.n===n;});
+  if(i<0 || i+1>=D.sections.length) return null;
+  var nxt=D.sections[i+1];
+  var crosses = nxt.part !== SEC[n].part;
+  return {n:nxt.n, title:nxt.title, crosses:crosses, part:nxt.part};
+}
+function finishAndNext(n){
+  S.done[n]=true; save();
+  var t=nextTarget(n);
+  if(t){ toast('تم، فتحنا '+t.n); setTimeout(function(){ go('#/s/'+t.n); }, 220); }
+  else { toast('خلصت الملف كله'); setTimeout(function(){ go('#/'); }, 300); }
+}
+
 /* ================= part ================= */
 function viewPart(p){
   setTitle(partTitle(p)); setProgress(pct(doneCount(), D.sections.length));
@@ -450,11 +466,12 @@ function viewSection(n){
   });
   h+='</div>';
   if(window.SIMS && window.SIMS[n]) h+='<div id="simhost"></div>';
+  var nt=nextTarget(n);
   h+='<div class="card" style="text-align:center">'+
-     '<div style="font-weight:700;color:var(--navy);margin-bottom:6px">خلصت الجزئية دي؟</div>'+
+     '<div style="font-weight:600;color:#fff;margin-bottom:6px">خلصت الجزئية دي؟</div>'+
      '<div class="mini" style="margin-bottom:12px">'+qOf(n).length+' سؤال يتأكدوا إنك فهمت، والإجابة الصحيحة بتيجي بشرحها.</div>'+
-     '<div class="btns"><button class="btn g" onclick="go(\'#/q/'+n+'\')">اختبر نفسك</button>'+
-     '<button class="btn ghost" onclick="markDone('+n+')">علّم إنها خلصت</button></div></div>';
+     '<div class="btns" style="flex-direction:column"><button class="btn wide" onclick="go(\'#/q/'+n+'\')">اختبر نفسك</button>'+
+     '<button class="btn g wide" onclick="finishAndNext('+n+')">'+(nt?('خلّصت الجزئية — افتح '+(nt.crosses?'الجزء '+nt.part+': ':'')+'جزئية '+nt.n):'خلّصت الجزئية — رجوع لقايمة الأجزاء')+'</button></div></div>';
   document.getElementById('app').innerHTML=h;
   var sh=document.getElementById('simhost'); if(sh && window.buildSims) window.buildSims(n, sh);
   var nx=nextSec(n), pv=prevSec(n);
@@ -556,7 +573,9 @@ function finishQuiz(){
   if(wrongs.length) h+='<button class="btn g" onclick="retryWrong()">عيد اللي غلطت فيه ('+wrongs.length+')</button>';
   if(cfg.section){
     h+='<button class="btn ghost" onclick="go(\'#/s/'+cfg.section+'\')">ارجع للشرح</button>';
-    var nx=nextSec(cfg.section); if(nx) h+='<button class="btn" onclick="go(\'#/s/'+nx+'\')">الجزئية اللي بعدها</button>';
+    var nt=nextTarget(cfg.section);
+    h+='<button class="btn g" onclick="finishAndNext('+cfg.section+')">'+(nt?('خلّصت الجزئية — افتح '+(nt.crosses?'الجزء '+nt.part+': ':'')+'جزئية '+nt.n):'خلّصت الجزئية — رجوع للقايمة')+'</button>';
+    if(nt) h+='<button class="btn ghost" onclick="go(\'#/s/'+nt.n+'\')">روح للجزئية '+nt.n+' من غير ما تعلّمها خلصت</button>';
   } else h+='<button class="btn" onclick="go(\'#/\')">الرئيسية</button>';
   h+='</div></div>';
   if(wrongs.length){
