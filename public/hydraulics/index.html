@@ -344,9 +344,9 @@ body.hasbar .wrap{padding-bottom:96px}
 </nav>
 <div id="actbar"></div>
 <button id="eqback" onclick="backToEq()">رجوع للمعادلة</button>
-<script src="data.js?v=18"></script>
-<script src="quiz.js?v=18"></script>
-<script src="sim.js?v=18"></script>
+<script src="data.js?v=19"></script>
+<script src="quiz.js?v=19"></script>
+<script src="sim.js?v=19"></script>
 <script>
 /* ================= store ================= */
 var D = window.HYD, Q = window.QUIZ || {};
@@ -404,7 +404,22 @@ function fitEqs(){
     var size=parseFloat(getComputedStyle(e).fontSize)||17, guard=0;
     while(e.scrollWidth>e.clientWidth+1 && size>11 && guard<40){ size-=0.5; e.style.fontSize=size+'px'; guard++; }
   });
+  if(window.__fitObserver) return;
+  try{
+    window.__fitObserver=new ResizeObserver(function(){ document.querySelectorAll('.eq,.eqx').forEach(function(e){ e.style.fontSize=''; }); window.__fitRun&&window.__fitRun(); });
+    document.querySelectorAll('.eq,.eqx').forEach(function(e){ window.__fitObserver.observe(e); });
+  }catch(err){}
 }
+window.__fitRun=function(){
+  document.querySelectorAll('.eq,.eqx').forEach(function(e){
+    e.style.fontSize='';
+    var size=parseFloat(getComputedStyle(e).fontSize)||17, guard=0;
+    while(e.scrollWidth>e.clientWidth+1 && size>11 && guard<40){ size-=0.5; e.style.fontSize=size+'px'; guard++; }
+  });
+};
+if(document.fonts&&document.fonts.ready){ document.fonts.ready.then(function(){ window.__fitRun&&window.__fitRun(); }); }
+window.addEventListener('resize',function(){ window.__fitRun&&window.__fitRun(); });
+window.addEventListener('load',function(){ window.__fitRun&&window.__fitRun(); });
 function setTitle(t){ document.getElementById('ttl').textContent=t; }
 function setProgress(p){ document.getElementById('pb').style.width=p+'%'; }
 document.getElementById('back').onclick=function(){ history.length>1? history.back() : go('#/'); };
