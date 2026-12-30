@@ -172,6 +172,22 @@ mark{background:rgba(232,198,92,.22); color:#ffe9a8; padding:0 3px; border-radiu
 .eqx + ul.b > ul.syms{margin:0; padding:0}
 .eqx + ul.b > li:before{content:none}
 /* the jump link sits under the box, quiet, outside the frame */
+.pblk{min-width:0; max-width:100%}
+.pdiv{display:flex; flex-direction:column; gap:3px; margin:26px 0 14px; padding:12px 14px;
+  border-radius:14px; background:linear-gradient(160deg,rgba(23,56,108,.6),rgba(12,28,55,.35));
+  border:1px solid var(--line-2)}
+.pdiv .pd-p{font-size:11.5px; color:var(--accent-2); font-weight:600}
+.pdiv .pd-t{font-size:13px; color:#fff; font-weight:600; line-height:1.6}
+.pdiv .plab{font-size:11px}
+.pdiv.thin{background:none; border:0; border-top:1px solid var(--line); border-radius:0;
+  padding:16px 2px 0; margin:24px 0 10px}
+.pdiv.thin .pd-p{color:var(--ink-3); font-weight:500; letter-spacing:.2px}
+.feedend{text-align:center; font-size:12px; color:var(--ink-3); padding:20px 0 30px}
+.feedtop{height:1px}
+.posrail{position:fixed; inset-inline-start:0; top:64px; bottom:58px; width:3px;
+  background:rgba(150,190,255,.09); z-index:18; pointer-events:none}
+.posrail i{display:block; width:100%; background:linear-gradient(180deg,var(--accent),#4ecdb6); height:2%}
+.markdone.on{background:rgba(95,211,155,.18)!important; color:var(--ok)!important}
 .eqwrap{min-width:0; max-width:100%}
 .eqtopic{display:inline-block; max-width:100%; margin:24px 0 8px; padding:7px 12px; border-radius:10px;
   background:rgba(232,198,92,.12); border:1px solid rgba(232,198,92,.38); color:#f2d98a;
@@ -447,10 +463,10 @@ details.pr summary b{color:var(--accent-2)}
 </nav>
 <div id="actbar"></div>
 <button id="eqback" onclick="backToEq()">رجوع للمعادلة</button>
-<script src="data.js?v=36"></script>
+<script src="data.js?v=38"></script>
 <script src="quiz.js?v=19"></script>
-<script src="sheet1.js?v=36"></script>
-<script src="sim.js?v=36"></script>
+<script src="sheet1.js?v=38"></script>
+<script src="sim.js?v=38"></script>
 <script>
 /* ================= store ================= */
 var D = window.HYD, Q = window.QUIZ || {};
@@ -494,7 +510,7 @@ function render(){
   if(h==='sims') return viewSims();
   if(h==='eq') return viewEq();
   if(h==='sheet1') return viewSheet1();
-  if(m=h.match(/^s\/(\d+)$/)){ if(+m[1]===25) return viewEq(); return viewSection(+m[1]); }
+  if(m=h.match(/^s\/(\d+)$/)){ if(+m[1]===25) return viewEq(); return viewFeed(+m[1]); }
   if(m=h.match(/^q\/(\d+)$/)) return viewQuiz(+m[1]);
   if(m=h.match(/^p\/(\d+)$/)) return viewPart(+m[1]);
   if(m=h.match(/^pe\/(\d+)$/)) return viewPartExam(+m[1]);
@@ -704,15 +720,12 @@ function viewSheet1(){
   h+='<div style="height:16px"></div>';
   app.innerHTML=h; tidyEq(); fitEqs(); markTab(); window.scrollTo(0,0);
 }
-function viewSection(n){
-  var s=SEC[n]; if(!s){ go('#/'); return; }
-  setTitle('جزئية '+n); setProgress(pct(doneCount(), D.sections.length));
-  S.last=n; save();
-  var h='<div class="crumb"><a href="#/">الرئيسية</a> › <a href="#/p/'+s.part+'">الجزء '+s.part+'</a> › جزئية '+n+'</div>'+
-    '<div class="sec-h1" dir="ltr"><span class="no">'+n+'.</span> '+titleHTML(s.title)+'</div>';
+function sectionInnerHTML(n){
+  var s=SEC[n]; if(!s) return '';
+  var h='<div class="sec-h1" dir="ltr"><span class="no">'+n+'.</span> '+titleHTML(s.title)+'</div>';
   if(figsOf(n).length) h+='<div class="mini" style="margin:-6px 0 12px">'+figsOf(n).length+' رسمة في الجزئية دي · '+qOf(n).length+' سؤال في آخرها</div>';
   h+='<div class="card">';
-  s.blocks.forEach(function(b,i){
+  s.blocks.forEach(function(b){
     if(b.t==='p') h+='<p>'+b.h+'</p>';
     else if(b.t==='sub') h+='<h3>'+b.h+'</h3>';
     else if(b.t==='ul') h+='<ul class="b">'+b.h+'</ul>';
@@ -724,30 +737,115 @@ function viewSection(n){
     else if(b.t==='figs'){
       var items=b.items.filter(function(x){return x.n;});
       var pair = items.length>1;
-      if(pair){
-        h+='<div style="display:grid;grid-template-columns:1fr;gap:10px">';
-        items.forEach(function(it){ h+=figHTML(it); });
-        h+='</div>';
-      } else items.forEach(function(it){ h+=figHTML(it); });
+      if(pair){ h+='<div style="display:grid;grid-template-columns:1fr;gap:10px">'; items.forEach(function(it){ h+=figHTML(it); }); h+='</div>'; }
+      else items.forEach(function(it){ h+=figHTML(it); });
     }
   });
   h+='</div>';
-  if(window.SIMS && window.SIMS[n]) h+='<div id="simhost"></div>';
-  var nt=nextTarget(n);
-  h+='<div class="card" style="text-align:center">'+
-     '<div style="font-weight:600;color:#fff;margin-bottom:6px">خلصت الجزئية دي؟</div>'+
+  if(window.SIMS && window.SIMS[n]) h+='<div class="simhost"></div>';
+  h+='<div class="card seccard"><div style="font-weight:600;color:#fff;margin-bottom:6px">خلصت الجزئية دي؟</div>'+
      '<div class="mini" style="margin-bottom:12px">'+qOf(n).length+' سؤال يتأكدوا إنك فهمت، والإجابة الصحيحة بتيجي بشرحها.</div>'+
      '<div class="btns" style="flex-direction:column"><button class="btn wide" onclick="go(\'#/q/'+n+'\')">اختبر نفسك</button>'+
-     '<button class="btn green wide" onclick="finishAndNext('+n+')">'+(nt?('خلّصت الجزئية — افتح '+(nt.crosses?'الجزء '+nt.part+': ':'')+'جزئية '+nt.n):'خلّصت الجزئية — رجوع لقايمة الأجزاء')+'</button></div></div>';
-  document.getElementById('app').innerHTML=h; tidyEq(); fitEqs();
-  var sh=document.getElementById('simhost'); if(sh && window.buildSims) window.buildSims(n, sh);
-  var nx=nextSec(n), pv=prevSec(n);
-  document.getElementById('actbar').innerHTML='<div class="in">'+
-    (pv?'<button class="btn ghost" onclick="go(\'#/s/'+pv+'\')">‹ السابقة</button>':'')+
-    '<button class="btn" onclick="go(\'#/q/'+n+'\')">اختبر نفسك</button>'+
-    (nx?'<button class="btn ghost" onclick="go(\'#/s/'+nx+'\')">التالية ›</button>':'')+'</div>';
-  window.scrollTo(0,0);
+     '<button class="btn green wide markdone" onclick="markDone('+n+')">خلّصت الجزئية ✓</button></div></div>';
+  return h;
 }
+
+/* ---------- قراءة متصلة: تنزل من جزئية للجزئية بالسكرول ---------- */
+var FEED={first:0, last:0, io:null, onScroll:null, cur:0};
+function feedBlock(n){
+  var s=SEC[n];
+  var d=document.createElement('section');
+  d.className='pblk'; d.id='pblk-'+n; d.setAttribute('data-n', n);
+  var head='';
+  var prevPart = (n>1 && SEC[n-1]) ? SEC[n-1].part : null;
+  if(prevPart===null || prevPart!==s.part){
+    head='<div class="pdiv"><span class="pd-p">الجزء '+s.part+' من '+D.parts.length+'</span>'+
+         '<span class="pd-t">'+partHTML(partTitle(s.part))+'</span></div>';
+  } else {
+    head='<div class="pdiv thin"><span class="pd-p">جزئية '+n+' من '+D.sections.length+'</span></div>';
+  }
+  d.innerHTML=head+sectionInnerHTML(n);
+  return d;
+}
+function feedAdd(n){
+  var host=document.getElementById('feed'); if(!host) return;
+  if(document.getElementById('pblk-'+n)) return;
+  host.appendChild(feedBlock(n));
+  FEED.last=n;
+  if(!FEED.first) FEED.first=n;
+  tidyEq(); fitEqs();
+  var blk=document.getElementById('pblk-'+n);
+  var sh=blk?blk.querySelector('.simhost'):null;
+  if(sh && window.buildSims) window.buildSims(n, sh);
+  var end=document.getElementById('feedEnd');
+  if(end) end.textContent = (n>=D.sections.length) ? 'خلصت كل الجزئيات ✓' : 'كمّل تحت للجزئية اللي بعدها';
+}
+function feedMore(){
+  if(FEED.last < D.sections.length) feedAdd(FEED.last+1);
+}
+/* تحميل جزئية فوق من غير ما الصفحة تنط من تحت الإيد */
+function feedAddBefore(n){
+  var host=document.getElementById('feed'); if(!host) return;
+  if(document.getElementById('pblk-'+n)) return;
+  var h0=document.documentElement.scrollHeight, y0=window.scrollY;
+  var blk=feedBlock(n);
+  host.insertBefore(blk, host.firstChild);
+  FEED.first=n;
+  tidyEq(); fitEqs();
+  var sh=blk.querySelector('.simhost');
+  if(sh && window.buildSims) window.buildSims(n, sh);
+  requestAnimationFrame(function(){
+    var h1=document.documentElement.scrollHeight;
+    window.scrollTo(0, y0 + (h1 - h0));
+    feedPos();
+  });
+}
+function feedPrev(){
+  if(FEED.first > 1) feedAddBefore(FEED.first-1);
+}
+function feedPos(){
+  var blocks=document.querySelectorAll('#feed .pblk'), cur=FEED.last, y=window.scrollY+140;
+  blocks.forEach(function(b){ if(b.offsetTop<=y) cur=+b.getAttribute('data-n'); });
+  if(cur!==FEED.cur){
+    FEED.cur=cur; setTitle('جزئية '+cur+' من '+D.sections.length);
+    setProgress(pct(cur, D.sections.length));
+    S.last=cur; save();
+  }
+  var bar=document.getElementById('railBar');
+  if(bar){ var max=document.documentElement.scrollHeight-window.innerHeight;
+    bar.style.height=(max>0?Math.max(2,Math.min(100,100*window.scrollY/max)):2)+'%'; }
+}
+function viewFeed(n){
+  var s=SEC[n]; if(!s){ go('#/'); return; }
+  var app=document.getElementById('app');
+  setTitle('جزئية '+n+' من '+D.sections.length);
+  setProgress(pct(doneCount(), D.sections.length));
+  S.last=n; save();
+  FEED={first:0, last:0, io:null, onScroll:null, cur:n};
+  app.innerHTML='<div class="crumb"><a href="#/">الرئيسية</a> › <a href="#/p/'+s.part+'">الجزء '+s.part+'</a> › جزئية '+n+'</div>'+
+    '<div id="feedTop" class="feedtop"></div>'+
+    '<div id="feed"></div><div id="feedEnd" class="feedend"></div>'+
+    '<div class="posrail"><i id="railBar"></i></div>';
+  feedAdd(n);
+  if(FEED.io) FEED.io.disconnect();
+  if('IntersectionObserver' in window){
+    FEED.io=new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        if(!e.isIntersecting) return;
+        if(e.target.id==='feedEnd') feedMore(); else if(e.target.id==='feedTop') feedPrev();
+      });
+    },{rootMargin:'700px 0px'});
+    var end=document.getElementById('feedEnd'), top=document.getElementById('feedTop');
+    if(end) FEED.io.observe(end);
+    if(top) FEED.io.observe(top);
+  }
+  if(FEED.onScroll) window.removeEventListener('scroll', FEED.onScroll);
+  FEED.onScroll=function(){ feedPos(); };
+  window.addEventListener('scroll', FEED.onScroll, {passive:true});
+  window.scrollTo(0,0);
+  setTimeout(feedPos, 60);
+}
+
 function figHTML(it){
   var plain=it.capplain||'';
   return '<figure class="fig"><div class="imwrap"><span class="fno">شكل '+it.n+'</span>'+
@@ -765,7 +863,12 @@ function confirmReset(){
   o.querySelector('#mNo').onclick=function(){ o.remove(); };
   o.querySelector('#mYes').onclick=function(){ S.done={}; save(); o.remove(); toast('تم تصفير التقدم'); render(); };
 }
-function markDone(n){ S.done[n]=true; save(); toast('تم ✓'); render(); }
+function markDone(n){
+  S.done[n]=true; save(); toast('تم ✓');
+  var blk=document.querySelector('.pblk[data-n="'+n+'"] .markdone');
+  if(blk){ blk.textContent='خلصتها ✓'; blk.classList.add('on'); setProgress(pct(doneCount(), D.sections.length)); }
+  else render();
+}
 function toast(t){ var d=el('<div style="position:fixed;bottom:120px;left:50%;transform:translateX(-50%);background:#123a63;color:#fff;padding:9px 16px;border-radius:99px;font-size:14px;z-index:200">'+t+'</div>'); document.body.appendChild(d); setTimeout(function(){d.remove();},1400); }
 
 /* lightbox */
