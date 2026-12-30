@@ -451,9 +451,48 @@ details.pr summary b{color:var(--accent-2)}
 
 /* ================= سطح المكتب ================= */
 @media (min-width: 1000px){
-  body{font-size:17.5px}
-  .wrap{max-width:1080px; margin-inline-start:252px; margin-inline-end:0; padding:0 32px 90px}
-  header.top .in{max-width:1080px; margin-inline-start:252px; margin-inline-end:0; padding:14px 32px}
+  body{font-size:19.5px; line-height:1.9}
+  /* مقياس الخط على الديسكتوب */
+  .card p, .card li, .box, .mth li, .fam .fmt, .fam .fmq, .trap li, .wif .we, .ans, .pnote,
+  figure.fig figcaption, .srow .body, .sheet p, details.pr summary, .ps .pst{font-size:1em}
+  .mini{font-size:14px}
+  .sec-h1{font-size:29px}
+  .hero h1{font-size:28px}
+  .hero p{font-size:15.5px}
+  .card h3{font-size:18px}
+  .eqx{font-size:22px}
+  ul.syms{font-size:14.5px}
+  ul.syms li b{font-size:14.5px}
+  .eqjump button{font-size:13.5px}
+  .eqtopic{font-size:15px}
+  .qtext{font-size:19px}
+  .opt{font-size:17px}
+  .rp-i{font-size:12.5px}
+  .wrap{max-width:none; margin-inline-start:252px; margin-inline-end:0; padding:0 26px 64px}
+  header.top .in{max-width:none; margin-inline-start:252px; margin-inline-end:0; padding:12px 26px}
+  .railbtn{display:grid}
+  body.norail .tabbar{display:none}
+  body.norail .wrap, body.norail header.top .in, body.norail .actbar .in{margin-inline-start:0}
+  body.norail .posrail{inset-inline-start:0}
+  /* كثافة: مسافات أقل */
+  .card{padding:14px 16px; margin:10px 0}
+  .sec-h1{margin:8px 0 6px}
+  .mini{margin:6px 0 10px}
+  .hero{padding:16px 18px; margin:10px 0}
+  .partgrid{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:10px}
+  .partcard{padding:12px 14px; margin:0}
+  .partcard h2{font-size:15px; margin:0 0 2px}
+  .partcard .meta{margin:0 0 6px; font-size:12px}
+  .partcard .bar{margin:6px 0 10px}
+  .partcard .btns{gap:8px}
+  .cont{padding:11px 14px; margin-bottom:10px}
+  .peer2{gap:10px; margin-bottom:10px}
+  .peerc{padding:12px 14px}
+  .pdiv{margin:18px 0 10px}
+  .pdiv.thin{margin:16px 0 8px; padding-top:12px}
+  .eqtopic{margin:18px 0 6px}
+  .fig{margin:10px 0}
+  .box{margin:10px 0}
   .tabbar{inset-inline-start:0; inset-inline-end:auto; top:0; bottom:0; width:252px; flex-direction:column;
     align-items:stretch; gap:3px; padding:16px 12px; border-top:0; border-inline-end:1px solid var(--line);
     background:linear-gradient(180deg,rgba(8,20,40,.99),rgba(8,20,40,.92)); overflow-y:auto; z-index:46}
@@ -504,6 +543,7 @@ details.pr summary b{color:var(--accent-2)}
 <header class="top"><div class="in">
   <button class="iconbtn" id="back" title="رجوع">‹</button>
   <div class="ttl" id="ttl">المضخات الموجبة</div>
+  <button class="iconbtn railbtn" id="railbtn" title="إظهار/إخفاء القايمة" aria-label="إظهار أو إخفاء القايمة"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h10M4 18h16"/></svg></button>
   <button class="iconbtn" id="homebtn" title="الرئيسية" aria-label="الرئيسية"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V21h13V9.5"/></svg></button>
 </div><div class="pbar"><i id="pb"></i></div></header>
 <div id="app" class="wrap"></div>
@@ -518,15 +558,25 @@ details.pr summary b{color:var(--accent-2)}
 </nav>
 <div id="actbar"></div>
 <button id="eqback" onclick="backToEq()">رجوع للمعادلة</button>
-<script src="data.js?v=47"></script>
+<script src="data.js?v=49"></script>
 <script src="quiz.js?v=19"></script>
-<script src="sheet1.js?v=47"></script>
-<script src="sim.js?v=47"></script>
+<script src="sheet1.js?v=49"></script>
+<script src="sim.js?v=49"></script>
 <script>
 /* ================= store ================= */
 var D = window.HYD, Q = window.QUIZ || {};
 var KEY='hyd-v1';
 var S = load();
+function applyRail(){
+  var off=false; try{ off = localStorage.getItem('hyd_rail')==='0'; }catch(e){}
+  document.body.classList.toggle('norail', off);
+}
+function toggleRail(){
+  var off=!document.body.classList.contains('norail');
+  document.body.classList.toggle('norail', off);
+  try{ localStorage.setItem('hyd_rail', off?'0':'1'); }catch(e){}
+}
+applyRail();
 function load(){ try{ var r=JSON.parse(localStorage.getItem(KEY)||'{}'); return Object.assign({done:{},quiz:{},part:{},last:null},r);}catch(e){ return {done:{},quiz:{},part:{},last:null}; } }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
 var SEC = {}; D.sections.forEach(function(s){ SEC[s.n]=s; });
@@ -551,6 +601,7 @@ var _render=render;
 render=function(){ _render(); markTab(); setTimeout(markTab,0); };
 window.addEventListener('hashchange', render);
 window.addEventListener('load', render);
+document.addEventListener('DOMContentLoaded', function(){ var rb=document.getElementById('railbtn'); if(rb) rb.onclick=toggleRail; });
 window.addEventListener('hashchange', function(){ markTab(); setTimeout(markTab,60); });
 
 function render(){
