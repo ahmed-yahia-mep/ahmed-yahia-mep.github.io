@@ -132,6 +132,20 @@ mark{background:rgba(232,198,92,.22); color:#ffe9a8; padding:0 3px; border-radiu
   background:rgba(8,20,40,.7); border:1px dashed var(--line-2); border-radius:11px; padding:10px 12px;
   margin:12px 0; letter-spacing:.2px; overflow-x:auto}
 .eq.small{font-size:14.5px}
+/* real fraction bars: numerator over a rule over denominator */
+.fr{display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle;
+  margin:0 .2em; line-height:1.06; direction:ltr; white-space:nowrap; font-size:.97em}
+.fr .fn{padding:0 .3em}
+.fr .fd{padding:0 .3em; border-top:1.4px solid currentColor; margin-top:.08em}
+.eq .fr{font-size:.99em}
+.fr sub,.fr sup{font-size:.62em}
+/* symbol list under each equation in the equation sheet */
+ul.syms{list-style:none; margin:2px 0 18px; padding:0 12px 0 0; display:grid; gap:6px;
+  font-size:13px; border-right:2px solid rgba(91,150,255,.25)}
+ul.syms li{color:var(--ink-2); line-height:1.5}
+ul.syms li b{color:var(--ink); font-weight:600; margin-left:5px}
+ul.syms li .u{color:var(--accent-2); font-size:12px; direction:ltr; unicode-bidi:embed; white-space:nowrap}
+
 .tw{overflow-x:auto; margin:12px 0}
 table.sum{width:100%; border-collapse:collapse; font-size:13.5px; min-width:420px}
 table.sum th{background:var(--panel-3); color:var(--ink); font-weight:600; padding:8px; border:1px solid var(--line-2)}
@@ -212,16 +226,6 @@ sub{bottom:-.28em} sup{top:-.5em}
 .tabbar a.on{color:var(--accent-2); background:rgba(91,150,255,.10)}
 body.hasbar .tabbar{display:none}
 body.hasbar .wrap{padding-bottom:96px}
-/* search */
-.searchbox{display:flex; gap:8px; margin:16px 0}
-.searchbox input{flex:1; border:1px solid var(--line-2); border-radius:13px; padding:12px 14px; font-family:inherit;
-  font-size:15px; background:var(--panel-2); color:var(--ink); outline:none}
-.searchbox input::placeholder{color:var(--ink-3)}
-.searchbox input:focus{border-color:var(--accent); box-shadow:0 0 0 3px rgba(91,150,255,.15)}
-.res{background:var(--panel); border:1px solid var(--line); border-radius:13px; padding:11px 13px; margin-bottom:9px}
-.res .t{font-weight:600; color:var(--ink); font-size:14.5px}
-.res .s{font-size:13px; color:var(--ink-2); margin-top:3px}
-.res mark{background:rgba(232,198,92,.22); color:#ffe9a8}
 /* cards */
 .tabs{display:flex; gap:8px; margin:16px 0}
 .tabs button{flex:1; border:1px solid var(--line-2); background:var(--panel-2); border-radius:13px; padding:10px;
@@ -302,7 +306,6 @@ body.hasbar .wrap{padding-bottom:96px}
   <a href="#/" data-t="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V21h13V9.5"/></svg>الرئيسية</a>
   <a href="#/sims" data-t="sims"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2.2"/><circle cx="15" cy="12" r="2.2"/><circle cx="8" cy="17" r="2.2"/></svg>المحاكاة</a>
   <a href="#/cards" data-t="cards"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="6" width="13" height="14" rx="2.5"/><path d="M8 3.5h10.5A2 2 0 0 1 20.5 5.5V16"/></svg>الكروت</a>
-  <a href="#/search" data-t="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>بحث</a>
 </nav>
 <div id="actbar"></div>
 <script src="data.js"></script>
@@ -347,7 +350,6 @@ function render(){
   if(h==='' ) return viewHome();
   if(h==='cards') return viewCards();
   if(h==='sims') return viewSims();
-  if(h==='search') return viewSearch();
   if(m=h.match(/^s\/(\d+)$/)) return viewSection(+m[1]);
   if(m=h.match(/^q\/(\d+)$/)) return viewQuiz(+m[1]);
   if(m=h.match(/^p\/(\d+)$/)) return viewPart(+m[1]);
@@ -356,7 +358,7 @@ function render(){
 }
 function markTab(){
   var h=location.hash.replace(/^#\/?/,'').split('?')[0];
-  var key = h==='' ? 'home' : (h==='cards'?'cards':(h==='sims'?'sims':(h.indexOf('search')===0?'search':'')));
+  var key = h==='' ? 'home' : (h==='cards'?'cards':(h==='sims'?'sims':''));
   document.querySelectorAll('#tabbar a').forEach(function(a){ a.classList.toggle('on', a.getAttribute('data-t')===key); });
   document.body.classList.toggle('hasbar', !!document.getElementById('actbar').innerHTML.trim());
 }
@@ -381,7 +383,6 @@ function viewHome(){
     h+='<div class="cont"><div class="txt"><div class="k">كمّل من حيث وقفت</div><div class="t">'+s.n+'. '+titleHTML(s.title)+'</div></div>'+
        '<button class="btn g" onclick="go(\'#/s/'+s.n+'\')">افتح</button></div>';
   }
-  h+='<div class="searchbox"><input id="qsearch" placeholder="دوّر على حاجة في الشرح… (مثال: كهفية)" onkeydown="if(event.key===\'Enter\'){doSearch(this.value)}"><button class="btn" onclick="doSearch(document.getElementById(\'qsearch\').value)">بحث</button></div>';
 
   D.parts.forEach(function(p){
     var secs=p.sections, d=secs.filter(function(n){return S.done[n];}).length;
@@ -641,34 +642,7 @@ function viewSims(){
   document.getElementById('app').innerHTML=h;
 }
 
-/* ================= search ================= */
-function viewSearch(q){
-  setTitle('بحث'); setProgress(pct(doneCount(), D.sections.length));
-  var h='<div class="crumb"><a href="#/">الرئيسية</a> › بحث</div><div class="sec-h1">بحث في الشرح</div>'+
-    '<div class="searchbox"><input id="qsearch" value="'+esc(q||'')+'" placeholder="اكتب كلمة… (كهفية، نبض، وعاء هواء)" onkeydown="if(event.key===\'Enter\'){go(\'#/search?\'+encodeURIComponent(this.value))}"><button class="btn" onclick="go(\'#/search?\'+encodeURIComponent(document.getElementById(\'qsearch\').value))">بحث</button></div><div id="res"></div>';
-  document.getElementById('app').innerHTML=h;
-  if(q) doSearch(q,true);
-}
 function stripTags(s){ var d=document.createElement('div'); d.innerHTML=s; return d.textContent||''; }
-function doSearch(q, stay){
-  q=(q||'').trim(); if(!q) return;
-  if(!stay){ go('#/search?'+encodeURIComponent(q)); return; }
-  var out=[], ql=q.toLowerCase();
-  D.sections.forEach(function(s){
-    var txt='';
-    s.blocks.forEach(function(b){
-      if(b.h) txt+=' '+stripTags(b.h);
-      if(b.items) b.items.forEach(function(it){ txt+=' '+stripTags(it.cap); });
-    });
-    var idx=txt.toLowerCase().indexOf(ql);
-    if(idx>=0){
-      var snip=txt.slice(Math.max(0,idx-60), idx+140);
-      out.push('<div class="res" onclick="go(\'#/s/'+s.n+'\')"><div class="t">'+s.n+'. '+esc(s.title)+'</div><div class="s">…'+esc(snip)+'…</div></div>');
-    }
-  });
-  var r=document.getElementById('res');
-  r.innerHTML= out.length? '<div class="mini" style="margin-bottom:8px">'+out.length+' جزئية فيها "'+esc(q)+'"</div>'+out.join('') : '<div class="card">مفيش نتايج لـ "'+esc(q)+'". جرّب كلمة تانية.</div>';
-}
 
 /* ================= cards ================= */
 var cardMode='figs';
