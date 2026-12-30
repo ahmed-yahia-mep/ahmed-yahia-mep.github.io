@@ -170,6 +170,34 @@ figure.fig .fno{position:absolute; top:8px; right:8px; background:rgba(18,58,99,
   .qtext{font-size:15.5px}
   .card{padding:12px 13px}
 }
+
+/* ---------- simulations ---------- */
+.simcard{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px;box-shadow:0 2px 12px rgba(18,58,99,.06)}
+.simhead{font-weight:800;color:var(--navy);font-size:15px;margin-bottom:10px;line-height:1.7}
+.simrow{display:grid;grid-template-columns:1fr auto auto;gap:2px 8px;align-items:center;margin:10px 0}
+.simrow label{font-size:13px;color:#3c4c62;font-weight:600}
+.simrow input[type=range]{grid-column:1/-1;width:100%;accent-color:#123a63;height:24px}
+.simrow output{font-weight:800;color:var(--navy);font-size:14px}
+.simrow .u{font-size:11.5px;color:var(--muted);min-width:26px}
+.simcv{width:100%;display:block;margin:8px 0 10px;background:#fbfcfe;border:1px solid #e6ebf3;border-radius:10px}
+.simout{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:7px;margin:6px 0 10px}
+.simout .o{background:#f7f9fc;border:1px solid #e6ebf3;border-radius:10px;padding:7px 9px;display:flex;flex-direction:column}
+.simout .ok{font-size:11.5px;color:var(--muted);line-height:1.5}
+.simout .ov{font-size:17px;font-weight:800;color:var(--navy);line-height:1.3}
+.simout .ou{font-size:11px;color:var(--muted)}
+.simout .o.g .ov{color:var(--green)}
+.simout .o.r .ov{color:var(--red)}
+.simmath{margin-top:8px;border-top:1px dashed var(--line);padding-top:8px}
+.simmath .mt{font-weight:700;color:var(--navy2);font-size:13px;margin-bottom:6px}
+.eqrow{display:flex;flex-direction:column;gap:1px;padding:5px 8px;border-right:3px solid #cfd9ef;background:#f8fafd;border-radius:6px;margin-bottom:5px}
+.eqf{font-size:12px;color:#2a4a86;font-weight:700}
+.eqr{font-size:12.5px;color:#1b2634;direction:ltr;text-align:left}
+.mnote{font-size:12px;color:var(--muted);line-height:1.8;margin-top:6px}
+.simbts{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.btn.sm{padding:8px 12px;font-size:13px;border-radius:10px}
+.simchk{margin-top:10px;background:#e9f8ef;border:1px solid #bfe6cd;border-radius:10px;padding:9px 11px;font-size:12.5px;color:#14663d;line-height:1.8}
+.simtog{margin:8px 0 2px;font-size:13.5px;color:#3c4c62}
+.simtog input{accent-color:#123a63;transform:scale(1.15);margin-inline-end:6px}
 </style>
 </head>
 <body>
@@ -183,6 +211,7 @@ figure.fig .fno{position:absolute; top:8px; right:8px; background:rgba(18,58,99,
 <div id="actbar"></div>
 <script src="data.js"></script>
 <script src="quiz.js"></script>
+<script src="sim.js"></script>
 <script>
 /* ================= store ================= */
 var D = window.HYD, Q = window.QUIZ || {};
@@ -268,7 +297,7 @@ function viewHome(){
       h+='<div class="srow '+(done?'done':'')+'" onclick="go(\'#/s/'+n+'\')"><div class="snum">'+(done?'✓':n)+'</div><div class="body">'+
          '<div class="t">'+esc(s.title)+'</div><div class="m">'+
          (fg?'<span>📐 '+fg+' رسمة</span>':'<span>بدون رسومات</span>')+
-         (nq?'<span>❓ '+nq+' سؤال</span>':'')+
+         (nq?'<span>❓ '+nq+' سؤال</span>':'')+((window.SIMS&&window.SIMS[n])?'<span class="chip g">🎛 محاكاة</span>':'')+
          (q? '<span class="chip '+(q.best>=q.total*0.7?'g':'a')+'">أحسن نتيجة '+q.best+'/'+q.total+'</span>':'')+
          '</div></div><div class="tick">'+(done?'✓':'›')+'</div></div>';
     });
@@ -289,7 +318,7 @@ function viewPart(p){
   secs.forEach(function(n){
     var s=SEC[n], done=!!S.done[n], q=S.quiz[n];
     h+='<div class="srow '+(done?'done':'')+'" onclick="go(\'#/s/'+n+'\')"><div class="snum">'+(done?'✓':n)+'</div><div class="body"><div class="t">'+esc(s.title)+'</div>'+
-      '<div class="m"><span>📐 '+figsOf(n).length+' رسمة</span><span>❓ '+qOf(n).length+' سؤال</span>'+(q?'<span class="chip '+(q.best>=q.total*0.7?'g':'a')+'">'+q.best+'/'+q.total+'</span>':'')+'</div></div><div class="tick">'+(done?'✓':'›')+'</div></div>';
+      '<div class="m"><span>📐 '+figsOf(n).length+' رسمة</span><span>❓ '+qOf(n).length+' سؤال</span>'+((window.SIMS&&window.SIMS[n])?'<span class="chip g">🎛 محاكاة</span>':'')+(q?'<span class="chip '+(q.best>=q.total*0.7?'g':'a')+'">'+q.best+'/'+q.total+'</span>':'')+'</div></div><div class="tick">'+(done?'✓':'›')+'</div></div>';
   });
   document.getElementById('app').innerHTML=h+'</div>';
 }
@@ -322,12 +351,14 @@ function viewSection(n){
     }
   });
   h+='</div>';
+  if(window.SIMS && window.SIMS[n]) h+='<div id="simhost"></div>';
   h+='<div class="card" style="text-align:center">'+
      '<div style="font-weight:700;color:var(--navy);margin-bottom:6px">خلصت الجزئية دي؟</div>'+
      '<div class="mini" style="margin-bottom:12px">'+qOf(n).length+' سؤال يتأكدوا إنك فهمت، والإجابة الصحيحة بتيجي بشرحها.</div>'+
      '<div class="btns"><button class="btn g" onclick="go(\'#/q/'+n+'\')">اختبر نفسك</button>'+
      '<button class="btn ghost" onclick="markDone('+n+')">علّم إنها خلصت</button></div></div>';
   document.getElementById('app').innerHTML=h;
+  var sh=document.getElementById('simhost'); if(sh && window.buildSims) window.buildSims(n, sh);
   var nx=nextSec(n), pv=prevSec(n);
   document.getElementById('actbar').innerHTML='<div class="in">'+
     (pv?'<button class="btn ghost" onclick="go(\'#/s/'+pv+'\')">‹ السابقة</button>':'')+
