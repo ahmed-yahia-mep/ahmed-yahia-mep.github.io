@@ -158,6 +158,12 @@ figure.fig .fno{position:absolute; top:8px; right:8px; background:rgba(91,150,25
 .lb img{max-width:100%; height:auto; background:#fff; border-radius:8px}
 .lb .lbbar{display:flex; gap:8px; justify-content:space-between; align-items:center; padding-top:10px; color:var(--ink-2); font-size:13px}
 .lb button{background:rgba(150,190,255,.12); color:var(--ink); border:1px solid var(--line-2); border-radius:11px; padding:8px 12px}
+
+/* math: real subscripts/superscripts, no gaps, no flattening */
+sub,sup{font-size:.68em; line-height:0; position:relative; vertical-align:baseline; letter-spacing:0}
+sub{bottom:-.28em} sup{top:-.5em}
+.eq{white-space:normal; word-spacing:.02em; overflow-wrap:break-word; font-variant-numeric:lining-nums tabular-nums}
+.eq sub,.eq sup{font-size:.66em}
 /* ---------- quiz ---------- */
 .qhead{display:flex; align-items:center; gap:10px; margin:16px 0 10px}
 .qdots{display:flex; gap:5px; flex:1; flex-wrap:wrap}
