@@ -447,10 +447,10 @@ details.pr summary b{color:var(--accent-2)}
 </nav>
 <div id="actbar"></div>
 <button id="eqback" onclick="backToEq()">رجوع للمعادلة</button>
-<script src="data.js?v=34"></script>
+<script src="data.js?v=35"></script>
 <script src="quiz.js?v=19"></script>
-<script src="sheet1.js?v=34"></script>
-<script src="sim.js?v=34"></script>
+<script src="sheet1.js?v=35"></script>
+<script src="sim.js?v=35"></script>
 <script>
 /* ================= store ================= */
 var D = window.HYD, Q = window.QUIZ || {};
@@ -665,7 +665,7 @@ function viewEq(){
   var s=SEC[25];
   var h='<div class="crumb"><a href="#/">الرئيسية</a> › المعادلات</div>'+
     '<div class="sec-h1">المعادلات</div>'+
-    '<div class="mini" style="margin:-6px 0 12px">كل معادلات الملف مرتبة بالموضوع، وتحت كل واحدة رموزها بمعناها ووحدتها. زر «الشرح» بيوديك لنفس المعادلة في الجزئية.</div>';
+    '<div class="mini" style="margin:-6px 0 12px">كل معادلات الملف مرتبة بالموضوع، وتحت كل واحدة رموزها بمعناها ووحدتها. وفي آخر كل مجموعة «اقرأ الشرح» بيوديك لنفس المعادلة جوه الجزئية.</div>';
   if(!s){ app.innerHTML=h+'<p>المعادلات موجودة في جزئية 25.</p>'; markTab(); return; }
   h+='<div class="eqwrap">';
   s.blocks.forEach(function(b){
