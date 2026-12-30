@@ -528,10 +528,9 @@ details.pr summary b{color:var(--accent-2)}
   .simcard{max-width:900px}
 }
 @media (min-width: 1320px){
-  .wrap{max-width:1220px}
-  body.norail .wrap{max-width:none}
-  header.top .in{max-width:1220px}
-  .actbar .in{max-width:1220px}
+  .wrap{max-width:none}
+  header.top .in{max-width:none}
+  .actbar .in{max-width:none}
   #eqList{display:grid; grid-template-columns:1fr 1fr; gap:20px 26px; align-items:start}
   #eqList .eqtopic{grid-column:1/-1; margin:14px 0 2px}
   #eqList .eqgroup{grid-template-columns:minmax(0,1fr); border:1px solid rgba(150,190,255,.10);
@@ -560,10 +559,10 @@ details.pr summary b{color:var(--accent-2)}
 </nav>
 <div id="actbar"></div>
 <button id="eqback" onclick="backToEq()">رجوع للمعادلة</button>
-<script src="data.js?v=54"></script>
+<script src="data.js?v=55"></script>
 <script src="quiz.js?v=19"></script>
-<script src="sheet1.js?v=54"></script>
-<script src="sim.js?v=54"></script>
+<script src="sheet1.js?v=55"></script>
+<script src="sim.js?v=55"></script>
 <script>
 /* ================= store ================= */
 var D = window.HYD, Q = window.QUIZ || {};
