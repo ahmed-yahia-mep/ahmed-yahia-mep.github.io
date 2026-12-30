@@ -307,6 +307,14 @@ body.hasbar .wrap{padding-bottom:96px}
   padding:9px 11px; font-size:12.5px; color:#bff0d5; line-height:1.85}
 .simtog{margin:8px 0 2px; font-size:13.5px; color:var(--ink-2)}
 .simtog input{accent-color:var(--accent); transform:scale(1.15); margin-inline-end:6px}
+.peer2{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:0 0 14px}
+.peerc{display:flex; flex-direction:column; gap:2px; align-items:flex-start; text-align:right;
+  background:linear-gradient(160deg,#14335e,#0f2342 60%,#0c1c37); border:1px solid var(--line-2);
+  border-radius:16px; padding:14px 14px 15px; box-shadow:0 12px 26px rgba(4,10,22,.45);
+  transition:transform .12s var(--ease),border-color .18s var(--ease)}
+.peerc:active{transform:scale(.975); border-color:var(--accent-2)}
+.peerc b{font-size:16px; color:#fff; font-weight:700; line-height:1.5}
+.peerc span{font-size:11.5px; color:var(--ink-3); line-height:1.6}
 .simlive{position:sticky; top:64px; z-index:6; display:flex; gap:6px; flex-wrap:wrap;
   background:linear-gradient(180deg,rgba(20,44,80,.985),rgba(12,28,55,.97)); border:1px solid var(--line-2);
   border-radius:13px; padding:7px 9px; margin:0 0 10px; box-shadow:0 10px 24px rgba(4,10,22,.6)}
@@ -353,9 +361,9 @@ body.hasbar .wrap{padding-bottom:96px}
 </nav>
 <div id="actbar"></div>
 <button id="eqback" onclick="backToEq()">رجوع للمعادلة</button>
-<script src="data.js?v=20"></script>
+<script src="data.js?v=21"></script>
 <script src="quiz.js?v=19"></script>
-<script src="sim.js?v=20"></script>
+<script src="sim.js?v=21"></script>
 <script>
 /* ================= store ================= */
 var D = window.HYD, Q = window.QUIZ || {};
@@ -381,9 +389,11 @@ function partTitle(p){ var x=D.parts.filter(function(y){return y.n===p;})[0]; re
 
 /* ================= router ================= */
 function go(h){ if(location.hash===h){ render(); } else location.hash=h; }
+var _render=render;
+render=function(){ _render(); markTab(); setTimeout(markTab,0); };
 window.addEventListener('hashchange', render);
-var _render=render; render=function(){ _render(); setTimeout(markTab,0); };
 window.addEventListener('load', render);
+window.addEventListener('hashchange', function(){ markTab(); setTimeout(markTab,60); });
 
 function render(){
   var h=location.hash.replace(/^#\/?/,'');
@@ -395,7 +405,8 @@ function render(){
   if(h==='' ) return viewHome();
   if(h==='cards') return viewCards();
   if(h==='sims') return viewSims();
-  if(m=h.match(/^s\/(\d+)$/)) return viewSection(+m[1]);
+  if(h==='eq') return viewEq();
+  if(m=h.match(/^s\/(\d+)$/)){ if(+m[1]===25) return viewEq(); return viewSection(+m[1]); }
   if(m=h.match(/^q\/(\d+)$/)) return viewQuiz(+m[1]);
   if(m=h.match(/^p\/(\d+)$/)) return viewPart(+m[1]);
   if(m=h.match(/^pe\/(\d+)$/)) return viewPartExam(+m[1]);
@@ -403,7 +414,7 @@ function render(){
 }
 function markTab(){
   var h=location.hash.replace(/^#\/?/,'').split('?')[0];
-  var key = (h===''||/^(s|q|p|pe)\//.test(h)) ? 'home' : (h.indexOf('cards')===0 ? 'cards' : (h.indexOf('sim')===0 ? 'sims' : ''));
+  var key = (h===''||h==='eq'||/^(s|q|p|pe)\//.test(h)) ? 'home' : (h.indexOf('cards')===0 ? 'cards' : (h.indexOf('sim')===0 ? 'sims' : ''));
   document.querySelectorAll('#tabbar a').forEach(function(a){ a.classList.toggle('on', a.getAttribute('data-t')===key); });
   document.body.classList.toggle('hasbar', !!document.getElementById('actbar').innerHTML.trim());
 }
@@ -459,8 +470,11 @@ function viewHome(){
        '<button class="btn" onclick="go(\'#/pe/'+p.n+'\')">اختبار الجزء ('+Math.min(12,secs.reduce(function(a,n){return a+qOf(n).length;},0))+' سؤال)</button></div></div>';
   });
 
-  h+='<div class="btns" style="margin:4px 0 14px"><button class="btn ghost" onclick="go(\'#/cards\')">كروت المراجعة</button>'+
-     '<button class="btn ghost" onclick="go(\'#/s/25\')">كل المعادلات</button></div>';
+  var nEq=0; if(SEC[25]) SEC[25].blocks.forEach(function(b){ if(b.t==='eq'||b.t==='eqx') nEq++; });
+  h+='<div class="peer2">'+
+     '<button class="peerc" onclick="go(\'#/cards\')"><b>الرسومات</b><span>'+allFigNums().length+' شكل بشرحها</span></button>'+
+     '<button class="peerc" onclick="go(\'#/eq\')"><b>المعادلات</b><span>'+nEq+' معادلة وكل رموزها</span></button>'+
+     '</div>';
 
   D.parts.forEach(function(p){
     h+='<h2 style="font-size:16px;color:var(--navy);margin:18px 0 8px">'+esc(p.title)+'</h2><div class="slist">';
@@ -529,6 +543,29 @@ function viewPart(p){
 }
 
 /* ================= section ================= */
+function viewEq(){
+  var app=document.getElementById('app');
+  setTitle('المعادلات'); setProgress(pct(doneCount(), D.sections.length));
+  var s=SEC[25];
+  var h='<div class="crumb"><a href="#/">الرئيسية</a> › المعادلات</div>'+
+    '<div class="sec-h1">المعادلات</div>'+
+    '<div class="mini" style="margin:-6px 0 12px">كل معادلات الملف مرتبة بالموضوع، وتحت كل واحدة رموزها بمعناها ووحدتها. زر «الشرح» بيوديك لنفس المعادلة في الجزئية.</div>';
+  if(!s){ app.innerHTML=h+'<div class="card"><p>المعادلات موجودة في جزئية 25.</p></div>'; markTab(); return; }
+  h+='<div class="card">';
+  s.blocks.forEach(function(b){
+    if(b.t==='p') h+='<p>'+b.h+'</p>';
+    else if(b.t==='sub') h+='<h3>'+b.h+'</h3>';
+    else if(b.t==='ul') h+='<ul class="b">'+b.h+'</ul>';
+    else if(b.t==='eq') h+='<div class="eq">'+b.h+'</div>';
+    else if(b.t==='eqx') h+='<div class="eqx">'+b.h+'</div>';
+    else if(b.t==='flow') h+='<div class="flow">'+b.h+'</div>';
+    else if(b.t==='table') h+='<div class="tw"><table class="sum">'+b.h+'</table></div>';
+    else if(b.t==='rule'||b.t==='why'||b.t==='exam'||b.t==='note') h+='<div class="box '+b.t+'">'+b.h+'</div>';
+    else if(b.t==='figs'){ b.items.forEach(function(it){ if(it.n) h+=figHTML(it); }); }
+  });
+  h+='</div><div style="height:14px"></div>';
+  app.innerHTML=h; fitEqs(); markTab(); window.scrollTo(0,0);
+}
 function viewSection(n){
   var s=SEC[n]; if(!s){ go('#/'); return; }
   setTitle('جزئية '+n); setProgress(pct(doneCount(), D.sections.length));
