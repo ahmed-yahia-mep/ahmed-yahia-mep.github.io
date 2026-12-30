@@ -317,9 +317,9 @@ body.hasbar .wrap{padding-bottom:96px}
   <a href="#/cards" data-t="cards"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="6" width="13" height="14" rx="2.5"/><path d="M8 3.5h10.5A2 2 0 0 1 20.5 5.5V16"/></svg>الكروت</a>
 </nav>
 <div id="actbar"></div>
-<script src="data.js?v=8"></script>
-<script src="quiz.js?v=8"></script>
-<script src="sim.js?v=8"></script>
+<script src="data.js?v=9"></script>
+<script src="quiz.js?v=9"></script>
+<script src="sim.js?v=9"></script>
 <script>
 /* ================= store ================= */
 var D = window.HYD, Q = window.QUIZ || {};
@@ -526,11 +526,35 @@ function markDone(n){ S.done[n]=true; save(); toast('تم ✓'); render(); }
 function toast(t){ var d=el('<div style="position:fixed;bottom:120px;left:50%;transform:translateX(-50%);background:#123a63;color:#fff;padding:9px 16px;border-radius:99px;font-size:14px;z-index:200">'+t+'</div>'); document.body.appendChild(d); setTimeout(function(){d.remove();},1400); }
 
 /* lightbox */
-function zoom(src,n){ var lb=document.getElementById('lb'); document.getElementById('lbimg').src=''+src+'?v='+(window.FIGV||1);
-  document.getElementById('lbcap').textContent='شكل '+n; document.getElementById('lbopen').onclick=function(){ window.open(''+src+'?v='+(window.FIGV||1),'_blank'); };
-  lb.classList.add('on'); document.body.classList.add('lock'); }
-document.getElementById('lbclose').onclick=function(){ document.getElementById('lb').classList.remove('on'); document.body.classList.remove('lock'); };
-document.getElementById('lb').onclick=function(e){ if(e.target.id==='lb'){ this.classList.remove('on'); document.body.classList.remove('lock'); } };
+/* الشكل المفتوح بياخد خطوة في تاريخ المتصفح، فزرار الرجوع بيقفله ويرجّعه مكانه */
+var lbPushed=false;
+function lbShow(on){
+  var lb=document.getElementById('lb');
+  lb.classList.toggle('on',on);
+  document.body.classList.toggle('lock',on);
+}
+function zoom(src,n){
+  document.getElementById('lbimg').src=''+src+'?v='+(window.FIGV||1);
+  document.getElementById('lbcap').textContent='شكل '+n;
+  document.getElementById('lbopen').onclick=function(){ window.open(''+src+'?v='+(window.FIGV||1),'_blank'); };
+  if(!document.getElementById('lb').classList.contains('on')){
+    try{ history.pushState({lb:1},''); lbPushed=true; }catch(e){ lbPushed=false; }
+  }
+  lbShow(true);
+}
+function lbClose(){
+  if(!document.getElementById('lb').classList.contains('on')) return;
+  if(lbPushed){ lbPushed=false; history.back(); }   /* الرجوع بيفتح popstate اللي بيقفل الصورة */
+  else lbShow(false);
+}
+document.getElementById('lbclose').onclick=function(){ lbClose(); };
+document.getElementById('lb').onclick=function(e){ if(e.target.id==='lb'){ lbClose(); } };
+window.addEventListener('popstate',function(){
+  if(document.getElementById('lb').classList.contains('on')){
+    lbPushed=false;
+    lbShow(false);
+  }
+});
 
 /* ================= quiz ================= */
 var run=null;
