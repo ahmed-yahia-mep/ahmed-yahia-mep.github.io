@@ -168,14 +168,21 @@ mark{background:rgba(232,198,92,.22); color:#ffe9a8; padding:0 3px; border-radiu
   color:#eef4ff; font-weight:500; white-space:nowrap; overflow:hidden; max-width:100%; min-width:0;
   background:rgba(12,28,55,.72); border:1px solid rgba(150,190,255,.11); border-radius:14px;
   padding:19px 14px; cursor:default; box-shadow:none}
-.eqx + ul.b, .eqx + ul.syms{margin:0 0 26px; padding:0; list-style:none; border:0}
+.eqx + ul.b, .eqx + ul.syms{list-style:none}
 .eqx + ul.b > ul.syms{margin:0; padding:0}
 .eqx + ul.b > li:before{content:none}
 /* the jump link sits under the box, quiet, outside the frame */
-.eqjump{text-align:start; margin:0 0 14px}
-.eqjump button{background:none; border:0; padding:0; color:var(--ink-3); font-size:12.5px; font-weight:500;
-  text-decoration:underline; text-underline-offset:3px; text-decoration-color:rgba(150,190,255,.32)}
+.eqwrap{min-width:0; max-width:100%}
+.eqtopic{display:inline-block; max-width:100%; margin:24px 0 8px; padding:7px 12px; border-radius:10px;
+  background:rgba(232,198,92,.12); border:1px solid rgba(232,198,92,.38); color:#f2d98a;
+  font-size:13.5px; font-weight:600; line-height:1.55; direction:ltr; text-align:left;
+  unicode-bidi:isolate; overflow-wrap:anywhere}
+.eqjump{text-align:start; margin:8px 0 22px}
+.eqjump button{background:none; border:0; padding:0; color:var(--ink-2); font-size:12.5px; font-weight:500;
+  display:inline-flex; align-items:center; gap:2px}
+.eqjump .chev{color:var(--accent-2); font-size:15px; line-height:1}
 .eqjump button:active{color:var(--accent-2)}
+.eqx + ul.b, .eqx + ul.syms{margin:0 0 6px; padding:0 0 18px; border-bottom:1px solid rgba(150,190,255,.13)}
 .eqx .fr{font-size:1em}
 ul.syms{list-style:none; margin:0 0 24px; padding:0; display:grid; gap:4px; font-size:12.5px; border:0}
 ul.syms li{display:flex; gap:8px; align-items:baseline; direction:ltr; text-align:left; color:var(--ink-2); line-height:1.45}
@@ -440,10 +447,10 @@ details.pr summary b{color:var(--accent-2)}
 </nav>
 <div id="actbar"></div>
 <button id="eqback" onclick="backToEq()">رجوع للمعادلة</button>
-<script src="data.js?v=32"></script>
+<script src="data.js?v=34"></script>
 <script src="quiz.js?v=19"></script>
-<script src="sheet1.js?v=32"></script>
-<script src="sim.js?v=32"></script>
+<script src="sheet1.js?v=34"></script>
+<script src="sim.js?v=34"></script>
 <script>
 /* ================= store ================= */
 var D = window.HYD, Q = window.QUIZ || {};
@@ -507,7 +514,12 @@ function markTab(){
 function tidyEq(){
   document.querySelectorAll('.eqx').forEach(function(b){
     var j=b.querySelector('.eqjump');
-    if(j) b.parentNode.insertBefore(j, b.nextSibling);
+    if(!j) return;
+    var nx=b.nextElementSibling, anchor=b;
+    if(nx && (nx.classList.contains('b')||nx.classList.contains('syms'))) anchor=nx;
+    anchor.parentNode.insertBefore(j, anchor.nextSibling);
+    var btn=j.querySelector('button');
+    if(btn) btn.innerHTML='اقرأ الشرح <span class="chev">\u2039</span>';
   });
 }
 function fitEqs(){
@@ -654,11 +666,11 @@ function viewEq(){
   var h='<div class="crumb"><a href="#/">الرئيسية</a> › المعادلات</div>'+
     '<div class="sec-h1">المعادلات</div>'+
     '<div class="mini" style="margin:-6px 0 12px">كل معادلات الملف مرتبة بالموضوع، وتحت كل واحدة رموزها بمعناها ووحدتها. زر «الشرح» بيوديك لنفس المعادلة في الجزئية.</div>';
-  if(!s){ app.innerHTML=h+'<div class="card"><p>المعادلات موجودة في جزئية 25.</p></div>'; markTab(); return; }
-  h+='<div class="card">';
+  if(!s){ app.innerHTML=h+'<p>المعادلات موجودة في جزئية 25.</p>'; markTab(); return; }
+  h+='<div class="eqwrap">';
   s.blocks.forEach(function(b){
     if(b.t==='p') h+='<p>'+b.h+'</p>';
-    else if(b.t==='sub') h+='<h3>'+b.h+'</h3>';
+    else if(b.t==='sub') h+='<div class="eqtopic">'+b.h+'</div>';
     else if(b.t==='ul') h+='<ul class="b">'+b.h+'</ul>';
     else if(b.t==='eq') h+='<div class="eq">'+b.h+'</div>';
     else if(b.t==='eqx') h+='<div class="eqx">'+b.h+'</div>';
