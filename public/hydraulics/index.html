@@ -559,10 +559,10 @@ details.pr summary b{color:var(--accent-2)}
 </nav>
 <div id="actbar"></div>
 <button id="eqback" onclick="backToEq()">رجوع للمعادلة</button>
-<script src="data.js?v=56"></script>
+<script src="data.js?v=57"></script>
 <script src="quiz.js?v=19"></script>
-<script src="sheet1.js?v=56"></script>
-<script src="sim.js?v=56"></script>
+<script src="sheet1.js?v=57"></script>
+<script src="sim.js?v=57"></script>
 <script>
 /* ================= store ================= */
 var D = window.HYD, Q = window.QUIZ || {};
@@ -1067,13 +1067,22 @@ function startQuiz(cfg){
     '<div class="qhead"><div class="qdots" id="dots"></div><span class="mini" id="qcount"></span></div><div id="qbox"></div>';
   paintQ();
 }
+function qperm(q){
+  if(q._ord) return q._ord;
+  var s=(q.q||'')+'|'+q.o.join('#'), hh=2166136261;
+  for(var i=0;i<s.length;i++){ hh^=s.charCodeAt(i); hh=Math.imul(hh,16777619); }
+  var idx=q.o.map(function(_,i){return i;}), x=hh>>>0;
+  function rnd(){ x=Math.imul(x^(x>>>15),2246822507); x=Math.imul(x^(x>>>13),3266489909); x=(x^(x>>>16))>>>0; return x/4294967296; }
+  for(var j=idx.length-1;j>0;j--){ var t=Math.floor(rnd()*(j+1)), tmp=idx[j]; idx[j]=idx[t]; idx[t]=tmp; }
+  q._ord=idx; return idx;
+}
 function paintQ(){
   var r=run, q=r.pool[r.i], box=document.getElementById('qbox');
   var dots=''; r.pool.forEach(function(_,k){ var c=r.ans[k]===undefined?'':(r.ans[k].ok?'ok':'no'); if(k===r.i)c+=' cur'; dots+='<i class="'+c+'"></i>'; });
   document.getElementById('dots').innerHTML=dots;
   document.getElementById('qcount').textContent=(r.i+1)+' / '+r.pool.length;
   var h='<div class="qcard"><div class="qtext">'+esc(q.q)+'</div>';
-  q.o.forEach(function(o,k){ h+='<button class="opt" data-k="'+k+'" onclick="answer('+k+')"><span class="ol">'+'ابجد'[k]+'</span><span>'+esc(o)+'</span></button>'; });
+  qperm(q).forEach(function(oi,pos){ h+='<button class="opt" data-k="'+oi+'" onclick="answer('+oi+')"><span class="ol">'+'ابجد'[pos]+'</span><span>'+esc(q.o[oi])+'</span></button>'; });
   h+='<div id="fb"></div></div>';
   box.innerHTML=h;
   document.getElementById('actbar').innerHTML='';
@@ -1085,13 +1094,14 @@ function answer(k){
   var ok=(k===q.a);
   r.ans[r.i]={ok:ok, k:k};
   var opts=document.querySelectorAll('.opt');
-  opts.forEach(function(b,idx){
+  opts.forEach(function(b){
     b.disabled=true;
-    if(idx===q.a) b.classList.add('right');
-    if(idx===k && !ok) b.classList.add('wrong');
+    var oi=+b.getAttribute('data-k');
+    if(oi===q.a) b.classList.add('right');
+    if(oi===k && !ok) b.classList.add('wrong');
   });
   var fb=document.getElementById('fb');
-  fb.innerHTML='<div class="fb '+(ok?'ok':'no')+'"><div class="hd">'+(ok?'صح':'غلط — الصح: '+'ابجد'[q.a])+'</div>'+esc(q.e)+'</div>'+
+  fb.innerHTML='<div class="fb '+(ok?'ok':'no')+'"><div class="hd">'+(ok?'صح':'غلط — الصح: '+'ابجد'[qperm(q).indexOf(q.a)])+'</div>'+esc(q.e)+'</div>'+
     '<div style="margin-top:12px"><button class="btn wide" onclick="nextQ()">'+(r.i+1<r.pool.length?'السؤال اللي بعده':'شوف النتيجة')+'</button></div>';
   fb.scrollIntoView({behavior:'smooth', block:'nearest'});
 }
