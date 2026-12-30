@@ -307,6 +307,51 @@ body.hasbar .wrap{padding-bottom:96px}
   padding:9px 11px; font-size:12.5px; color:#bff0d5; line-height:1.85}
 .simtog{margin:8px 0 2px; font-size:13.5px; color:var(--ink-2)}
 .simtog input{accent-color:var(--accent); transform:scale(1.15); margin-inline-end:6px}
+.fx{unicode-bidi:isolate; white-space:nowrap; max-width:100%}
+.fx2{display:inline-block; unicode-bidi:isolate; white-space:nowrap; max-width:100%}
+.fam{background:var(--panel-2); border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin:9px 0}
+.fam b{color:#fff; font-size:14.5px}
+.fmp{font-size:11.5px; color:var(--accent-2); margin-top:2px}
+.fmt,.fmq{font-size:12.5px; color:var(--ink-2); line-height:1.85}
+.mth{background:var(--panel-2); border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin:9px 0}
+.mth b{color:var(--accent-2); font-size:13.5px}
+.mth ol{margin:7px 0 0; padding-inline-start:20px}
+.mth li{font-size:13px; color:var(--ink-2); line-height:1.9; margin-bottom:4px}
+.etopic{font-weight:600; color:#fff; font-size:14px; margin:14px 0 6px}
+ul.syms2{list-style:none; margin:0; padding:0}
+ul.syms2 li{display:flex; gap:8px; align-items:baseline; flex-wrap:wrap; padding:5px 0; border-bottom:1px dashed var(--line); font-size:12.5px}
+ul.syms2 li b{color:var(--accent-2); min-width:62px}
+ul.syms2 li .m{color:var(--ink-2); flex:1 1 110px; min-width:0}
+ul.syms2 li .u{color:var(--ink-3); font-size:11.5px}
+.trap{border-radius:12px; padding:10px 12px; margin:9px 0; border:1px solid var(--line)}
+.trap.bad{background:rgba(255,139,139,.08); border-color:rgba(255,139,139,.32)}
+.trap.warn{background:rgba(232,198,92,.08); border-color:rgba(232,198,92,.3)}
+.trap .tl{font-weight:700; font-size:13px; margin-bottom:4px}
+.trap.bad .tl{color:#ffb3a8} .trap.warn .tl{color:#f0d68a}
+.trap ul{margin:0; padding-inline-start:18px}
+.trap li{font-size:12.5px; color:var(--ink-2); line-height:1.9; margin-bottom:3px}
+.wif{background:var(--panel-2); border:1px solid var(--line); border-radius:12px; padding:9px 11px; margin:7px 0}
+.wif .wv{font-weight:700; color:#fff; font-size:13.5px}
+.wif .wi{color:var(--ok)}
+.wif .we{font-size:12.5px; color:var(--ink-2); line-height:1.8; margin-top:2px}
+.wif .wr{font-size:11.5px; color:var(--ink-3); line-height:1.7}
+details.pr{background:var(--panel-2); border:1px solid var(--line); border-radius:13px; padding:0 12px; margin:8px 0}
+details.pr[open]{border-color:var(--line-2)}
+details.pr summary{cursor:pointer; padding:11px 0; font-size:13.5px; font-weight:600; color:var(--ink); line-height:1.7; list-style:none}
+details.pr summary::-webkit-details-marker{display:none}
+details.pr summary:before{content:"\25B8"; color:var(--accent-2); margin-inline-end:7px; font-size:12px}
+details.pr[open] summary:before{content:"\25BE"}
+details.pr summary b{color:var(--accent-2)}
+.prbody{padding:0 0 11px}
+.ps{background:rgba(8,20,40,.6); border:1px dashed var(--line-2); border-radius:10px; padding:9px 11px; margin-bottom:9px}
+.psl{font-size:11px; color:var(--ink-3); margin-bottom:3px}
+.pst{font-size:12.5px; color:#dbe6f7; line-height:1.75; unicode-bidi:isolate; text-align:left}
+.gv{font-size:12.5px; color:var(--ink-2); line-height:1.9; margin-bottom:6px}
+.ans{background:rgba(95,211,155,.09); border:1px solid rgba(95,211,155,.28); border-radius:10px; padding:8px 11px; font-size:12.5px; color:#bff0d5; line-height:1.85; margin-top:7px}
+.pnote{font-size:12px; line-height:1.85; border-radius:10px; padding:7px 10px; margin-top:6px}
+.pnote.g{background:rgba(95,211,155,.07); border:1px solid rgba(95,211,155,.22); color:#bfe8d3}
+.pnote.a{background:rgba(232,198,92,.07); border:1px solid rgba(232,198,92,.24); color:#ecdcac}
+.pnote.r{background:rgba(255,139,139,.07); border:1px solid rgba(255,139,139,.24); color:#f3c3c3}
 .peer2{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:0 0 14px}
 .peerc{display:flex; flex-direction:column; gap:2px; align-items:flex-start; text-align:right;
   background:linear-gradient(160deg,#14335e,#0f2342 60%,#0c1c37); border:1px solid var(--line-2);
@@ -361,9 +406,10 @@ body.hasbar .wrap{padding-bottom:96px}
 </nav>
 <div id="actbar"></div>
 <button id="eqback" onclick="backToEq()">رجوع للمعادلة</button>
-<script src="data.js?v=21"></script>
+<script src="data.js?v=22"></script>
 <script src="quiz.js?v=19"></script>
-<script src="sim.js?v=21"></script>
+<script src="sheet1.js?v=22"></script>
+<script src="sim.js?v=22"></script>
 <script>
 /* ================= store ================= */
 var D = window.HYD, Q = window.QUIZ || {};
@@ -406,6 +452,7 @@ function render(){
   if(h==='cards') return viewCards();
   if(h==='sims') return viewSims();
   if(h==='eq') return viewEq();
+  if(h==='sheet1') return viewSheet1();
   if(m=h.match(/^s\/(\d+)$/)){ if(+m[1]===25) return viewEq(); return viewSection(+m[1]); }
   if(m=h.match(/^q\/(\d+)$/)) return viewQuiz(+m[1]);
   if(m=h.match(/^p\/(\d+)$/)) return viewPart(+m[1]);
@@ -414,7 +461,7 @@ function render(){
 }
 function markTab(){
   var h=location.hash.replace(/^#\/?/,'').split('?')[0];
-  var key = (h===''||h==='eq'||/^(s|q|p|pe)\//.test(h)) ? 'home' : (h.indexOf('cards')===0 ? 'cards' : (h.indexOf('sim')===0 ? 'sims' : ''));
+  var key = (h===''||h==='eq'||h==='sheet1'||/^(s|q|p|pe)\//.test(h)) ? 'home' : (h.indexOf('cards')===0 ? 'cards' : (h.indexOf('sim')===0 ? 'sims' : ''));
   document.querySelectorAll('#tabbar a').forEach(function(a){ a.classList.toggle('on', a.getAttribute('data-t')===key); });
   document.body.classList.toggle('hasbar', !!document.getElementById('actbar').innerHTML.trim());
 }
@@ -474,7 +521,8 @@ function viewHome(){
   h+='<div class="peer2">'+
      '<button class="peerc" onclick="go(\'#/cards\')"><b>الرسومات</b><span>'+allFigNums().length+' شكل بشرحها</span></button>'+
      '<button class="peerc" onclick="go(\'#/eq\')"><b>المعادلات</b><span>'+nEq+' معادلة وكل رموزها</span></button>'+
-     '</div>';
+     '</div>'+
+     '<button class="btn ghost wide" style="margin:0 0 14px" onclick="go(\'#/sheet1\')">شيت 1 — الحلول الكاملة (21 مسألة)</button>';
 
   D.parts.forEach(function(p){
     h+='<h2 style="font-size:16px;color:var(--navy);margin:18px 0 8px">'+esc(p.title)+'</h2><div class="slist">';
@@ -564,6 +612,28 @@ function viewEq(){
     else if(b.t==='figs'){ b.items.forEach(function(it){ if(it.n) h+=figHTML(it); }); }
   });
   h+='</div><div style="height:14px"></div>';
+  app.innerHTML=h; fitEqs(); markTab(); window.scrollTo(0,0);
+}
+function viewSheet1(){
+  var D1=window.SHEET1, app=document.getElementById('app');
+  setTitle('شيت 1'); setProgress(pct(doneCount(), D.sections.length));
+  var h='<div class="crumb"><a href="#/">الرئيسية</a> › شيت 1</div>'+
+    '<div class="sec-h1" dir="ltr">Sheet 1 — Solutions</div>'+
+    '<div class="mini" style="margin:-6px 0 12px">حلول شيت 1 كاملة: أنواع المسائل، طرق الحل، المعادلات والرموز، الفخاخ، وبعدها 21 مسألة محلولة بالخطوات.</div>';
+  if(!D1){ app.innerHTML=h+'<div class="card"><p>الشيت لسه بيترفع.</p></div>'; markTab(); return; }
+  h+='<div class="card">';
+  D1.blocks.forEach(function(b){
+    if(b.t==='p') h+='<p>'+b.h+'</p>';
+    else if(b.t==='sub') h+='<h3>'+b.h+'</h3>';
+    else h+=b.h;
+  });
+  h+='</div>';
+  h+='<div class="sec-h1" style="font-size:17px;margin:6px 0 0">المسائل المحلولة</div>'+
+     '<div class="mini" style="margin:4px 0 10px">21 مسألة. اضغط أي مسألة تتفتح بالحل كامل.</div>';
+  D1.problems.forEach(function(p){
+    h+='<details class="pr" id="pr'+p.n+'"><summary><b>مسألة '+p.n+'</b> — '+p.title+'</summary><div class="prbody">'+p.body+'</div></details>';
+  });
+  h+='<div style="height:16px"></div>';
   app.innerHTML=h; fitEqs(); markTab(); window.scrollTo(0,0);
 }
 function viewSection(n){
