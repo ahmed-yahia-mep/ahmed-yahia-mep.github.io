@@ -449,6 +449,56 @@ details.pr summary b{color:var(--accent-2)}
   .card{padding:13px}
 }
 
+
+/* ================= سطح المكتب ================= */
+@media (min-width: 1000px){
+  body{font-size:17.5px}
+  .wrap{max-width:1080px; margin-inline-start:252px; margin-inline-end:0; padding:0 32px 90px}
+  header.top .in{max-width:1080px; margin-inline-start:252px; margin-inline-end:0; padding:14px 32px}
+  .tabbar{inset-inline-start:0; inset-inline-end:auto; top:0; bottom:0; width:252px; flex-direction:column;
+    align-items:stretch; gap:3px; padding:16px 12px; border-top:0; border-inline-end:1px solid var(--line);
+    background:linear-gradient(180deg,rgba(8,20,40,.99),rgba(8,20,40,.92)); overflow-y:auto; z-index:46}
+  .tabbar a{flex-direction:row; justify-content:flex-start; gap:11px; font-size:14px; padding:10px 12px;
+    border-radius:11px; white-space:nowrap; letter-spacing:0}
+  .tabbar a svg{width:20px; height:20px}
+  body.hasbar .tabbar{display:flex}
+  .railparts{display:block; margin-top:14px; border-top:1px solid var(--line); padding-top:12px}
+  .rp-t{font-size:11px; color:var(--ink-3); margin:0 4px 8px}
+  .rp-part{margin:14px 4px 6px}
+  .rp-part .plab{font-size:10.5px; color:var(--ink-3); font-weight:500}
+  .rp-part .pttl{font-size:11.5px; color:var(--accent-2); line-height:1.45}
+  .rp-i{display:flex; gap:8px; align-items:baseline; padding:5px 7px; border-radius:8px;
+    font-size:11.5px; color:var(--ink-2)}
+  .rp-i:hover{background:rgba(91,150,255,.10); color:var(--ink)}
+  .rp-i.done .rp-n{color:var(--ok)}
+  .rp-n{flex:0 0 18px; color:var(--ink-3); font-size:11px; text-align:center}
+  .rp-tt{min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .posrail{inset-inline-start:252px; top:0; bottom:0; width:4px}
+  .actbar .in{max-width:1080px; margin-inline-start:252px}
+  .card p, .card ul.b, .box, .mth, .fam, .trap, .wif, .ans, .pnote{max-width:74ch}
+  .sec-h1{font-size:26px}
+  .hero h1{font-size:26px}
+  #cards{display:grid; grid-template-columns:repeat(auto-fill,minmax(258px,1fr)); gap:16px; align-items:start}
+  #cards .flip{height:224px}
+  .eqgroup{display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr); gap:6px 24px;
+    align-items:start; padding-bottom:18px; border-bottom:1px solid rgba(150,190,255,.13); margin-bottom:20px}
+  .eqgroup .eqx{margin:0}
+  .eqgroup ul.b, .eqgroup ul.syms{margin:0; padding:0; border:0}
+  .eqgroup .eqjump{grid-column:1/-1; margin:4px 0 0}
+  #lb img{max-width:92vw; max-height:86vh}
+  .simcard{max-width:900px}
+}
+@media (min-width: 1320px){
+  .wrap{max-width:1220px}
+  header.top .in{max-width:1220px}
+  .actbar .in{max-width:1220px}
+  #eqList{display:grid; grid-template-columns:1fr 1fr; gap:20px 26px; align-items:start}
+  #eqList .eqtopic{grid-column:1/-1; margin:14px 0 2px}
+  #eqList .eqgroup{grid-template-columns:minmax(0,1fr); border:1px solid rgba(150,190,255,.10);
+    border-radius:14px; background:rgba(12,28,55,.42); padding:14px; margin:0}
+  #eqList .eqgroup ul.b, #eqList .eqgroup ul.syms{margin-top:8px}
+  #eqList .eqgroup .eqx{padding:16px 12px}
+}
 </style>
 </head>
 <body>
@@ -465,13 +515,14 @@ details.pr summary b{color:var(--accent-2)}
   <a href="#/eq" data-t="eq"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.5 5H6.5l5.5 7-5.5 7h11"/></svg>المعادلات</a>
   <a href="#/sheet1" data-t="sheet1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5h7.5L18 8v12.5H6z"/><path d="M13.5 3.5V8H18"/><path d="M9 12.5h6M9 16h4"/></svg>الشيت</a>
   <a href="#/sims" data-t="sims"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2.2"/><circle cx="15" cy="12" r="2.2"/><circle cx="8" cy="17" r="2.2"/></svg>المحاكاة</a>
+  <div class="railparts" id="railparts"></div>
 </nav>
 <div id="actbar"></div>
 <button id="eqback" onclick="backToEq()">رجوع للمعادلة</button>
-<script src="data.js?v=42"></script>
+<script src="data.js?v=43"></script>
 <script src="quiz.js?v=19"></script>
-<script src="sheet1.js?v=42"></script>
-<script src="sim.js?v=42"></script>
+<script src="sheet1.js?v=43"></script>
+<script src="sim.js?v=43"></script>
 <script>
 /* ================= store ================= */
 var D = window.HYD, Q = window.QUIZ || {};
@@ -521,6 +572,18 @@ function render(){
   if(m=h.match(/^pe\/(\d+)$/)) return viewPartExam(+m[1]);
   return viewHome();
 }
+function renderRail(){
+  var host=document.getElementById('railparts'); if(!host) return;
+  var h='<div class="rp-t">الجزئيات</div>';
+  D.parts.forEach(function(p){
+    h+='<div class="rp-part">'+partHTML(p.title)+'</div>';
+    p.sections.forEach(function(n){
+      var s=SEC[n]; if(!s) return;
+      h+='<a class="rp-i'+(S.done[n]?' done':'')+'" href="#/s/'+n+'"><span class="rp-n">'+n+'</span><span class="rp-tt" dir="ltr">'+esc(s.title)+'</span></a>';
+    });
+  });
+  host.innerHTML=h;
+}
 function markTab(){
   var h=location.hash.replace(/^#\/?/,'').split('?')[0];
   var key = h==='' ? 'home'
@@ -530,6 +593,7 @@ function markTab(){
     : (h.indexOf('sheet1')===0 ? 'sheet1'
     : (h.indexOf('sim')===0 ? 'sims' : 'home')))));
   document.querySelectorAll('#tabbar a').forEach(function(a){ a.classList.toggle('on', a.getAttribute('data-t')===key); });
+  renderRail();
   document.body.classList.toggle('hasbar', !!document.getElementById('actbar').innerHTML.trim());
 }
 function tidyEq(){
@@ -541,6 +605,12 @@ function tidyEq(){
     anchor.parentNode.insertBefore(j, anchor.nextSibling);
     var btn=j.querySelector('button');
     if(btn) btn.innerHTML='اقرأ الشرح <span class="chev">\u2039</span>';
+    // غلاف للمجموعة: المعادلة + الرموز + لينك الشرح
+    var g=document.createElement('div'); g.className='eqgroup';
+    b.parentNode.insertBefore(g, b);
+    g.appendChild(b);
+    if(anchor!==b && anchor.parentNode===g.parentNode){ g.appendChild(anchor); }
+    g.appendChild(j);
   });
 }
 function fitEqs(){
@@ -688,7 +758,7 @@ function viewEq(){
     '<div class="sec-h1">المعادلات</div>'+
     '<div class="mini" style="margin:-6px 0 12px">كل معادلات الملف مرتبة بالموضوع، وتحت كل واحدة رموزها بمعناها ووحدتها. وفي آخر كل مجموعة «اقرأ الشرح» بيوديك لنفس المعادلة جوه الجزئية.</div>';
   if(!s){ app.innerHTML=h+'<p>المعادلات موجودة في جزئية 25.</p>'; markTab(); return; }
-  h+='<div class="eqwrap">';
+  h+='<div class="eqwrap" id="eqList">';
   s.blocks.forEach(function(b){
     if(b.t==='p') h+='<p>'+b.h+'</p>';
     else if(b.t==='sub') h+='<div class="eqtopic">'+b.h+'</div>';
