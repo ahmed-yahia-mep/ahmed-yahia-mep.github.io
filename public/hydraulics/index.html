@@ -154,7 +154,10 @@ mark{background:rgba(232,198,92,.22); color:#ffe9a8; padding:0 3px; border-radiu
   color:#eaf2ff; font-weight:500; white-space:nowrap; overflow:hidden; max-width:100%; min-width:0;
   background:var(--panel-2); border:1px solid var(--line); border-radius:12px; padding:11px 12px;
   cursor:default; box-shadow:none}
-.eqx + ul.syms{margin:0 0 18px; padding:9px 12px 11px 0; border-bottom:1px solid rgba(150,190,255,.16)}
+.eqx + ul.b, .eqx + ul.syms{margin:0 0 18px; padding:9px 12px 11px 0; list-style:none;
+  border-bottom:1px solid rgba(150,190,255,.16)}
+.eqx + ul.b > ul.syms{margin:0; padding:0}
+.eqx + ul.b > li:before{content:none}
 .eqx .fr{font-size:1em}
 ul.syms{list-style:none; margin:0 0 24px; padding:0; display:grid; gap:4px; font-size:12.5px; border:0}
 ul.syms li{display:flex; gap:8px; align-items:baseline; direction:ltr; text-align:left; color:var(--ink-2); line-height:1.45}
@@ -414,10 +417,10 @@ details.pr summary b{color:var(--accent-2)}
 </nav>
 <div id="actbar"></div>
 <button id="eqback" onclick="backToEq()">رجوع للمعادلة</button>
-<script src="data.js?v=27"></script>
+<script src="data.js?v=28"></script>
 <script src="quiz.js?v=19"></script>
-<script src="sheet1.js?v=27"></script>
-<script src="sim.js?v=27"></script>
+<script src="sheet1.js?v=28"></script>
+<script src="sim.js?v=28"></script>
 <script>
 /* ================= store ================= */
 var D = window.HYD, Q = window.QUIZ || {};
