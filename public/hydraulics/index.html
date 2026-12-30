@@ -387,11 +387,13 @@ document.getElementById('lb').onclick=function(e){ if(e.target.id==='lb'){ this.
 /* ================= quiz ================= */
 var run=null;
 function viewQuiz(n){
+  setTitle('أسئلة جزئية '+n);
   var pool=qOf(n);
   if(!pool.length){ go('#/s/'+n); return; }
   startQuiz({title:'أسئلة جزئية '+n, sub:SEC[n].title, pool:pool, section:n});
 }
 function viewPartExam(p){
+  setTitle('امتحان الجزء '+p);
   var pool=[]; partSections(p).forEach(function(n){ qOf(n).forEach(function(q){ pool.push(Object.assign({sec:n},q)); }); });
   if(!pool.length){ go('#/'); return; }
   var pick=shuffle(pool.slice()).slice(0,Math.min(12,pool.length));
