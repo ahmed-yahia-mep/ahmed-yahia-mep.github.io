@@ -344,9 +344,9 @@ body.hasbar .wrap{padding-bottom:96px}
 </nav>
 <div id="actbar"></div>
 <button id="eqback" onclick="backToEq()">رجوع للمعادلة</button>
-<script src="data.js?v=16"></script>
-<script src="quiz.js?v=16"></script>
-<script src="sim.js?v=16"></script>
+<script src="data.js?v=17"></script>
+<script src="quiz.js?v=17"></script>
+<script src="sim.js?v=17"></script>
 <script>
 /* ================= store ================= */
 var D = window.HYD, Q = window.QUIZ || {};
@@ -394,7 +394,7 @@ function render(){
 }
 function markTab(){
   var h=location.hash.replace(/^#\/?/,'').split('?')[0];
-  var key = h==='' ? 'home' : (h==='cards'?'cards':(h==='sims'?'sims':''));
+  var key = (h===''||/^(s|q|p|pe)\//.test(h)) ? 'home' : (h.indexOf('cards')===0 ? 'cards' : (h.indexOf('sim')===0 ? 'sims' : ''));
   document.querySelectorAll('#tabbar a').forEach(function(a){ a.classList.toggle('on', a.getAttribute('data-t')===key); });
   document.body.classList.toggle('hasbar', !!document.getElementById('actbar').innerHTML.trim());
 }
