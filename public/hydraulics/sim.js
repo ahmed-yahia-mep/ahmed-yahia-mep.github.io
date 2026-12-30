@@ -26,27 +26,27 @@ function chart(cv, series, o){
   var X=function(x){ return padL+(x-xs)/(xe-xs)*(W-padL-padR); };
   var Y=function(y){ return H-padB-(y-ys)/(ye-ys)*(H-padT-padB); };
   // grid
-  c.strokeStyle='#e3e8f0'; c.lineWidth=1; c.font='10px Cairo,sans-serif'; c.fillStyle='#7b8aa0';
+  c.strokeStyle='#22334f'; c.lineWidth=1; c.font='10px Cairo,sans-serif'; c.fillStyle='#8fa3c0';
   var ny=4, i, v;
   for(i=0;i<=ny;i++){ v=ys+(ye-ys)*i/ny; var y=Y(v);
     c.beginPath(); c.moveTo(padL,y); c.lineTo(W-padR,y); c.stroke();
     c.textAlign='right'; c.fillText(fmt(v,Math.abs(v)<10?1:0),padL-4,y+3); }
   var nx=4;
   for(i=0;i<=nx;i++){ v=xs+(xe-xs)*i/nx; var x=X(v);
-    c.strokeStyle='#eef1f6'; c.beginPath(); c.moveTo(x,padT); c.lineTo(x,H-padB); c.stroke();
-    c.fillStyle='#7b8aa0'; c.textAlign='center'; c.fillText(fmt(v,0),x,H-padB+13); }
+    c.strokeStyle='#1b2b46'; c.beginPath(); c.moveTo(x,padT); c.lineTo(x,H-padB); c.stroke();
+    c.fillStyle='#8fa3c0'; c.textAlign='center'; c.fillText(fmt(v,0),x,H-padB+13); }
   // zero line
-  if(ys<0&&ye>0){ c.strokeStyle='#c3ccd9'; c.beginPath(); c.moveTo(padL,Y(0)); c.lineTo(W-padR,Y(0)); c.stroke(); }
+  if(ys<0&&ye>0){ c.strokeStyle='#3a5378'; c.beginPath(); c.moveTo(padL,Y(0)); c.lineTo(W-padR,Y(0)); c.stroke(); }
   // hlines
   (o.hlines||[]).forEach(function(hl){
-    c.strokeStyle=hl.color||'#b3261e'; c.setLineDash([4,3]); c.lineWidth=1;
+    c.strokeStyle=hl.color||'#ff8b8b'; c.setLineDash([4,3]); c.lineWidth=1;
     c.beginPath(); c.moveTo(padL,Y(hl.y)); c.lineTo(W-padR,Y(hl.y)); c.stroke(); c.setLineDash([]);
-    if(hl.label){ c.fillStyle=hl.color||'#b3261e'; c.font='9px Cairo,sans-serif'; c.textAlign='left';
+    if(hl.label){ c.fillStyle=hl.color||'#ff8b8b'; c.font='9px Cairo,sans-serif'; c.textAlign='left';
       c.fillText(hl.label,padL+3,Y(hl.y)-3); }
   });
   // series
   series.forEach(function(s){
-    c.strokeStyle=s.color||'#123a63'; c.lineWidth=s.w||2; c.setLineDash(s.dash||[]);
+    c.strokeStyle=s.color||'#5b96ff'; c.lineWidth=s.w||2; c.setLineDash(s.dash||[]);
     c.beginPath(); var started=false;
     s.pts.forEach(function(p){ var x=X(p[0]),y=Y(p[1]);
       if(!started){c.moveTo(x,y);started=true;} else c.lineTo(x,y); });
@@ -54,7 +54,7 @@ function chart(cv, series, o){
     if(s.fill){ c.fillStyle=s.fill; c.lineTo(X(s.pts[s.pts.length-1][0]),Y(ys)); c.lineTo(X(s.pts[0][0]),Y(ys)); c.closePath(); c.fill(); }
   });
   // axis labels
-  c.fillStyle='#5b6b80'; c.font='11px Cairo,sans-serif'; c.textAlign='center';
+  c.fillStyle='#8fa3c0'; c.font='11px Cairo,sans-serif'; c.textAlign='center';
   if(o.xlabel) c.fillText(o.xlabel, (padL+W-padR)/2, H-4);
   if(o.ylabel){ c.save(); c.translate(11,(padT+H-padB)/2); c.rotate(-Math.PI/2); c.fillText(o.ylabel,0,0); c.restore(); }
 }
@@ -98,7 +98,7 @@ function simPump(el){
     for(var n=100;n<=1200;n+=20){
       var x=calc(n,Sm,D,H); pts.push([n,x.Qa*1000]); p2.push([n,x.Qth*1000]);
     }
-    chart(S('pCv'),[{pts:p2,color:'#9fb0c8',dash:[5,4],w:1.6},{pts:pts,color:'#123a63',w:2.4}],
+    chart(S('pCv'),[{pts:p2,color:'#7e93b4',dash:[5,4],w:1.6},{pts:pts,color:'#5b96ff',w:2.4}],
       {xlabel:'N (rpm)',ylabel:'Q (L/s)',xmin:100,xmax:1200,h:200});
     S('pOut').innerHTML=
       out('التصرف النظري Qth', fmt(r.Qth*1000,2),'L/s')+
@@ -163,9 +163,9 @@ function simCyl(el){
     var n=+S('cN').value, rpm=+S('cRpm').value, dbl=S('cDbl').checked;
     S('cNo').textContent=n; S('cRpmo').textContent=rpm;
     var r=calc(n,dbl,rpm);
-    chart(S('cCv'),[{pts:r.pts,color:'#123a63',w:2.4,fill:'rgba(18,58,99,.07)'}],
+    chart(S('cCv'),[{pts:r.pts,color:'#5b96ff',w:2.4,fill:'rgba(91,150,255,.14)'}],
       {xlabel:'زاوية الكرنك θ (°)',ylabel:'Q (L/s)',xmin:0,xmax:360,h:210,
-       hlines:[{y:r.Qmean,color:'#1f7a4d',label:'Qmean'}]});
+       hlines:[{y:r.Qmean,color:'#5fd39b',label:'Qmean'}]});
     S('cOut').innerHTML=
       out('Qmax', fmt(r.Qmax,2),'L/s')+out('Qmin', fmt(r.Qmin,2),'L/s')+
       out('Qmean', fmt(r.Qmean,2),'L/s')+out('δ = (Qmax−Qmin)/Qmean', fmt(100*r.delta,1),'%','r')+
@@ -217,13 +217,13 @@ function simInd(el){
     var r=calc(N,Ls,ds);
     var ideal=[[0,Hss],[180,Hss],[180,Hsd],[360,Hsd]];
     chart(S('iCv'),[
-        {pts:[[0,Hss],[360,Hss]],color:'#9fb0c8',dash:[5,4],w:1.4},
-        {pts:[[0,Hsd],[360,Hsd]],color:'#9fb0c8',dash:[5,4],w:1.4},
-        {pts:[[0,Hss],[180,Hss],[180,Hsd],[360,Hsd]],color:'#b8c2d0',dash:[2,3],w:1.6},
-        {pts:r.sup,color:'#b3261e',w:2.4},
-        {pts:r.del,color:'#1f7a4d',w:2.4}
+        {pts:[[0,Hss],[360,Hss]],color:'#7e93b4',dash:[5,4],w:1.4},
+        {pts:[[0,Hsd],[360,Hsd]],color:'#7e93b4',dash:[5,4],w:1.4},
+        {pts:[[0,Hss],[180,Hss],[180,Hsd],[360,Hsd]],color:'#4a6a94',dash:[2,3],w:1.6},
+        {pts:r.sup,color:'#ff8b8b',w:2.4},
+        {pts:r.del,color:'#5fd39b',w:2.4}
       ],{xlabel:'زاوية الكرنك θ (°)',ylabel:'الهيد (m)',xmin:0,xmax:360,h:230,
-         hlines:[{y:Hss,color:'#7b8aa0',label:'Hss'},{y:Hsd,color:'#7b8aa0',label:'Hsd'}]});
+         hlines:[{y:Hss,color:'#8fa3c0',label:'Hss'},{y:Hsd,color:'#8fa3c0',label:'Hsd'}]});
     S('iOut').innerHTML=
       out('هيد العجلة His,max', fmt(r.kIn,2),'m','r')+
       out('أقصى احتكاك hfs,max', fmt(r.kFr,2),'m')+
@@ -274,10 +274,10 @@ function simVessel(el){
     S('vNo').textContent=N; S('vLo').textContent=L; S('vDo').textContent=+S('vD').value;
     var r=calc(N,L,d,dbl);
     chart(S('vCv'),[
-        {pts:r.pts,color:'#b3261e',w:2.2,fill:'rgba(179,38,30,.06)'},
-        {pts:r.pts2,color:'#1f7a4d',w:2.4,dash:[6,3]}
+        {pts:r.pts,color:'#ff8b8b',w:2.2,fill:'rgba(255,139,139,.10)'},
+        {pts:r.pts2,color:'#5fd39b',w:2.4,dash:[6,3]}
       ],{xlabel:'زاوية الكرنك θ (°)',ylabel:'hف (m)',xmin:0,xmax:360,h:215,
-         hlines:[{y:r.hfVes,color:'#1f7a4d',label:'مع الوعاء'},{y:r.hfMax,color:'#b3261e',label:'أقصى بدون وعاء'}]});
+         hlines:[{y:r.hfVes,color:'#5fd39b',label:'مع الوعاء'},{y:r.hfMax,color:'#ff8b8b',label:'أقصى بدون وعاء'}]});
     S('vOut').innerHTML=
       out('أقصى سرعة في الماسورة Vmax', fmt(r.Vmax,2),'m/s')+
       out('سرعة مع الوعاء Vm', fmt(r.Vm,2),'m/s','g')+
