@@ -25,7 +25,8 @@
   --sans:PlexAr,system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
 }
 *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
-html,body{margin:0;padding:0}
+html,html,body{max-width:100%; overflow-x:hidden}
+body{margin:0;padding:0}
 body{background:var(--bg); color:var(--ink); font-family:var(--sans); font-size:16.5px; line-height:1.95;
   background-image:
     radial-gradient(120% 55% at 50% -12%,rgba(91,150,255,.16),transparent 62%),
@@ -35,6 +36,7 @@ body{background:var(--bg); color:var(--ink); font-family:var(--sans); font-size:
 body.lock{overflow:hidden}
 a{color:inherit;text-decoration:none}
 button{font-family:inherit; font-size:inherit; cursor:pointer; color:inherit}
+.wrap{min-width:0; max-width:100%}
 .wrap{max-width:680px; margin:0 auto; padding:0 14px 120px}
 /* ---------- header ---------- */
 header.top{position:sticky; top:0; z-index:40;
@@ -106,7 +108,7 @@ header.top{position:sticky; top:0; z-index:40;
 .sec-h1{font-size:21px; line-height:1.6; margin:2px 0 14px; color:#fff; font-weight:700; text-align:right}
 .sec-h1[dir=ltr]{text-align:left}
 .sec-h1 .no{color:var(--accent-2)}
-.card{background:var(--panel); border:1px solid var(--line); border-radius:var(--r); padding:15px;
+.card{min-width:0; max-width:100%;background:var(--panel); border:1px solid var(--line); border-radius:var(--r); padding:15px;
   margin-bottom:12px; box-shadow:0 8px 22px rgba(4,10,22,.32)}
 .card p{margin:0 0 10px; text-align:justify; color:#dde8f8}
 .card p:last-child{margin-bottom:0}
@@ -119,7 +121,7 @@ header.top{position:sticky; top:0; z-index:40;
 b.k{color:#ffb3a8} b.n{color:var(--accent-2)}
 mark{background:rgba(232,198,92,.22); color:#ffe9a8; padding:0 3px; border-radius:4px}
 .en{white-space:nowrap; font-family:inherit}
-.box{border-radius:13px; padding:11px 13px; margin:12px 0; border:1px solid var(--line)}
+.box{min-width:0; max-width:100%;border-radius:13px; padding:11px 13px; margin:12px 0; border:1px solid var(--line)}
 .box .lbl{font-weight:600}
 .box.rule{background:rgba(95,211,155,.07); border-color:rgba(95,211,155,.26); border-right:4px solid var(--ok)}
 .box.rule .lbl{color:var(--ok)}
@@ -129,9 +131,9 @@ mark{background:rgba(232,198,92,.22); color:#ffe9a8; padding:0 3px; border-radiu
 .box.exam .lbl{color:var(--bad)}
 .box.note{background:rgba(91,150,255,.09); border-color:rgba(91,150,255,.28); border-right:4px solid var(--accent)}
 .box.note .lbl{color:var(--accent-2)}
-.eq{direction:ltr; text-align:center; font-size:16.5px; font-weight:500; color:#e7f0ff;
+.eq{direction:ltr; text-align:center; font-size:16.5px; font-weight:500; color:#e7f0ff; max-width:100%; min-width:0; overflow:hidden;
   background:rgba(8,20,40,.7); border:1px dashed var(--line-2); border-radius:11px; padding:10px 12px;
-  margin:12px 0; letter-spacing:.2px; overflow:visible}
+  margin:12px 0; letter-spacing:.2px; overflow:hidden}
 .eq.small{font-size:14.5px}
 /* real fraction bars: numerator over a rule over denominator */
 .fr{display:inline-flex; flex-direction:column; align-items:center; vertical-align:middle;
@@ -149,7 +151,7 @@ mark{background:rgba(232,198,92,.22); color:#ffe9a8; padding:0 3px; border-radiu
 
 /* equation sheet: no boxes, big equations, aligned symbol lists */
 .eqx{direction:ltr; text-align:center; font-size:19px; line-height:1.5; margin:18px 0 8px;
-  color:#eaf2ff; font-weight:500; white-space:nowrap; overflow:visible}
+  color:#eaf2ff; font-weight:500; white-space:nowrap; overflow:hidden; max-width:100%; min-width:0}
 .eqx .fr{font-size:1em}
 ul.syms{list-style:none; margin:0 0 24px; padding:0; display:grid; gap:4px; font-size:12.5px; border:0}
 ul.syms li{display:flex; gap:8px; align-items:baseline; direction:ltr; text-align:left; color:var(--ink-2); line-height:1.45}
@@ -342,9 +344,9 @@ body.hasbar .wrap{padding-bottom:96px}
 </nav>
 <div id="actbar"></div>
 <button id="eqback" onclick="backToEq()">رجوع للمعادلة</button>
-<script src="data.js?v=15"></script>
-<script src="quiz.js?v=15"></script>
-<script src="sim.js?v=15"></script>
+<script src="data.js?v=16"></script>
+<script src="quiz.js?v=16"></script>
+<script src="sim.js?v=16"></script>
 <script>
 /* ================= store ================= */
 var D = window.HYD, Q = window.QUIZ || {};
