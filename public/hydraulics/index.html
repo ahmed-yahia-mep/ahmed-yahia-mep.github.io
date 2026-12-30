@@ -447,10 +447,10 @@ details.pr summary b{color:var(--accent-2)}
 </nav>
 <div id="actbar"></div>
 <button id="eqback" onclick="backToEq()">رجوع للمعادلة</button>
-<script src="data.js?v=35"></script>
+<script src="data.js?v=36"></script>
 <script src="quiz.js?v=19"></script>
-<script src="sheet1.js?v=35"></script>
-<script src="sim.js?v=35"></script>
+<script src="sheet1.js?v=36"></script>
+<script src="sim.js?v=36"></script>
 <script>
 /* ================= store ================= */
 var D = window.HYD, Q = window.QUIZ || {};
@@ -969,6 +969,13 @@ function viewCards(){
     });
   }
   c.innerHTML=html; fitEqs();
+}
+</script>
+<script>
+if('serviceWorker' in navigator){
+  window.addEventListener('load', function(){
+    navigator.serviceWorker.register('sw.js').catch(function(){});
+  });
 }
 </script>
 </body>
