@@ -201,7 +201,7 @@ figure.fig .fno{position:absolute; top:8px; right:8px; background:rgba(91,150,25
   border-top:1px solid var(--line); padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
 .tabbar a{flex:1; display:flex; flex-direction:column; align-items:center; gap:1px; font-size:10.5px;
   color:var(--ink-3); padding:6px 2px; border-radius:12px; transition:color .18s var(--ease),background .18s var(--ease)}
-.tabbar a b{font-size:17px; font-weight:400; line-height:1.2}
+.tabbar a svg{width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round}
 .tabbar a.on{color:var(--accent-2); background:rgba(91,150,255,.10)}
 body.hasbar .tabbar{display:none}
 body.hasbar .wrap{padding-bottom:96px}
@@ -266,7 +266,7 @@ body.hasbar .wrap{padding-bottom:96px}
 .simitem{display:flex; gap:12px; align-items:center; background:var(--panel); border:1px solid var(--line);
   border-radius:14px; padding:13px; transition:transform .12s var(--ease),border-color .18s var(--ease)}
 .simitem:active{transform:scale(.985); border-color:var(--line-2)}
-.simitem .ic{width:40px; height:40px; border-radius:12px; background:rgba(91,150,255,.14); display:grid; place-items:center; font-size:19px}
+.simitem .ic{width:40px; height:40px; border-radius:12px; background:rgba(91,150,255,.14); display:grid; place-items:center; font-size:15px; font-weight:600; color:var(--accent-2)}
 .simitem .tt{font-weight:600; font-size:14.5px}
 .simitem .ss{font-size:12px; color:var(--ink-3)}
 /* view enter animation (once, never while reading) */
@@ -287,15 +287,15 @@ body.hasbar .wrap{padding-bottom:96px}
 <header class="top"><div class="in">
   <button class="iconbtn" id="back" title="رجوع">‹</button>
   <div class="ttl" id="ttl">المضخات الموجبة</div>
-  <button class="iconbtn" id="homebtn" title="الرئيسية">⌂</button>
+  <button class="iconbtn" id="homebtn" title="الرئيسية" aria-label="الرئيسية"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V21h13V9.5"/></svg></button>
 </div><div class="pbar"><i id="pb"></i></div></header>
 <div id="app" class="wrap"></div>
 <div class="lb" id="lb"><div class="lbimg"><img id="lbimg" alt=""></div><div class="lbbar"><button id="lbclose">إغلاق ✕</button><span id="lbcap"></span><button id="lbopen">الحجم الكامل</button></div></div>
 <nav class="tabbar" id="tabbar">
-  <a href="#/" data-t="home"><b>⌂</b>الرئيسية</a>
-  <a href="#/sims" data-t="sims"><b>◎</b>المحاكاة</a>
-  <a href="#/cards" data-t="cards"><b>▤</b>الكروت</a>
-  <a href="#/search" data-t="search"><b>⌕</b>بحث</a>
+  <a href="#/" data-t="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V21h13V9.5"/></svg>الرئيسية</a>
+  <a href="#/sims" data-t="sims"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2.2"/><circle cx="15" cy="12" r="2.2"/><circle cx="8" cy="17" r="2.2"/></svg>المحاكاة</a>
+  <a href="#/cards" data-t="cards"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="6" width="13" height="14" rx="2.5"/><path d="M8 3.5h10.5A2 2 0 0 1 20.5 5.5V16"/></svg>الكروت</a>
+  <a href="#/search" data-t="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>بحث</a>
 </nav>
 <div id="actbar"></div>
 <script src="data.js"></script>
@@ -384,8 +384,8 @@ function viewHome(){
        '<button class="btn" onclick="go(\'#/pe/'+p.n+'\')">اختبار الجزء ('+Math.min(12,secs.reduce(function(a,n){return a+qOf(n).length;},0))+' سؤال)</button></div></div>';
   });
 
-  h+='<div class="btns" style="margin:4px 0 14px"><button class="btn ghost" onclick="go(\'#/cards\')">🃏 كروت المراجعة</button>'+
-     '<button class="btn ghost" onclick="go(\'#/s/25\')">📌 كل المعادلات</button></div>';
+  h+='<div class="btns" style="margin:4px 0 14px"><button class="btn ghost" onclick="go(\'#/cards\')">كروت المراجعة</button>'+
+     '<button class="btn ghost" onclick="go(\'#/s/25\')">كل المعادلات</button></div>';
 
   D.parts.forEach(function(p){
     h+='<h2 style="font-size:16px;color:var(--navy);margin:18px 0 8px">'+esc(p.title)+'</h2><div class="slist">';
@@ -394,8 +394,8 @@ function viewHome(){
       var fg=figsOf(n).length, nq=qOf(n).length;
       h+='<div class="srow '+(done?'done':'')+'" onclick="go(\'#/s/'+n+'\')"><div class="snum">'+(done?'✓':n)+'</div><div class="body">'+
          '<div class="t">'+esc(s.title)+'</div><div class="m">'+
-         (fg?'<span>📐 '+fg+' رسمة</span>':'<span>بدون رسومات</span>')+
-         (nq?'<span>❓ '+nq+' سؤال</span>':'')+((window.SIMS&&window.SIMS[n])?'<span class="chip g">🎛 محاكاة</span>':'')+
+         (fg?'<span>'+fg+' رسمة</span>':'<span>بدون رسومات</span>')+
+         (nq?'<span>'+nq+' سؤال</span>':'')+((window.SIMS&&window.SIMS[n])?'<span class="chip g">محاكاة</span>':'')+
          (q? '<span class="chip '+(q.best>=q.total*0.7?'g':'a')+'">أحسن نتيجة '+q.best+'/'+q.total+'</span>':'')+
          '</div></div><div class="tick">'+(done?'✓':'›')+'</div></div>';
     });
@@ -416,7 +416,7 @@ function viewPart(p){
   secs.forEach(function(n){
     var s=SEC[n], done=!!S.done[n], q=S.quiz[n];
     h+='<div class="srow '+(done?'done':'')+'" onclick="go(\'#/s/'+n+'\')"><div class="snum">'+(done?'✓':n)+'</div><div class="body"><div class="t">'+esc(s.title)+'</div>'+
-      '<div class="m"><span>📐 '+figsOf(n).length+' رسمة</span><span>❓ '+qOf(n).length+' سؤال</span>'+((window.SIMS&&window.SIMS[n])?'<span class="chip g">🎛 محاكاة</span>':'')+(q?'<span class="chip '+(q.best>=q.total*0.7?'g':'a')+'">'+q.best+'/'+q.total+'</span>':'')+'</div></div><div class="tick">'+(done?'✓':'›')+'</div></div>';
+      '<div class="m"><span>'+figsOf(n).length+' رسمة</span><span>'+qOf(n).length+' سؤال</span>'+((window.SIMS&&window.SIMS[n])?'<span class="chip g">محاكاة</span>':'')+(q?'<span class="chip '+(q.best>=q.total*0.7?'g':'a')+'">'+q.best+'/'+q.total+'</span>':'')+'</div></div><div class="tick">'+(done?'✓':'›')+'</div></div>';
   });
   document.getElementById('app').innerHTML=h+'</div>';
 }
@@ -428,7 +428,7 @@ function viewSection(n){
   S.last=n; save();
   var h='<div class="crumb"><a href="#/">الرئيسية</a> › <a href="#/p/'+s.part+'">الجزء '+s.part+'</a> › جزئية '+n+'</div>'+
     '<div class="sec-h1"><span class="no">'+n+'.</span> '+esc(s.title)+'</div>';
-  if(figsOf(n).length) h+='<div class="mini" style="margin:-6px 0 12px">📐 '+figsOf(n).length+' رسمة في الجزئية دي · ❓ '+qOf(n).length+' سؤال في آخرها</div>';
+  if(figsOf(n).length) h+='<div class="mini" style="margin:-6px 0 12px">'+figsOf(n).length+' رسمة في الجزئية دي · '+qOf(n).length+' سؤال في آخرها</div>';
   h+='<div class="card">';
   s.blocks.forEach(function(b,i){
     if(b.t==='p') h+='<p>'+b.h+'</p>';
@@ -473,7 +473,7 @@ function figHTML(it){
 function nextSec(n){ var i=D.sections.findIndex(function(s){return s.n===n;}); return (i>=0 && i+1<D.sections.length)? D.sections[i+1].n : null; }
 function prevSec(n){ var i=D.sections.findIndex(function(s){return s.n===n;}); return (i>0)? D.sections[i-1].n : null; }
 function markDone(n){ S.done[n]=true; save(); toast('تم ✓'); render(); }
-function toast(t){ var d=el('<div style="position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#123a63;color:#fff;padding:9px 16px;border-radius:99px;font-size:14px;z-index:200">'+t+'</div>'); document.body.appendChild(d); setTimeout(function(){d.remove();},1400); }
+function toast(t){ var d=el('<div style="position:fixed;bottom:120px;left:50%;transform:translateX(-50%);background:#123a63;color:#fff;padding:9px 16px;border-radius:99px;font-size:14px;z-index:200">'+t+'</div>'); document.body.appendChild(d); setTimeout(function(){d.remove();},1400); }
 
 /* lightbox */
 function zoom(src,n){ var lb=document.getElementById('lb'); document.getElementById('lbimg').src=''+src+'?v='+(window.FIGV||1);
@@ -530,7 +530,7 @@ function answer(k){
     if(idx===k && !ok) b.classList.add('wrong');
   });
   var fb=document.getElementById('fb');
-  fb.innerHTML='<div class="fb '+(ok?'ok':'no')+'"><div class="hd">'+(ok?'صح ✅':'غلط ❌ — الصح: '+'ابجد'[q.a])+'</div>'+esc(q.e)+'</div>'+
+  fb.innerHTML='<div class="fb '+(ok?'ok':'no')+'"><div class="hd">'+(ok?'صح':'غلط — الصح: '+'ابجد'[q.a])+'</div>'+esc(q.e)+'</div>'+
     '<div style="margin-top:12px"><button class="btn wide" onclick="nextQ()">'+(r.i+1<r.pool.length?'السؤال اللي بعده':'شوف النتيجة')+'</button></div>';
   fb.scrollIntoView({behavior:'smooth', block:'nearest'});
 }
@@ -584,10 +584,10 @@ function retryWrong(){
 function viewSims(){
   setTitle('المحاكاة'); setProgress(pct(doneCount(), D.sections.length));
   var items=[
-    {n:7,  ic:'⚙', t:'محاكاة المضخة', s:'N وطول الشوط والقطر → Q والانزلاق وΔP والعزم والقدرة'},
-    {n:9,  ic:'◎', t:'عدد الأسطوانات', s:'منحنى التصرف بيتعاد رسمه مع Qmax و Qmin و δ'},
-    {n:15, ic:'⌁', t:'الرسم البياني الحقيقي', s:'العجلة والاحتكاك بيكسّروا المستطيل مع السرعة + تحذير انفصال'},
-    {n:22, ic:'▣', t:'وعاء الهواء', s:'التذبذب بيقل والوفر في الشغل بالنسبة المئوية'}
+    {n:7,  ic:'7', t:'محاكاة المضخة', s:'N وطول الشوط والقطر → Q والانزلاق وΔP والعزم والقدرة'},
+    {n:9,  ic:'9', t:'عدد الأسطوانات', s:'منحنى التصرف بيتعاد رسمه مع Qmax و Qmin و δ'},
+    {n:15, ic:'15', t:'الرسم البياني الحقيقي', s:'العجلة والاحتكاك بيكسّروا المستطيل مع السرعة + تحذير انفصال'},
+    {n:22, ic:'22', t:'وعاء الهواء', s:'التذبذب بيقل والوفر في الشغل بالنسبة المئوية'}
   ];
   var h='<div class="crumb"><a href="#/">الرئيسية</a> › المحاكاة</div><div class="sec-h1">المحاكاة</div>'+
     '<div class="mini" style="margin:-8px 0 14px">كل محاكاة محسوبة من معادلات الشرح نفسها، وتحتها المعادلة بالتعويض.</div><div class="simlist">';
