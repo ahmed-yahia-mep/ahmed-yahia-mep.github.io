@@ -579,10 +579,10 @@ details.pr summary b{color:var(--accent-2)}
 </nav>
 <div id="actbar"></div>
 <button id="eqback" onclick="backToEq()">رجوع للمعادلة</button>
-<script src="data.js?v=63"></script>
+<script src="data.js?v=64"></script>
 <script src="quiz.js?v=19"></script>
-<script src="sheet1.js?v=63"></script>
-<script src="sim.js?v=63"></script>
+<script src="sheet1.js?v=64"></script>
+<script src="sim.js?v=64"></script>
 <script>
 /* ================= store ================= */
 var D = window.HYD, Q = window.QUIZ || {};
@@ -684,12 +684,30 @@ function tidyEq(){
     g.appendChild(j);
   });
 }
-function fitEqs(){
-  document.querySelectorAll('.eq,.eqx').forEach(function(e){
-    e.style.fontSize='';
-    var size=parseFloat(getComputedStyle(e).fontSize)||17, guard=0;
-    while(e.scrollWidth>e.clientWidth+1 && size>11 && guard<40){ size-=0.5; e.style.fontSize=size+'px'; guard++; }
+function eqSplit(e){
+  var did=false, walker=document.createTreeWalker(e, NodeFilter.SHOW_TEXT, null), nodes=[];
+  while(walker.nextNode()) nodes.push(walker.currentNode);
+  nodes.forEach(function(t){
+    if(t.nodeValue && t.nodeValue.indexOf(' , ')>-1){
+      var parts=t.nodeValue.split(' , '), frag=document.createDocumentFragment();
+      parts.forEach(function(p,i){ if(i){ frag.appendChild(document.createElement('br')); } frag.appendChild(document.createTextNode(p)); });
+      t.parentNode.replaceChild(frag,t); did=true;
+    }
   });
+  return did;
+}
+function fitOne(e){
+  e.style.fontSize='';
+  var size=parseFloat(getComputedStyle(e).fontSize)||17, guard=0;
+  while(e.scrollWidth>e.clientWidth+1 && size>11 && guard<40){ size-=0.5; e.style.fontSize=size+'px'; guard++; }
+  if(e.scrollWidth>e.clientWidth+1 && eqSplit(e)){
+    e.style.fontSize='';
+    size=parseFloat(getComputedStyle(e).fontSize)||17; guard=0;
+    while(e.scrollWidth>e.clientWidth+1 && size>11 && guard<40){ size-=0.5; e.style.fontSize=size+'px'; guard++; }
+  }
+}
+function fitEqs(){
+  document.querySelectorAll('.eq,.eqx').forEach(fitOne);
   if(window.__fitObserver) return;
   try{
     window.__fitObserver=new ResizeObserver(function(){ document.querySelectorAll('.eq,.eqx').forEach(function(e){ e.style.fontSize=''; }); window.__fitRun&&window.__fitRun(); });
@@ -697,11 +715,7 @@ function fitEqs(){
   }catch(err){}
 }
 window.__fitRun=function(){
-  document.querySelectorAll('.eq,.eqx').forEach(function(e){
-    e.style.fontSize='';
-    var size=parseFloat(getComputedStyle(e).fontSize)||17, guard=0;
-    while(e.scrollWidth>e.clientWidth+1 && size>11 && guard<40){ size-=0.5; e.style.fontSize=size+'px'; guard++; }
-  });
+  document.querySelectorAll('.eq,.eqx').forEach(fitOne);
 };
 if(document.fonts&&document.fonts.ready){ document.fonts.ready.then(function(){ window.__fitRun&&window.__fitRun(); }); }
 window.addEventListener('resize',function(){ window.__fitRun&&window.__fitRun(); });
