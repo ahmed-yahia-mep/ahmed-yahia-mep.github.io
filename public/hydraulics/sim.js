@@ -90,7 +90,7 @@ function simPump(el){
    '<div class="simout" id="pOut"></div>'+
    '<div class="simmath" id="pMath"></div>'+
    '<div class="simbts"><button class="btn ghost sm" data-reset="1">إرجاع القيم</button>'+
-   '<button class="btn sm" data-example="1">مثال الملف (Vg=50 cm³، 20 لفة/ث، 100 bar)</button></div>';
+   '<button class="btn sm" data-example="1">مثال الملف (Vg=50 cm³، 20 rev/s، 100 bar)</button></div>';
   var C={c:0.05e-3, mu:1e-3, Lp:0.05, eta:0.90}; // خلوص 0.05 mm، ماء، طول الخلوص، كفاءة ميكانيكية
   var base={N:600,S:100,D:100,H:30};
   function calc(N,S,D,H){
@@ -145,7 +145,7 @@ function simPump(el){
   draw();
   // تحقق من مثال الملف
   var ex=calc(1200,0.100,0.02523,1019.4);
-  var chk='<div class="simchk">تحقق من مثال الشرح: Vg = '+fmt(ex.Vg*1e6,1)+' cm³/rev و n = 20 لفة/ث ← Qth = '+fmt(ex.Qth*1000,2)+' L/s (المطلوب 1.00) — و ΔP = '+fmt(ex.dP/1e5,0)+' bar ← Tt = '+fmt(ex.Tt,1)+' N·m (المطلوب 79.6)</div>';
+  var chk='<div class="simchk">تحقق من مثال الشرح: Vg = '+fmt(ex.Vg*1e6,1)+' cm³/rev و N = 20 rev/s ← Qth = '+fmt(ex.Qth*1000,2)+' L/s (المطلوب 1.00) — و ΔP = '+fmt(ex.dP/1e5,0)+' bar ← Tt = '+fmt(ex.Tt,1)+' N·m (المطلوب 79.6)</div>';
   el.insertAdjacentHTML('beforeend',chk);
 }
 
