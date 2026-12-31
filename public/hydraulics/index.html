@@ -470,10 +470,6 @@ details.pr summary b{color:var(--accent-2)}
   .opt{font-size:17px}
   .rp-i{font-size:12.5px}
   .wrap{max-width:none; margin-inline-start:252px; margin-inline-end:0; padding:0 26px 64px}
-  figure.fig.side{float:left; width:40%; max-width:380px; margin:4px 22px 14px 0; padding:8px}
-  figure.fig.side img{max-height:34vh}
-  figure.fig.side figcaption{font-size:12.5px; line-height:1.75; margin-top:8px}
-  .pblk::after{content:""; display:block; clear:both}
   header.top .in{max-width:none; margin-inline-start:252px; margin-inline-end:0; padding:12px 26px}
   .railbtn{display:grid}
   body.norail .tabbar{display:none}
@@ -563,10 +559,10 @@ details.pr summary b{color:var(--accent-2)}
 </nav>
 <div id="actbar"></div>
 <button id="eqback" onclick="backToEq()">رجوع للمعادلة</button>
-<script src="data.js?v=59"></script>
+<script src="data.js?v=60"></script>
 <script src="quiz.js?v=19"></script>
-<script src="sheet1.js?v=59"></script>
-<script src="sim.js?v=59"></script>
+<script src="sheet1.js?v=60"></script>
+<script src="sim.js?v=60"></script>
 <script>
 /* ================= store ================= */
 var D = window.HYD, Q = window.QUIZ || {};
@@ -905,7 +901,7 @@ function feedAdd(n){
   host.appendChild(feedBlock(n));
   FEED.last=n;
   if(!FEED.first) FEED.first=n;
-  tidyEq(); fitEqs(); figFitAll();
+  tidyEq(); fitEqs();
   var blk=document.getElementById('pblk-'+n);
   var sh=blk?blk.querySelector('.simhost'):null;
   if(sh && window.buildSims) window.buildSims(n, sh);
@@ -925,7 +921,7 @@ function feedAddBefore(n){
   var blk=feedBlock(n);
   host.insertBefore(blk, host.firstChild);
   FEED.first=n;
-  tidyEq(); fitEqs(); figFitAll();
+  tidyEq(); fitEqs();
   var sh=blk.querySelector('.simhost');
   if(sh && window.buildSims) window.buildSims(n, sh);
   var fix=function(){
@@ -991,22 +987,10 @@ function viewFeed(n){
   setTimeout(feedPos, 60);
 }
 
-function figFit(img){
-  try{
-    var f=img.closest?img.closest('figure.fig'):null; if(!f) return;
-    var ar=img.naturalWidth/(img.naturalHeight||1);
-    f.classList.toggle('side', ar<=1.45 && window.innerWidth>=1000);
-  }catch(e){}
-}
-function figFitAll(){
-  var fs=document.querySelectorAll('figure.fig');
-  for(var i=0;i<fs.length;i++){ var im=fs[i].querySelector('img'); if(im&&im.complete&&im.naturalWidth) figFit(im); }
-}
-if(!window.__figResize){ window.__figResize=1; window.addEventListener('resize', function(){ if(window.figFitAll) figFitAll(); }, {passive:true}); }
 function figHTML(it){
   var plain=it.capplain||'';
   return '<figure class="fig"><div class="imwrap"><span class="fno">شكل '+it.n+'</span>'+
-    '<img loading="lazy" src="'+it.src+'?v='+(window.FIGV||1)+'" alt="شكل '+it.n+'" onload="figFit(this)" onclick="zoom(\''+it.src+'\','+it.n+')"></div>'+
+    '<img loading="lazy" src="'+it.src+'?v='+(window.FIGV||1)+'" alt="شكل '+it.n+'" onclick="zoom(\''+it.src+'\','+it.n+')"></div>'+
     '<figcaption>'+it.cap+'</figcaption></figure>';
 }
 function nextSec(n){ var i=D.sections.findIndex(function(s){return s.n===n;}); return (i>=0 && i+1<D.sections.length)? D.sections[i+1].n : null; }
