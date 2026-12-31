@@ -66,7 +66,7 @@ function chart(cv, series, o){
 }
 
 function slider(id,label,min,max,step,val,unit){
-  return '<div class="simrow"><label for="'+id+'">'+label+'<b class="sres" id="'+id+'r" dir="ltr"></b></label>'+
+  return '<div class="simrow"><label for="'+id+'"><span class="slb">'+label+'</span><b class="sres" id="'+id+'r" dir="ltr"></b></label>'+
    '<input type="range" id="'+id+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+val+'">'+
    '<output id="'+id+'o">'+val+'</output><span class="u">'+unit+'</span></div>';
 }
@@ -82,10 +82,10 @@ function simPump(el){
   el.innerHTML=
    '<div class="simhead">محاكاة المضخة — غيّر السرعة أو الشوط أو القطر وشوف التصرف والانزلاق والقدرة</div>'+
    '<div class="simlive" id="pLive"></div>'+
-   slider('pN','سرعة المضخة N',120,1200,20,600,'rpm')+
-   slider('pS','طول الشوط S',20,200,5,100,'mm')+
-   slider('pD','قطر البستم D',40,200,5,100,'mm')+
-   slider('pH','هيد الشبكة H',5,120,1,30,'m')+
+   slider('pN','سرعة المضخة <span class="sy" dir="ltr">N</span>',120,1200,20,600,'rpm')+
+   slider('pS','طول الشوط <span class="sy" dir="ltr">S</span>',20,200,5,100,'mm')+
+   slider('pD','قطر البستم <span class="sy" dir="ltr">D</span>',40,200,5,100,'mm')+
+   slider('pH','هيد الشبكة <span class="sy" dir="ltr">H</span>',5,120,1,30,'m')+
    '<canvas id="pCv" class="simcv"></canvas>'+
    '<div class="simout" id="pOut"></div>'+
    '<div class="simmath" id="pMath"></div>'+
@@ -157,7 +157,7 @@ function simCyl(el){
    '<div class="simhead">محاكاة عدد الأسطوانات — شوف منحنى التصرف بيتغير إزاي</div>'+
    '<div class="simlive" id="cLive"></div>'+
    slider('cN','عدد الأسطوانات',1,4,1,1,'')+
-   slider('cRpm','السرعة N',100,900,20,300,'rpm')+
+   slider('cRpm','السرعة <span class="sy" dir="ltr">N</span>',100,900,20,300,'rpm')+
    '<div class="simtog"><label><input type="checkbox" id="cDbl"> مزدوجة الفعل</label></div>'+
    '<canvas id="cCv" class="simcv"></canvas>'+
    '<div class="simout" id="cOut"></div>'+
@@ -213,9 +213,9 @@ function simInd(el){
   el.innerHTML=
    '<div class="simhead">محاكاة الرسم البياني — زوّد السرعة وشوف المستطيل بيتكسّر إزاي</div>'+
    '<div class="simlive" id="iLive"></div>'+
-   slider('iN','سرعة المضخة N',30,600,10,60,'rpm')+
-   slider('iLs','طول ماسورة السحب Ls',1,12,0.5,2,'m')+
-   slider('iDs','قطر ماسورة السحب ds',50,200,10,150,'mm')+
+   slider('iN','سرعة المضخة <span class="sy" dir="ltr">N</span>',30,600,10,60,'rpm')+
+   slider('iLs','طول ماسورة السحب <span class="sy" dir="ltr">Ls</span>',1,12,0.5,2,'m')+
+   slider('iDs','قطر ماسورة السحب <span class="sy" dir="ltr">ds</span>',50,200,10,150,'mm')+
    '<canvas id="iCv" class="simcv"></canvas>'+
    '<div class="simout" id="iOut"></div>'+
    '<div class="simmath" id="iMath"></div>';
@@ -276,9 +276,9 @@ function simVessel(el){
   el.innerHTML=
    '<div class="simhead">محاكاة وعاء الهواء — شوف الاحتكاك بيرجع ثابت إزاي</div>'+
    '<div class="simlive" id="vLive"></div>'+
-   slider('vN','السرعة N',100,900,20,300,'rpm')+
-   slider('vL','طول الماسورة L',5,100,5,30,'m')+
-   slider('vD','قطر الماسورة d',40,150,5,80,'mm')+
+   slider('vN','السرعة <span class="sy" dir="ltr">N</span>',100,900,20,300,'rpm')+
+   slider('vL','طول الماسورة <span class="sy" dir="ltr">L</span>',5,100,5,30,'m')+
+   slider('vD','قطر الماسورة <span class="sy" dir="ltr">d</span>',40,150,5,80,'mm')+
    '<div class="simtog"><label><input type="checkbox" id="vDbl"> مضخة مزدوجة الفعل</label></div>'+
    '<canvas id="vCv" class="simcv"></canvas>'+
    '<div class="simout" id="vOut"></div>'+
