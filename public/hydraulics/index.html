@@ -579,10 +579,10 @@ details.pr summary b{color:var(--accent-2)}
 </nav>
 <div id="actbar"></div>
 <button id="eqback" onclick="backToEq()">رجوع للمعادلة</button>
-<script src="data.js?v=64"></script>
+<script src="data.js?v=65"></script>
 <script src="quiz.js?v=19"></script>
-<script src="sheet1.js?v=64"></script>
-<script src="sim.js?v=64"></script>
+<script src="sheet1.js?v=65"></script>
+<script src="sim.js?v=65"></script>
 <script>
 /* ================= store ================= */
 var D = window.HYD, Q = window.QUIZ || {};
@@ -688,9 +688,12 @@ function eqSplit(e){
   var did=false, walker=document.createTreeWalker(e, NodeFilter.SHOW_TEXT, null), nodes=[];
   while(walker.nextNode()) nodes.push(walker.currentNode);
   nodes.forEach(function(t){
-    if(t.nodeValue && t.nodeValue.indexOf(' , ')>-1){
-      var parts=t.nodeValue.split(' , '), frag=document.createDocumentFragment();
-      parts.forEach(function(p,i){ if(i){ frag.appendChild(document.createElement('br')); } frag.appendChild(document.createTextNode(p)); });
+    if(t.nodeValue && /\s+,\s+/.test(t.nodeValue)){
+      var parts=t.nodeValue.split(/\s+,\s+/), frag=document.createDocumentFragment();
+      parts.forEach(function(p,i){
+        if(i) frag.appendChild(document.createElement('br'));
+        frag.appendChild(document.createTextNode(p + (i<parts.length-1 ? ' ,' : '')));
+      });
       t.parentNode.replaceChild(frag,t); did=true;
     }
   });
