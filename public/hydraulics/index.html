@@ -527,6 +527,26 @@ details.pr summary b{color:var(--accent-2)}
   #lb img{max-width:92vw; max-height:86vh}
   .simcard{max-width:900px}
 }
+/* ---- قراءة مريحة على الشاشات الكبيرة ---- */
+@media (min-width: 1000px){
+  body{font-size:20.5px; line-height:1.95}
+  .pblk p, .pblk li, .pblk .box, .pblk .ans, .pblk .pnote, .pblk details.pr summary, .pblk .wif .we{font-size:1em; line-height:1.95}
+  .pblk p, .pblk ul.b, .pblk .box, .pblk .eq, .pblk .flow, .pblk .tw, .pblk .mth, .pblk .trap, .pblk .wif, .pblk .ans, .pblk .pnote{max-width:92ch}
+  .pblk p{margin:0 0 20px}
+  .pblk ul.b{margin:0 0 22px; padding-inline-start:24px}
+  .pblk ul.b li{margin-bottom:12px; line-height:1.95}
+  .pblk .box{margin:22px 0}
+  .pblk figure.fig{margin:30px 0}
+  .pblk .eqx{margin:28px 0 16px}
+  .pblk{padding-bottom:34px; margin-bottom:34px; border-bottom:1px solid rgba(150,190,255,.10)}
+  figure.fig img{max-height:52vh}
+  figure.fig figcaption{font-size:13px; color:var(--ink-3); max-width:92ch}
+  .sec-h1, .sec-h1[dir=ltr]{text-align:right}
+}
+@media (min-width: 1320px){
+  body{font-size:21px}
+  .pblk p, .pblk ul.b, .pblk .box, .pblk .mth, .pblk .trap, .pblk .wif, .pblk .ans, .pblk .pnote{max-width:94ch}
+}
 @media (min-width: 1320px){
   .wrap{max-width:none}
   header.top .in{max-width:none}
@@ -559,10 +579,10 @@ details.pr summary b{color:var(--accent-2)}
 </nav>
 <div id="actbar"></div>
 <button id="eqback" onclick="backToEq()">رجوع للمعادلة</button>
-<script src="data.js?v=60"></script>
+<script src="data.js?v=61"></script>
 <script src="quiz.js?v=19"></script>
-<script src="sheet1.js?v=60"></script>
-<script src="sim.js?v=60"></script>
+<script src="sheet1.js?v=61"></script>
+<script src="sim.js?v=61"></script>
 <script>
 /* ================= store ================= */
 var D = window.HYD, Q = window.QUIZ || {};
