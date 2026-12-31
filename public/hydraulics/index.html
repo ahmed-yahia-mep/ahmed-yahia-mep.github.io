@@ -579,10 +579,10 @@ details.pr summary b{color:var(--accent-2)}
 </nav>
 <div id="actbar"></div>
 <button id="eqback" onclick="backToEq()">رجوع للمعادلة</button>
-<script src="data.js?v=65"></script>
+<script src="data.js?v=66"></script>
 <script src="quiz.js?v=19"></script>
-<script src="sheet1.js?v=65"></script>
-<script src="sim.js?v=65"></script>
+<script src="sheet1.js?v=66"></script>
+<script src="sim.js?v=66"></script>
 <script>
 /* ================= store ================= */
 var D = window.HYD, Q = window.QUIZ || {};
@@ -695,6 +695,10 @@ function eqSplit(e){
         frag.appendChild(document.createTextNode(p + (i<parts.length-1 ? ' ,' : '')));
       });
       t.parentNode.replaceChild(frag,t); did=true;
+    } else if(t.nodeValue && /\s+\([\u0600-\u06FF]/.test(t.nodeValue)){
+      var parts2=t.nodeValue.split(/\s+(?=\([\u0600-\u06FF])/), frag2=document.createDocumentFragment();
+      parts2.forEach(function(p,i){ if(i) frag2.appendChild(document.createElement('br')); frag2.appendChild(document.createTextNode(p)); });
+      t.parentNode.replaceChild(frag2,t); did=true;
     }
   });
   return did;
